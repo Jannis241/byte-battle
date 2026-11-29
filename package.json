@@ -2,7 +2,7 @@
   "name": "byte-battle",
   "version": "0.1.0",
   "private": true,
-  "description": "Byte Battle – coding practice and battle app for macOS and Windows",
+  "description": "Byte Battle – coding practice and battle app for macOS, Windows and Linux",
   "type": "module",
   "engines": {
     "node": ">=22"

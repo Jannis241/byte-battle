@@ -179,9 +179,34 @@ mod platform {
 
     pub struct Guard;
 
+    /// Main-thread stack for the child on Linux (macOS sets it with a linker flag instead).
+    #[cfg(target_os = "linux")]
+    const CHILD_STACK_BYTES: libc::rlim_t = 256 * 1024 * 1024;
+
     pub fn prepare(cmd: &mut Command) {
         // Own process group, so the whole tree can be killed at once.
         cmd.process_group(0);
+
+        // Linux sizes the main-thread stack from RLIMIT_STACK at exec time (usually
+        // 8 MB). Raise it so deep recursion behaves like on macOS and Windows.
+        #[cfg(target_os = "linux")]
+        unsafe {
+            cmd.pre_exec(|| {
+                let mut lim: libc::rlimit = std::mem::zeroed();
+                if libc::getrlimit(libc::RLIMIT_STACK, &mut lim) == 0 {
+                    let want = if lim.rlim_max == libc::RLIM_INFINITY {
+                        CHILD_STACK_BYTES
+                    } else {
+                        CHILD_STACK_BYTES.min(lim.rlim_max)
+                    };
+                    if lim.rlim_cur != libc::RLIM_INFINITY && lim.rlim_cur < want {
+                        lim.rlim_cur = want;
+                        libc::setrlimit(libc::RLIMIT_STACK, &lim);
+                    }
+                }
+                Ok(())
+            });
+        }
     }
 
     pub fn after_spawn(_child: &Child, _cfg: &Config) -> Guard {

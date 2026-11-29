@@ -1,6 +1,6 @@
 # Byte Battle
 
-Coding practice and battle app for macOS and Windows – Python, Rust and C. See [PLAN.md](PLAN.md) for the full plan.
+Coding practice and battle app for macOS, Windows and Linux – Python, Rust and C. See [PLAN.md](PLAN.md) for the full plan.
 
 ## Status
 

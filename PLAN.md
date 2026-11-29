@@ -1,4 +1,4 @@
-# Plan: Byte Battle – Coding-Practice-App für macOS & Windows
+# Plan: Byte Battle – Coding-Practice-App für macOS, Windows & Linux
 
 Name: **Byte Battle**
 
@@ -8,7 +8,7 @@ Name: **Byte Battle**
 
 | Thema | Entscheidung |
 |---|---|
-| Plattformen | macOS (Apple Silicon + Intel), Windows 10/11 (x64) |
+| Plattformen | macOS (Apple Silicon + Intel), Windows 10/11 (x64), Linux (x64) |
 | Programmiersprachen | Python, Rust, C |
 | Aufgaben | eigene Originalaufgaben, ~150 in Etappen (erster großer Meilenstein: ~50) |
 | Daten | komplett lokal, keine Accounts, kein Server |
@@ -105,7 +105,7 @@ Die Language Server werden mit der App ausgeliefert.
 - SQLite für alle lokalen Daten
 - Yjs (CRDT) und WebSocket für die Zusammenarbeit
 - Kleiner Rust-Helper zum Starten des Nutzercodes mit Limits und Messung von Zeit und Spitzenspeicher (macOS: `rusage`, Windows: Job Objects)
-- electron-builder für die Installer: `.dmg` (Mac) und `.exe` (Windows)
+- electron-builder für die Installer: `.dmg` (Mac), `.exe` (Windows), AppImage und `.deb` (Linux)
 - Tests: Vitest (Unit), Playwright (End-to-End in der echten App), eigener Aufgaben-Validator
 
 **Warum Electron statt Tauri:** Monaco, Pyright und Yjs sind JavaScript/Node-nativ. Electron ist damit auf beiden Systemen die zuverlässigste Basis.
@@ -173,7 +173,7 @@ Am Ende jeder Phase gibt es eine lauffähige App, die du testen kannst. Nach jed
 | **4 – Analyse** | Laufzeit/Speicher-Verteilung, Komplexitäts-Schätzung, Statistik-Dashboard, Heatmap | Analyse stimmt für Referenzlösungen bekannter Komplexität |
 | **5 – Premium** | Editorials, Hints, Study Plans, Learn, Mock Interviews, Daily, Listen, Notizen, Badges, Backup, Playground; Ausbau auf ~50 Aufgaben | alle Funktionen per E2E-Test abgedeckt |
 | **6 – Debugger** | Breakpoints, Stepping, Variablen, Call Stack für Python, Rust, C | Debug-Sitzung in allen 3 Sprachen |
-| **7 – Inhalte & Release** | Ausbau auf ~150 Aufgaben, Installer `.dmg` / `.exe`, Feinschliff | Installer laufen auf beiden Systemen |
+| **7 – Inhalte & Release** | Ausbau auf ~150 Aufgaben, Installer `.dmg` / `.exe` / AppImage / `.deb`, Feinschliff | Installer laufen auf allen drei Systemen |
 
 Der Debugger kommt zuletzt, weil er das größte technische Risiko trägt, vor allem unter Windows.
 
@@ -205,5 +205,8 @@ Fehlerfreiheit lässt sich bei Software dieser Größe nicht garantieren. So hal
 ## 8. Infrastruktur
 
 - **Repo:** privat auf GitHub (`Jannis241/byte-battle`).
-- **Windows-CI:** GitHub Actions bei jedem Push: Typprüfung, alle Tests (zusätzlich mit Python 3.9) und die komplette Aufgaben-Validierung, mit Python 3.12, rustc (MSVC) und llvm-mingw clang. macOS wird lokal getestet.
-- **Windows-PC:** manueller Test des Windows-Builds am Ende jeder Phase; in Phase 3 zusammen mit dem Mac als zweiter Rechner im LAN.
+- **CI (GitHub Actions) bei jedem Push:** Typprüfung, alle Tests und die komplette Aufgaben-Validierung
+  - Windows: Python 3.12 (zusätzlich 3.9), rustc (MSVC), llvm-mingw clang
+  - Linux: Python 3.12, rustc, clang (C-Tests zusätzlich mit gcc)
+  - macOS wird lokal getestet.
+- **Windows-PC und Linux-PC:** manueller Test der Builds am Ende jeder Phase; in Phase 3 zusammen mit dem Mac für Tests im LAN zwischen allen drei Systemen.

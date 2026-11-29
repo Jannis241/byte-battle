@@ -1,4 +1,4 @@
-# Windows CI. macOS is tested locally during development.
+# Windows and Linux CI. macOS is tested locally during development.
 name: CI
 
 on:
@@ -80,3 +80,45 @@ jobs:
           npm test -- -t python
 
       - run: npm run validate
+
+  linux:
+    name: Linux
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - id: python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Tool versions
+        run: |
+          node --version
+          "${{ steps.python.outputs.python-path }}" --version
+          rustc --version
+          clang --version | head -1
+          gcc --version | head -1
+
+      - run: npm ci
+      - run: npm run build:native
+      - run: npm run typecheck
+      - run: npm test
+        env:
+          BB_PYTHON: ${{ steps.python.outputs.python-path }}
+
+      - name: C tests with gcc
+        run: npm test -- -t '\(c\)'
+        env:
+          BB_PYTHON: ${{ steps.python.outputs.python-path }}
+          BB_CC: /usr/bin/gcc
+
+      - run: npm run validate
+        env:
+          BB_PYTHON: ${{ steps.python.outputs.python-path }}
