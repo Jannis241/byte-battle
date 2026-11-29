@@ -86,6 +86,19 @@ function SettingsMenu() {
               </button>
             </div>
           </div>
+          <label className="mb-3 flex cursor-pointer items-center justify-between">
+            <span className="text-sm text-muted">
+              Vim mode
+              <span className="block text-xs text-faint">Motions, operators and : commands</span>
+            </span>
+            <input
+              type="checkbox"
+              checked={settings.vimMode}
+              onChange={(e) => void update({ vimMode: e.target.checked })}
+              className="h-4 w-4 accent-[var(--accent)]"
+              data-testid="vim-toggle"
+            />
+          </label>
           <div className="flex items-center justify-between">
             <span className="text-sm text-muted">Default language</span>
             <Select<Lang>

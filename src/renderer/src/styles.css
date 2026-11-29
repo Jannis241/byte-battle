@@ -195,3 +195,28 @@ body {
 .split-handle.dragging::after {
   background: var(--accent);
 }
+
+@layer components {
+  /* Vim status line below the editor (filled by monaco-vim) */
+  .vim-status {
+    flex: none;
+    min-height: 24px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 12px;
+    border-top: 1px solid var(--border);
+    background: var(--panel-2);
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 12px;
+  }
+  .vim-status input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font: inherit;
+  }
+}

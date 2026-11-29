@@ -325,6 +325,7 @@ export function ProblemPage({ slug }: { slug: string }) {
                       initial={initialCode[lang]}
                       fontSize={settings.fontSize}
                       theme={settings.theme}
+                      vimMode={settings.vimMode}
                       onChange={onCodeChange}
                       onRun={() => void run()}
                       onSubmit={() => void submit()}

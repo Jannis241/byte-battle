@@ -1,6 +1,8 @@
+import { initVimMode } from 'monaco-vim';
 import { useEffect, useRef } from 'react';
 import type { Lang } from '../../../shared/api';
 import { getModel, monaco, setTheme } from '../monaco';
+import { cx } from './ui';
 
 interface Props {
   slug: string;
@@ -9,6 +11,7 @@ interface Props {
   initial: string;
   fontSize: number;
   theme: 'dark' | 'light';
+  vimMode: boolean;
   onChange: (code: string) => void;
   onRun: () => void;
   onSubmit: () => void;
@@ -21,8 +24,9 @@ declare global {
   }
 }
 
-export function CodeEditor({ slug, lang, initial, fontSize, theme, onChange, onRun, onSubmit }: Props) {
+export function CodeEditor({ slug, lang, initial, fontSize, theme, vimMode, onChange, onRun, onSubmit }: Props) {
   const host = useRef<HTMLDivElement>(null);
+  const status = useRef<HTMLDivElement>(null);
   const editor = useRef<monaco.editor.IStandaloneCodeEditor | null>(null);
   const viewStates = useRef(new Map<string, monaco.editor.ICodeEditorViewState | null>());
   const callbacks = useRef({ onChange, onRun, onSubmit });
@@ -82,5 +86,21 @@ export function CodeEditor({ slug, lang, initial, fontSize, theme, onChange, onR
 
   useEffect(() => setTheme(theme), [theme]);
 
-  return <div ref={host} className="h-full w-full" data-testid="code-editor" />;
+  // Vim keybindings with a status line (mode, pending keys, ":" command input)
+  useEffect(() => {
+    const e = editor.current;
+    if (!e || !vimMode) return;
+    const vim = initVimMode(e, status.current);
+    return () => {
+      vim.dispose();
+      if (status.current) status.current.textContent = '';
+    };
+  }, [vimMode]);
+
+  return (
+    <div className="flex h-full w-full flex-col">
+      <div ref={host} className="min-h-0 flex-1" data-testid="code-editor" />
+      <div ref={status} className={cx('vim-status', !vimMode && 'hidden')} data-testid="vim-status" />
+    </div>
+  );
 }

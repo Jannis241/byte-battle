@@ -1,0 +1,60 @@
+# Installers: npm run stage:native && npm run dist
+appId: dev.bytebattle.app
+productName: Byte Battle
+directories:
+  output: dist
+  buildResources: build-resources
+
+# everything the app needs at runtime is bundled into out/ by electron-vite
+files:
+  - out/**/*
+  - package.json
+  - '!**/*.map'
+asar: true
+
+extraResources:
+  # problem data (generators and checkers are compiled into the main bundle)
+  - from: problems
+    to: problems
+    filter: ['**/*', '!**/generator.ts', '!**/checker.ts']
+  # bb-run helper for the target platform, staged by tools/stage-native.mjs
+  - from: build/bin/${os}-${arch}
+    to: bin
+
+mac:
+  target:
+    - target: dmg
+      arch: [arm64, x64]
+  category: public.app-category.developer-tools
+  icon: build-resources/icon.png
+  # ad-hoc signature: required on Apple Silicon; no Apple developer account involved
+  identity: '-'
+  # the hardened runtime is only needed for notarization and breaks ad-hoc signed apps
+  hardenedRuntime: false
+
+dmg:
+  artifactName: Byte-Battle-${version}-mac-${arch}.${ext}
+
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+  icon: build-resources/icon.png
+
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  artifactName: Byte-Battle-${version}-windows-${arch}-setup.${ext}
+
+linux:
+  target:
+    - target: AppImage
+      arch: [x64]
+    - target: deb
+      arch: [x64]
+  category: Development
+  icon: build-resources/icon.png
+  executableName: byte-battle
+  maintainer: Jannis Janknecht <173633869+Jannis241@users.noreply.github.com>
+  synopsis: Coding practice and battles in Python, Rust and C
+  artifactName: Byte-Battle-${version}-linux-${arch}.${ext}

@@ -48,6 +48,15 @@ export default defineConfig({
   renderer: {
     root: resolve('src/renderer'),
     plugins: [react(), tailwindcss(), contentSecurityPolicy()],
+    resolve: {
+      alias: [
+        // monaco-vim imports Monaco via "monaco-editor/esm/vs/…", which the export map of
+        // monaco-editor ≥ 0.53 no longer exposes; point it at the same files we use
+        { find: /^monaco-editor\/esm\/vs\/(.+?)(?:\.js)?$/, replacement: resolve('node_modules/monaco-editor/esm/vs/$1.js') },
+        // use the ES module build, not the UMD bundle selected by the "browser" condition
+        { find: /^monaco-vim$/, replacement: resolve('node_modules/monaco-vim/dist/index.mjs') },
+      ],
+    },
     build: {
       rolldownOptions: { input: resolve('src/renderer/index.html') },
     },

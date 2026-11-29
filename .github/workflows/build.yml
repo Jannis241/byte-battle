@@ -1,0 +1,116 @@
+# Builds the installers for macOS, Windows and Linux, runs the end-to-end tests
+# against each packaged app and uploads the installers as workflow artifacts.
+# Start it manually (Actions → Build installers → Run workflow) or push a tag v*.
+name: Build installers
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: macOS
+            os: macos-latest
+            native: mac-arm64 mac-x64
+            builder: --mac
+            app: dist/mac-arm64/Byte Battle.app/Contents/MacOS/Byte Battle
+            artifacts: dist/*.dmg
+          - name: Windows
+            os: windows-latest
+            native: win-x64
+            builder: --win
+            app: dist/win-unpacked/Byte Battle.exe
+            artifacts: dist/*.exe
+          - name: Linux
+            os: ubuntu-latest
+            native: linux-x64
+            builder: --linux
+            app: dist/linux-unpacked/byte-battle
+            artifacts: |
+              dist/*.AppImage
+              dist/*.deb
+    env:
+      LLVM_MINGW_VERSION: '20261117'
+      LLVM_MINGW_DIR: C:\tools\llvm-mingw-20261117-ucrt-x86_64
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - id: python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Rust targets (macOS builds both architectures)
+        if: runner.os == 'macOS'
+        run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
+
+      - name: Cache llvm-mingw
+        if: runner.os == 'Windows'
+        id: llvm-cache
+        uses: actions/cache@v6
+        with:
+          path: ${{ env.LLVM_MINGW_DIR }}
+          key: llvm-mingw-${{ env.LLVM_MINGW_VERSION }}-ucrt-x86_64
+
+      - name: Install llvm-mingw (C compiler for the tests)
+        if: runner.os == 'Windows' && steps.llvm-cache.outputs.cache-hit != 'true'
+        shell: pwsh
+        run: |
+          $name = "llvm-mingw-$env:LLVM_MINGW_VERSION-ucrt-x86_64"
+          Invoke-WebRequest "https://github.com/mstorsjo/llvm-mingw/releases/download/$env:LLVM_MINGW_VERSION/$name.zip" -OutFile "$env:RUNNER_TEMP\llvm-mingw.zip"
+          New-Item -ItemType Directory -Force C:\tools | Out-Null
+          tar -xf "$env:RUNNER_TEMP\llvm-mingw.zip" -C C:\tools
+
+      - name: Select toolchains for the tests
+        shell: bash
+        run: |
+          echo "BB_PYTHON=${{ steps.python.outputs.python-path }}" >> "$GITHUB_ENV"
+          if [ "$RUNNER_OS" = "Windows" ]; then echo "BB_CC=$LLVM_MINGW_DIR\\bin\\clang.exe" >> "$GITHUB_ENV"; fi
+
+      - run: npm ci
+      - run: npm run stage:native -- ${{ matrix.native }}
+      - run: npx electron-vite build
+      - run: npx electron-builder ${{ matrix.builder }} --publish never
+
+      - name: Allow the Electron sandbox (Ubuntu restricts user namespaces)
+        if: runner.os == 'Linux'
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+
+      - name: End-to-end tests against the packaged app
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = "Linux" ]; then
+            BB_E2E_EXECUTABLE="$PWD/${{ matrix.app }}" xvfb-run -a npx playwright test
+          else
+            BB_E2E_EXECUTABLE="$PWD/${{ matrix.app }}" npx playwright test
+          fi
+
+      - name: Screenshots of the end-to-end run
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: screenshots-${{ matrix.name }}
+          path: test-results/
+          if-no-files-found: ignore
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Byte-Battle-${{ matrix.name }}
+          path: ${{ matrix.artifacts }}
+          if-no-files-found: error

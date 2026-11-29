@@ -108,9 +108,11 @@ export interface Settings {
   theme: 'dark' | 'light';
   fontSize: number;
   defaultLang: Lang;
+  /** Vim keybindings (motions, operators, :commands) in the editor. */
+  vimMode: boolean;
 }
 
-export const DEFAULT_SETTINGS: Settings = { theme: 'dark', fontSize: 14, defaultLang: 'python' };
+export const DEFAULT_SETTINGS: Settings = { theme: 'dark', fontSize: 14, defaultLang: 'python', vimMode: false };
 
 export interface BBApi {
   listProblems(): Promise<ProblemSummary[]>;

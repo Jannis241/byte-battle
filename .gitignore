@@ -7,3 +7,4 @@ native/bb-run/target/
 .DS_Store
 test-results/
 playwright-report/
+build/

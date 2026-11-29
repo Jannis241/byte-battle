@@ -29,7 +29,10 @@ test.describe.configure({ mode: 'serial' });
 test.beforeAll(async () => {
   userData = fs.mkdtempSync(path.join(os.tmpdir(), 'bb-e2e-'));
   fs.mkdirSync(SHOTS, { recursive: true });
-  app = await electron.launch({ args: ['.'], cwd: ROOT, env: { ...process.env, BB_USER_DATA: userData } });
+  const env = { ...process.env, BB_USER_DATA: userData };
+  // BB_E2E_EXECUTABLE runs the tests against a packaged app instead of out/
+  const executable = process.env.BB_E2E_EXECUTABLE;
+  app = await electron.launch(executable ? { executablePath: executable, env } : { args: ['.'], cwd: ROOT, env });
   page = await app.firstWindow();
   await page.setViewportSize({ width: 1440, height: 900 });
 });
@@ -246,6 +249,46 @@ test('drafts survive navigation', async () => {
   await openProblem('pair-sum');
   await openProblem('balanced-brackets');
   await expect.poll(editorValue).toBe(code);
+});
+
+test('vim mode: motions, operators and insert mode; submit shortcut still works', async () => {
+  await openProblem('reverse-list');
+  await chooseLang('python');
+  await setCode('line one\nline two\nline three\n');
+  await page.getByTestId('settings-button').click();
+  await page.getByTestId('vim-toggle').check();
+  await page.getByTestId('settings-button').click();
+  await expect(page.getByTestId('vim-status')).toBeVisible();
+
+  await page.getByTestId('code-editor').click();
+  await page.keyboard.press('Escape');
+  await page.keyboard.type('ggdd');
+  await expect.poll(editorValue).toBe('line two\nline three\n');
+  await page.keyboard.type('jA end');
+  await page.keyboard.press('Escape');
+  await expect.poll(editorValue).toBe('line two\nline three end\n');
+  await page.keyboard.type('ggcwfirst');
+  await page.keyboard.press('Escape');
+  await expect.poll(editorValue).toBe('first two\nline three end\n');
+  await expect(page.getByTestId('vim-status')).toContainText(/normal/i);
+  await shot('10-vim-mode');
+
+  await setCode(`class Solution:
+    def reverseList(self, head: Optional[ListNode]) -> Optional[ListNode]:
+        prev = None
+        while head:
+            head.next, prev, head = prev, head, head.next
+        return prev
+`);
+  await page.getByTestId('code-editor').click();
+  await page.keyboard.press('Escape');
+  await page.keyboard.press(process.platform === 'darwin' ? 'Meta+Enter' : 'Control+Enter');
+  await expect(page.getByTestId('submission-view')).toContainText('Accepted', { timeout: 60_000 });
+
+  await page.getByTestId('settings-button').click();
+  await page.getByTestId('vim-toggle').uncheck();
+  await page.getByTestId('settings-button').click();
+  await expect(page.getByTestId('vim-status')).toBeHidden();
 });
 
 test('settings: light theme', async () => {

@@ -80,6 +80,7 @@ jobs:
           npm test -- -t python
 
       - run: npm run validate
+      - run: npm run test:e2e
 
   linux:
     name: Linux
@@ -120,5 +121,13 @@ jobs:
           BB_CC: /usr/bin/gcc
 
       - run: npm run validate
+        env:
+          BB_PYTHON: ${{ steps.python.outputs.python-path }}
+
+      - name: Allow the Electron sandbox (Ubuntu restricts user namespaces)
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+
+      - name: End-to-end tests
+        run: xvfb-run -a npm run test:e2e
         env:
           BB_PYTHON: ${{ steps.python.outputs.python-path }}

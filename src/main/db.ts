@@ -169,7 +169,8 @@ function sanitizeSettings(s: Record<string, unknown>): Settings {
   const theme = s.theme === 'light' ? 'light' : 'dark';
   const fontSize = typeof s.fontSize === 'number' && s.fontSize >= 10 && s.fontSize <= 28 ? Math.round(s.fontSize) : DEFAULT_SETTINGS.fontSize;
   const defaultLang = s.defaultLang === 'rust' || s.defaultLang === 'c' ? s.defaultLang : 'python';
-  return { theme, fontSize, defaultLang };
+  const vimMode = s.vimMode === true;
+  return { theme, fontSize, defaultLang, vimMode };
 }
 
 function toSummary(r: SubmissionRow): SubmissionSummary {
