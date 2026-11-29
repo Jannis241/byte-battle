@@ -1,0 +1,197 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg: #f4f5f7;
+  --panel: #ffffff;
+  --panel-2: #f0f1f4;
+  --panel-3: #e6e8ed;
+  --border: #dfe2e8;
+  --text: #1a1d23;
+  --muted: #646b78;
+  --faint: #9aa1ad;
+  --accent: #6a46f5;
+  --accent-soft: rgba(106, 70, 245, 0.12);
+  --ok: #0f9f6e;
+  --bad: #dc2f4b;
+  --warn: #c98a04;
+  --easy: #0f9f6e;
+  --medium: #c98a04;
+  --hard: #dc2f4b;
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #0e1014;
+  --panel: #15181d;
+  --panel-2: #1b1f25;
+  --panel-3: #242932;
+  --border: #282d36;
+  --text: #e5e7eb;
+  --muted: #8f97a4;
+  --faint: #5f6774;
+  --accent: #8b6cff;
+  --accent-soft: rgba(139, 108, 255, 0.16);
+  --ok: #2ccf8f;
+  --bad: #ff5c74;
+  --warn: #f4b63f;
+  --easy: #2ccf8f;
+  --medium: #f4b63f;
+  --hard: #ff5c74;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-panel: var(--panel);
+  --color-panel-2: var(--panel-2);
+  --color-panel-3: var(--panel-3);
+  --color-line: var(--border);
+  --color-fg: var(--text);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-ok: var(--ok);
+  --color-bad: var(--bad);
+  --color-warn: var(--warn);
+  --color-easy: var(--easy);
+  --color-medium: var(--medium);
+  --color-hard: var(--hard);
+  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'JetBrains Mono', 'SF Mono', ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+::selection {
+  background: var(--accent-soft);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--panel-3) transparent;
+}
+
+@layer base {
+  /* inside the base layer, so Tailwind utilities (e.g. font-mono) can override it */
+  button,
+  select,
+  input,
+  textarea {
+    font: inherit;
+    color: inherit;
+  }
+}
+
+/* Markdown content (problem statements, editorials) */
+.prose {
+  line-height: 1.65;
+  color: var(--text);
+}
+.prose p {
+  margin: 0 0 0.85em;
+}
+.prose h2 {
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin: 1.6em 0 0.6em;
+}
+.prose h3 {
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin: 1.3em 0 0.5em;
+}
+.prose ul,
+.prose ol {
+  margin: 0 0 0.9em;
+  padding-left: 1.4em;
+}
+.prose ul {
+  list-style: disc;
+}
+.prose ol {
+  list-style: decimal;
+}
+.prose li {
+  margin: 0.25em 0;
+}
+.prose code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  background: var(--panel-3);
+  border-radius: 4px;
+  padding: 0.12em 0.36em;
+}
+.prose pre {
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.8em 1em;
+  overflow-x: auto;
+  margin: 0 0 1em;
+}
+.prose pre code {
+  background: transparent;
+  padding: 0;
+}
+.prose strong {
+  font-weight: 600;
+}
+.prose a {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+/* thin draggable split handles */
+.split-handle {
+  flex: none;
+  background: var(--bg);
+  position: relative;
+}
+.split-handle::after {
+  content: '';
+  position: absolute;
+  border-radius: 2px;
+  background: transparent;
+  transition: background 0.15s;
+}
+.split-handle.horizontal {
+  width: 6px;
+  cursor: col-resize;
+}
+.split-handle.horizontal::after {
+  top: 40%;
+  bottom: 40%;
+  left: 2px;
+  width: 2px;
+}
+.split-handle.vertical {
+  height: 6px;
+  cursor: row-resize;
+}
+.split-handle.vertical::after {
+  left: 40%;
+  right: 40%;
+  top: 2px;
+  height: 2px;
+}
+.split-handle:hover::after,
+.split-handle.dragging::after {
+  background: var(--accent);
+}

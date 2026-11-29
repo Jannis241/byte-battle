@@ -1,0 +1,352 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { type Json, parseJson, stringifyJson } from '../../../core/json';
+import { LANG_LABEL, LANGS } from '../../../core/lang';
+import type { DesignInput, FunctionInput, TestInput } from '../../../core/signature';
+import type { Lang, ProblemDetail, SubmissionDetail } from '../../../shared/api';
+import { inputFieldNames } from '../../../shared/format';
+import { api, errorMessage, isMac } from '../api';
+import { CodeEditor } from '../components/CodeEditor';
+import { SplitPane } from '../components/SplitPane';
+import { Button, IconChevronLeft, IconChevronRight, IconList, IconPlay, IconReset, IconSpinner, IconUpload, Select, Tabs } from '../components/ui';
+import { getModel } from '../monaco';
+import { href, navigate } from '../router';
+import { useApp } from '../store';
+import { ConsolePanel, type ConsoleTab, type RunState } from './problem/ConsolePanel';
+import { DescriptionTab } from './problem/DescriptionTab';
+import { EditorialTab } from './problem/EditorialTab';
+import { SubmissionView } from './problem/SubmissionView';
+import { SubmissionsTab } from './problem/SubmissionsTab';
+
+type LeftTab = 'description' | 'editorial' | 'submissions' | 'result';
+
+const mod = isMac ? '⌘' : 'Ctrl';
+
+function exampleCases(p: ProblemDetail): string[][] {
+  return p.exampleInputs.map((inp) => {
+    if (p.sig.kind === 'design') {
+      const d = inp as DesignInput;
+      return [stringifyJson(d.ops), stringifyJson(d.args)];
+    }
+    const f = inp as FunctionInput;
+    return p.sig.params.map((prm) => stringifyJson(f[prm.name] ?? null));
+  });
+}
+
+/** Parses the test case editor; returns the inputs or the first error. */
+function parseCases(p: ProblemDetail, cases: string[][]): { inputs: TestInput[] } | { index: number; message: string } {
+  const names = inputFieldNames(p.sig);
+  const inputs: TestInput[] = [];
+  for (let i = 0; i < cases.length; i++) {
+    const values: Json[] = [];
+    for (let j = 0; j < names.length; j++) {
+      try {
+        values.push(parseJson(cases[i]![j] ?? ''));
+      } catch (e) {
+        return { index: i, message: `${names[j]} is not valid JSON (${(e as Error).message})` };
+      }
+    }
+    if (p.sig.kind === 'design') inputs.push({ ops: values[0] as string[], args: values[1] as Json[][] });
+    else inputs.push(Object.fromEntries(names.map((n, j) => [n, values[j]!])));
+  }
+  return { inputs };
+}
+
+function usePreferredLang(slug: string): [Lang, (l: Lang) => void] {
+  const defaultLang = useApp((s) => s.settings.defaultLang);
+  const read = () => {
+    const stored = localStorage.getItem(`bb.lang.${slug}`);
+    return (LANGS as readonly string[]).includes(stored ?? '') ? (stored as Lang) : defaultLang;
+  };
+  const [lang, setLang] = useState<Lang>(read);
+  useEffect(() => setLang(read()), [slug]); // eslint-disable-line react-hooks/exhaustive-deps
+  return [
+    lang,
+    (l: Lang) => {
+      localStorage.setItem(`bb.lang.${slug}`, l);
+      setLang(l);
+    },
+  ];
+}
+
+export function ProblemPage({ slug }: { slug: string }) {
+  const settings = useApp((s) => s.settings);
+  const problems = useApp((s) => s.problems);
+  const refreshProblems = useApp((s) => s.refreshProblems);
+
+  const [problem, setProblem] = useState<ProblemDetail | null>(null);
+  const [initialCode, setInitialCode] = useState<Record<Lang, string> | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [lang, setLang] = usePreferredLang(slug);
+  const [leftTab, setLeftTab] = useState<LeftTab>('description');
+  const [consoleTab, setConsoleTab] = useState<ConsoleTab>('testcase');
+  const [cases, setCases] = useState<string[][]>([]);
+  const [runState, setRunState] = useState<RunState>({ status: 'idle' });
+  const [busy, setBusy] = useState<'run' | 'submit' | null>(null);
+  const [submission, setSubmission] = useState<SubmissionDetail | null>(null);
+  const [submissionsKey, setSubmissionsKey] = useState(0);
+  const runCounter = useRef(0);
+  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pendingSave = useRef<{ lang: Lang; code: string } | null>(null);
+
+  // load problem and drafts --------------------------------------------------
+  useEffect(() => {
+    let alive = true;
+    setProblem(null);
+    setInitialCode(null);
+    setLoadError(null);
+    setLeftTab('description');
+    setConsoleTab('testcase');
+    setRunState({ status: 'idle' });
+    setSubmission(null);
+    (async () => {
+      const p = await api.getProblem(slug);
+      const drafts = await Promise.all(LANGS.map((l) => api.loadDraft(slug, l)));
+      if (!alive) return;
+      setProblem(p);
+      setCases(exampleCases(p));
+      setInitialCode(Object.fromEntries(LANGS.map((l, i) => [l, drafts[i] ?? p.starter[l]])) as Record<Lang, string>);
+    })().catch((e: unknown) => alive && setLoadError(errorMessage(e)));
+    return () => {
+      alive = false;
+    };
+  }, [slug]);
+
+  // autosave (debounced; flushed when leaving the page) ------------------------
+  const flushSave = useCallback(() => {
+    if (saveTimer.current) clearTimeout(saveTimer.current);
+    saveTimer.current = null;
+    const p = pendingSave.current;
+    pendingSave.current = null;
+    if (p) void api.saveDraft(slug, p.lang, p.code);
+  }, [slug]);
+
+  useEffect(() => flushSave, [flushSave]);
+
+  const onCodeChange = useCallback(
+    (code: string) => {
+      pendingSave.current = { lang, code };
+      if (saveTimer.current) clearTimeout(saveTimer.current);
+      saveTimer.current = setTimeout(flushSave, 400);
+    },
+    [lang, flushSave],
+  );
+
+  const currentCode = useCallback(() => {
+    if (!problem || !initialCode) return '';
+    return getModel(slug, lang, initialCode[lang]).getValue();
+  }, [problem, initialCode, slug, lang]);
+
+  // run / submit ---------------------------------------------------------------
+  const run = useCallback(async () => {
+    if (!problem || busy) return;
+    flushSave();
+    setConsoleTab('result');
+    const parsed = parseCases(problem, cases);
+    if (!('inputs' in parsed)) {
+      setRunState({ status: 'done', id: ++runCounter.current, response: { kind: 'invalid_input', ...parsed } });
+      return;
+    }
+    setBusy('run');
+    setRunState({ status: 'running' });
+    try {
+      const response = await api.run({ slug, lang, code: currentCode(), inputs: parsed.inputs });
+      setRunState({ status: 'done', id: ++runCounter.current, response });
+    } catch (e) {
+      setRunState({ status: 'error', message: errorMessage(e) });
+    } finally {
+      setBusy(null);
+    }
+  }, [problem, busy, flushSave, cases, slug, lang, currentCode]);
+
+  const submit = useCallback(async () => {
+    if (!problem || busy) return;
+    flushSave();
+    setBusy('submit');
+    try {
+      const s = await api.submit({ slug, lang, code: currentCode() });
+      setSubmission(s);
+      setLeftTab('result');
+      setSubmissionsKey((k) => k + 1);
+      void refreshProblems();
+    } catch (e) {
+      setConsoleTab('result');
+      setRunState({ status: 'error', message: errorMessage(e) });
+    } finally {
+      setBusy(null);
+    }
+  }, [problem, busy, flushSave, slug, lang, currentCode, refreshProblems]);
+
+  // shortcuts outside the editor (the editor handles them itself)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!(isMac ? e.metaKey : e.ctrlKey)) return;
+      if ((e.target as HTMLElement | null)?.closest?.('.monaco-editor')) return;
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        void submit();
+      } else if (e.key === "'") {
+        e.preventDefault();
+        void run();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [run, submit]);
+
+  const resetCode = () => {
+    if (!problem || !initialCode) return;
+    const model = getModel(slug, lang, initialCode[lang]);
+    model.pushEditOperations([], [{ range: model.getFullModelRange(), text: problem.starter[lang] }], () => null);
+  };
+
+  const loadCode = (l: Lang, code: string) => {
+    if (!problem || !initialCode) return;
+    setLang(l);
+    const model = getModel(slug, l, initialCode[l]);
+    model.pushEditOperations([], [{ range: model.getFullModelRange(), text: code }], () => null);
+    void api.saveDraft(slug, l, code);
+  };
+
+  // neighbours for prev/next ------------------------------------------------------
+  const [prev, next] = useMemo(() => {
+    const i = problems.findIndex((p) => p.slug === slug);
+    return [i > 0 ? problems[i - 1] : undefined, i >= 0 && i < problems.length - 1 ? problems[i + 1] : undefined];
+  }, [problems, slug]);
+
+  if (loadError) return <div className="p-8 text-bad">{loadError}</div>;
+  if (!problem || !initialCode) {
+    return (
+      <div className="flex h-full items-center justify-center gap-2 text-muted">
+        <IconSpinner /> Loading problem…
+      </div>
+    );
+  }
+
+  const leftTabs: { id: LeftTab; label: string; testId: string }[] = [
+    { id: 'description', label: 'Description', testId: 'tab-description' },
+    { id: 'editorial', label: 'Editorial', testId: 'tab-editorial' },
+    { id: 'submissions', label: 'Submissions', testId: 'tab-submissions' },
+  ];
+  if (submission) leftTabs.push({ id: 'result', label: 'Result', testId: 'tab-submission-result' });
+
+  return (
+    <div className="flex h-full flex-col">
+      {/* page bar */}
+      <div className="flex h-11 flex-none items-center gap-1 px-2">
+        <a href={href({ name: 'list' })} className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-sm text-muted hover:bg-panel-3 hover:text-fg">
+          <IconList /> Problem list
+        </a>
+        <button
+          type="button"
+          disabled={!prev}
+          onClick={() => prev && navigate({ name: 'problem', slug: prev.slug })}
+          className="rounded-md p-1.5 text-muted hover:bg-panel-3 hover:text-fg disabled:opacity-30"
+          title="Previous problem"
+          data-testid="prev-problem"
+        >
+          <IconChevronLeft />
+        </button>
+        <button
+          type="button"
+          disabled={!next}
+          onClick={() => next && navigate({ name: 'problem', slug: next.slug })}
+          className="rounded-md p-1.5 text-muted hover:bg-panel-3 hover:text-fg disabled:opacity-30"
+          title="Next problem"
+          data-testid="next-problem"
+        >
+          <IconChevronRight />
+        </button>
+        <div className="ml-auto flex items-center gap-2">
+          <Button onClick={() => void run()} disabled={busy !== null} title={`Run (${mod} + ')`} testId="run-button">
+            {busy === 'run' ? <IconSpinner /> : <IconPlay />}
+            Run
+          </Button>
+          <Button onClick={() => void submit()} variant="success" disabled={busy !== null} title={`Submit (${mod} + Enter)`} testId="submit-button">
+            {busy === 'submit' ? <IconSpinner /> : <IconUpload />}
+            Submit
+          </Button>
+        </div>
+      </div>
+
+      <div className="min-h-0 flex-1 px-1.5 pb-1.5">
+        <SplitPane
+          direction="horizontal"
+          initial={0.45}
+          min={0.25}
+          storageKey="main"
+          first={
+            <div className="flex h-full flex-col rounded-lg bg-panel">
+              <Tabs tabs={leftTabs} active={leftTab} onChange={setLeftTab} />
+              <div className="min-h-0 flex-1 overflow-y-auto">
+                {leftTab === 'description' && <DescriptionTab problem={problem} />}
+                {leftTab === 'editorial' && <EditorialTab problem={problem} lang={lang} />}
+                {leftTab === 'submissions' && <SubmissionsTab slug={slug} refreshKey={submissionsKey} onLoadCode={loadCode} />}
+                {leftTab === 'result' && submission && (
+                  <div className="px-5 py-4">
+                    <SubmissionView s={submission} />
+                  </div>
+                )}
+              </div>
+            </div>
+          }
+          second={
+            <SplitPane
+              direction="vertical"
+              initial={0.62}
+              min={0.2}
+              storageKey="editor"
+              first={
+                <div className="flex h-full flex-col overflow-hidden rounded-lg bg-panel">
+                  <div className="flex h-10 flex-none items-center gap-2 border-b border-line px-3">
+                    <Select<Lang>
+                      value={lang}
+                      onChange={(l) => {
+                        flushSave();
+                        setLang(l);
+                      }}
+                      options={LANGS.map((l) => ({ value: l, label: LANG_LABEL[l] }))}
+                      testId="lang-select"
+                      className="py-1"
+                    />
+                    <button
+                      type="button"
+                      onClick={resetCode}
+                      className="ml-auto inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs text-muted hover:bg-panel-3 hover:text-fg"
+                      title="Reset to the starter code (undo with the editor's undo)"
+                      data-testid="reset-code"
+                    >
+                      <IconReset className="h-3.5 w-3.5" /> Reset code
+                    </button>
+                  </div>
+                  <div className="min-h-0 flex-1">
+                    <CodeEditor
+                      slug={slug}
+                      lang={lang}
+                      initial={initialCode[lang]}
+                      fontSize={settings.fontSize}
+                      theme={settings.theme}
+                      onChange={onCodeChange}
+                      onRun={() => void run()}
+                      onSubmit={() => void submit()}
+                    />
+                  </div>
+                </div>
+              }
+              second={
+                <ConsolePanel
+                  fieldNames={inputFieldNames(problem.sig)}
+                  cases={cases}
+                  onCasesChange={setCases}
+                  onResetCases={() => setCases(exampleCases(problem))}
+                  tab={consoleTab}
+                  onTabChange={setConsoleTab}
+                  runState={runState}
+                />
+              }
+            />
+          }
+        />
+      </div>
+    </div>
+  );
+}

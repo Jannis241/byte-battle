@@ -1,0 +1,130 @@
+import { useEffect, useRef, useState } from 'react';
+import { LANG_LABEL } from '../../../core/lang';
+import type { Lang } from '../../../shared/api';
+import { href, useRoute } from '../router';
+import { useApp } from '../store';
+import { IconList, IconMinus, IconMoon, IconPlus, IconSun, Logo, Select, cx } from './ui';
+
+function ToolchainPills() {
+  const toolchains = useApp((s) => s.toolchains);
+  if (toolchains.length === 0) return <span className="text-xs text-faint">Detecting compilers…</span>;
+  return (
+    <div className="flex items-center gap-1.5" data-testid="toolchains">
+      {toolchains.map((t) => (
+        <span
+          key={t.lang}
+          title={t.available ? `${LANG_LABEL[t.lang]} ${t.version}\n${t.path}` : `${LANG_LABEL[t.lang]} not found`}
+          className={cx(
+            'inline-flex items-center gap-1.5 rounded-full border border-line px-2 py-0.5 text-xs',
+            t.available ? 'text-muted' : 'text-bad',
+          )}
+        >
+          <span className={cx('h-1.5 w-1.5 rounded-full', t.available ? 'bg-ok' : 'bg-bad')} />
+          {LANG_LABEL[t.lang]}
+          {t.available && <span className="text-faint">{t.version}</span>}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function SettingsMenu() {
+  const settings = useApp((s) => s.settings);
+  const update = useApp((s) => s.updateSettings);
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: MouseEvent) => {
+      if (box.current && !box.current.contains(e.target as Node)) setOpen(false);
+    };
+    window.addEventListener('mousedown', close);
+    return () => window.removeEventListener('mousedown', close);
+  }, [open]);
+
+  return (
+    <div className="relative" ref={box}>
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        className="rounded-md px-2.5 py-1.5 text-sm text-muted hover:bg-panel-3 hover:text-fg"
+        data-testid="settings-button"
+      >
+        Settings
+      </button>
+      {open && (
+        <div className="absolute right-0 z-50 mt-2 w-64 rounded-lg border border-line bg-panel p-3 shadow-xl" data-testid="settings-menu">
+          <div className="mb-3 flex items-center justify-between">
+            <span className="text-sm text-muted">Theme</span>
+            <div className="flex rounded-md bg-panel-2 p-0.5">
+              {(['dark', 'light'] as const).map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  onClick={() => void update({ theme: t })}
+                  className={cx(
+                    'inline-flex items-center gap-1 rounded px-2 py-1 text-xs',
+                    settings.theme === t ? 'bg-panel-3 text-fg' : 'text-muted',
+                  )}
+                >
+                  {t === 'dark' ? <IconMoon className="h-3.5 w-3.5" /> : <IconSun className="h-3.5 w-3.5" />}
+                  {t === 'dark' ? 'Dark' : 'Light'}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="mb-3 flex items-center justify-between">
+            <span className="text-sm text-muted">Editor font size</span>
+            <div className="flex items-center gap-1">
+              <button type="button" className="rounded p-1 hover:bg-panel-3" onClick={() => void update({ fontSize: settings.fontSize - 1 })}>
+                <IconMinus />
+              </button>
+              <span className="w-6 text-center text-sm tabular-nums">{settings.fontSize}</span>
+              <button type="button" className="rounded p-1 hover:bg-panel-3" onClick={() => void update({ fontSize: settings.fontSize + 1 })}>
+                <IconPlus />
+              </button>
+            </div>
+          </div>
+          <div className="flex items-center justify-between">
+            <span className="text-sm text-muted">Default language</span>
+            <Select<Lang>
+              value={settings.defaultLang}
+              onChange={(v) => void update({ defaultLang: v })}
+              options={(['python', 'rust', 'c'] as const).map((l) => ({ value: l, label: LANG_LABEL[l] }))}
+            />
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function TopBar() {
+  const route = useRoute();
+  return (
+    <header className="flex h-12 flex-none items-center gap-4 border-b border-line bg-panel px-4">
+      <a href={href({ name: 'list' })} className="flex items-center gap-2 font-semibold tracking-tight">
+        <Logo />
+        <span>Byte Battle</span>
+      </a>
+      <nav className="flex items-center gap-1">
+        <a
+          href={href({ name: 'list' })}
+          className={cx(
+            'inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm',
+            route.name === 'list' ? 'text-fg' : 'text-muted hover:text-fg',
+          )}
+          data-testid="nav-problems"
+        >
+          <IconList />
+          Problems
+        </a>
+      </nav>
+      <div className="ml-auto flex items-center gap-3">
+        <ToolchainPills />
+        <SettingsMenu />
+      </div>
+    </header>
+  );
+}

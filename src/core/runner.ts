@@ -19,27 +19,9 @@ import { type Json, parseJson } from './json';
 import type { Lang } from './lang';
 import type { Signature, TestInput } from './signature';
 import type { Tool, Toolchains } from './toolchains';
+import type { Verdict } from './verdict';
 
-export type Verdict =
-  | 'accepted'
-  | 'wrong_answer'
-  | 'time_limit_exceeded'
-  | 'memory_limit_exceeded'
-  | 'output_limit_exceeded'
-  | 'runtime_error'
-  | 'compile_error'
-  | 'internal_error';
-
-export const VERDICT_LABEL: Record<Verdict, string> = {
-  accepted: 'Accepted',
-  wrong_answer: 'Wrong Answer',
-  time_limit_exceeded: 'Time Limit Exceeded',
-  memory_limit_exceeded: 'Memory Limit Exceeded',
-  output_limit_exceeded: 'Output Limit Exceeded',
-  runtime_error: 'Runtime Error',
-  compile_error: 'Compile Error',
-  internal_error: 'Internal Error',
-};
+export { type Verdict, VERDICT_LABEL } from './verdict';
 
 export interface ExecuteOptions {
   sig: Signature;

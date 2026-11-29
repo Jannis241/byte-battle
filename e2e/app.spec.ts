@@ -1,0 +1,260 @@
+/// <reference lib="dom" />
+/**
+ * End-to-end tests: start the real Electron app (built into out/) with a fresh
+ * data folder and use it like a person would.
+ */
+
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { type ElectronApplication, type Page, _electron as electron, expect, test } from '@playwright/test';
+
+declare global {
+  interface Window {
+    __bbEditor?: { getValue(): string; setValue(code: string): void };
+  }
+}
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const SHOTS = path.join(ROOT, 'test-results', 'screens');
+const PROBLEM_COUNT = fs.readdirSync(path.join(ROOT, 'problems')).filter((d) => /^\d{4}-/.test(d)).length;
+
+let app: ElectronApplication;
+let page: Page;
+let userData: string;
+
+test.describe.configure({ mode: 'serial' });
+
+test.beforeAll(async () => {
+  userData = fs.mkdtempSync(path.join(os.tmpdir(), 'bb-e2e-'));
+  fs.mkdirSync(SHOTS, { recursive: true });
+  app = await electron.launch({ args: ['.'], cwd: ROOT, env: { ...process.env, BB_USER_DATA: userData } });
+  page = await app.firstWindow();
+  await page.setViewportSize({ width: 1440, height: 900 });
+});
+
+test.afterAll(async () => {
+  await app?.close();
+  fs.rmSync(userData, { recursive: true, force: true });
+});
+
+async function shot(name: string) {
+  await page.screenshot({ path: path.join(SHOTS, `${name}.png`) });
+}
+
+async function setCode(code: string) {
+  await page.waitForFunction(() => window.__bbEditor !== undefined);
+  await page.evaluate((c) => window.__bbEditor!.setValue(c), code);
+}
+
+async function editorValue(): Promise<string> {
+  return page.evaluate(() => window.__bbEditor!.getValue());
+}
+
+async function openProblem(slug: string) {
+  await page.getByTestId('nav-problems').click();
+  await page.getByTestId(`problem-row-${slug}`).click();
+  await expect(page.getByTestId('problem-title')).toBeVisible();
+  await page.waitForFunction(() => window.__bbEditor !== undefined);
+}
+
+async function chooseLang(lang: 'python' | 'rust' | 'c') {
+  await page.getByTestId('lang-select').selectOption(lang);
+}
+
+const PAIR_SUM_PY = `class Solution:
+    def pairSum(self, nums: List[int], target: int) -> List[int]:
+        seen = {}
+        for j, x in enumerate(nums):
+            if target - x in seen:
+                return [seen[target - x], j]
+            seen[x] = j
+        return []
+`;
+
+test('the problem list shows every problem and the progress', async () => {
+  await expect(page.getByTestId('problem-table')).toBeVisible();
+  await expect(page.locator('[data-testid^="problem-row-"]')).toHaveCount(PROBLEM_COUNT);
+  await expect(page.getByTestId('progress')).toContainText(`of ${PROBLEM_COUNT}`);
+  await expect(page.getByTestId('toolchains')).toContainText('Python 3');
+  await shot('01-problem-list');
+});
+
+test('search and filters narrow the list', async () => {
+  await page.getByTestId('search').fill('bracket');
+  await expect(page.locator('[data-testid^="problem-row-"]')).toHaveCount(1);
+  await page.getByTestId('search').fill('');
+  await page.getByTestId('filter-difficulty').selectOption('medium');
+  const mediumCount = await page.locator('[data-testid^="problem-row-"]').count();
+  expect(mediumCount).toBeGreaterThan(0);
+  expect(mediumCount).toBeLessThan(PROBLEM_COUNT);
+  await expect(page.getByTestId('problem-count')).toHaveText(`${mediumCount} of ${PROBLEM_COUNT} problems`);
+  await page.getByTestId('filter-difficulty').selectOption('all');
+  await page.getByTestId('search').fill('linked list');
+  await expect(page.getByTestId('problem-row-reverse-list')).toBeVisible();
+  await page.getByTestId('search').fill('');
+});
+
+test('a problem shows statement, examples and starter code in every language', async () => {
+  await openProblem('pair-sum');
+  await expect(page.getByTestId('problem-title')).toHaveText('1. Pair Sum');
+  await expect(page.getByTestId('example-1')).toContainText('nums = [4,9,1,7], target = 8');
+  await expect(page.getByTestId('example-1')).toContainText('[2,3]');
+  expect(await editorValue()).toContain('def pairSum(self, nums: List[int], target: int) -> List[int]:');
+  await chooseLang('rust');
+  await expect.poll(editorValue).toContain('pub fn pair_sum(nums: Vec<i32>, target: i32) -> Vec<i32>');
+  await chooseLang('c');
+  await expect.poll(editorValue).toContain('int* pairSum(int* nums, int numsSize, int target, int* returnSize)');
+  await chooseLang('python');
+  await expect.poll(editorValue).toContain('def pairSum');
+  await shot('02-problem-page');
+});
+
+test('run on the examples: accepted', async () => {
+  await setCode(PAIR_SUM_PY);
+  await page.getByTestId('run-button').click();
+  await expect(page.getByTestId('run-result')).toContainText('Accepted');
+  for (const i of [1, 2, 3]) await expect(page.getByTestId(`case-chip-${i}`)).toBeVisible();
+  await expect(page.getByTestId('result-output')).toHaveText('[2,3]');
+  await shot('03-run-accepted');
+});
+
+test('run: wrong answer shows output and expected', async () => {
+  await setCode(PAIR_SUM_PY.replace('return [seen[target - x], j]', 'return [j, seen[target - x]]'));
+  await page.getByTestId('run-button').click();
+  await expect(page.getByTestId('run-result')).toContainText('Wrong Answer');
+  await expect(page.getByTestId('result-output')).toHaveText('[3,2]');
+  await expect(page.getByTestId('result-expected')).toHaveText('[2,3]');
+  await shot('04-run-wrong-answer');
+});
+
+test('run: custom test cases are validated and judged with the reference solution', async () => {
+  await setCode(PAIR_SUM_PY);
+  await page.getByTestId('tab-testcase').click();
+  await page.getByTestId('field-nums').fill('[1]');
+  await page.getByTestId('run-button').click();
+  await expect(page.getByTestId('invalid-input')).toContainText('Case 1: nums must have length between 2 and 100000');
+
+  await page.getByTestId('tab-testcase').click();
+  await page.getByTestId('field-nums').fill('[1, 2, 3, 10]');
+  await page.getByTestId('field-target').fill('13');
+  await page.getByTestId('run-button').click();
+  await expect(page.getByTestId('run-result')).toContainText('Accepted');
+  await expect(page.getByTestId('result-expected')).toHaveText('[2,3]');
+
+  await page.getByTestId('tab-testcase').click();
+  await page.getByTestId('field-target').fill('not json');
+  await page.getByTestId('run-button').click();
+  await expect(page.getByTestId('invalid-input')).toContainText('target is not valid JSON');
+});
+
+test('print output is shown per case', async () => {
+  await page.getByTestId('tab-testcase').click();
+  await page.getByTestId('testcase-editor').getByTitle('Reset to the examples').click();
+  await setCode(PAIR_SUM_PY.replace('        seen = {}\n', '        seen = {}\n        print("n =", len(nums))\n'));
+  await page.getByTestId('run-button').click();
+  await expect(page.getByTestId('run-result')).toContainText('Accepted');
+  await expect(page.getByTestId('result-stdout')).toHaveText('n = 4');
+});
+
+test('submit: accepted, listed and marked as solved', async () => {
+  await setCode(PAIR_SUM_PY);
+  await page.getByTestId('submit-button').click();
+  await expect(page.getByTestId('submission-view')).toContainText('Accepted', { timeout: 60_000 });
+  await expect(page.getByTestId('submission-passed')).toContainText('testcases passed');
+  await expect(page.getByTestId('submission-runtime')).toContainText('ms');
+  await shot('05-submit-accepted');
+
+  await page.getByTestId('tab-submissions').click();
+  await expect(page.getByTestId('submission-row-0')).toContainText('Accepted');
+
+  await page.getByTestId('nav-problems').click();
+  await expect(page.getByTestId('progress')).toContainText('1');
+});
+
+test('submit: a too slow solution gets Time Limit Exceeded with the last executed case', async () => {
+  await openProblem('pair-sum');
+  await setCode(`class Solution:
+    def pairSum(self, nums: List[int], target: int) -> List[int]:
+        for i in range(len(nums)):
+            for j in range(i + 1, len(nums)):
+                if nums[i] + nums[j] == target:
+                    return [i, j]
+        return []
+`);
+  await page.getByTestId('submit-button').click();
+  await expect(page.getByTestId('submission-view')).toContainText('Time Limit Exceeded', { timeout: 60_000 });
+  await expect(page.getByTestId('submission-view')).toContainText('Last executed test case');
+  await shot('06-submit-tle');
+});
+
+test('rust: compile errors are shown', async () => {
+  await chooseLang('rust');
+  await setCode('impl Solution {\n    pub fn pair_sum(nums: Vec<i32>, target: i32) -> Vec<i32> {\n        nums.len()\n    }\n}\n');
+  await page.getByTestId('run-button').click();
+  await expect(page.getByTestId('compile-output')).toContainText('mismatched types', { timeout: 60_000 });
+  await shot('07-rust-compile-error');
+});
+
+test('c: a correct solution for a tree problem is accepted on submit', async () => {
+  await openProblem('tree-height');
+  await chooseLang('c');
+  await setCode(
+    'int treeHeight(struct TreeNode* root) {\n    if (!root) return 0;\n    int l = treeHeight(root->left), r = treeHeight(root->right);\n    return 1 + (l > r ? l : r);\n}\n',
+  );
+  await page.getByTestId('submit-button').click();
+  await expect(page.getByTestId('submission-view')).toContainText('Accepted', { timeout: 60_000 });
+});
+
+test('design problems: ops/args test cases and a class-based solution', async () => {
+  await openProblem('lru-cache');
+  await chooseLang('python');
+  await expect(page.getByTestId('example-1')).toContainText('ops = ["LRUCache","put","put","get","put","get","get"]');
+  await setCode(`class LRUCache:
+    def __init__(self, capacity: int):
+        self.capacity = capacity
+        self.data = OrderedDict()
+
+    def get(self, key: int) -> int:
+        if key not in self.data:
+            return -1
+        self.data.move_to_end(key)
+        return self.data[key]
+
+    def put(self, key: int, value: int) -> None:
+        self.data[key] = value
+        self.data.move_to_end(key)
+        if len(self.data) > self.capacity:
+            self.data.popitem(last=False)
+`);
+  await page.getByTestId('tab-testcase').click();
+  await expect(page.getByTestId('field-ops')).toBeVisible();
+  await expect(page.getByTestId('field-args')).toBeVisible();
+  await page.getByTestId('run-button').click();
+  await expect(page.getByTestId('run-result')).toContainText('Accepted');
+  await expect(page.getByTestId('result-output')).toHaveText('[null,null,null,100,null,-1,300]');
+  await shot('09-design-problem');
+});
+
+test('drafts survive navigation', async () => {
+  await openProblem('balanced-brackets');
+  await chooseLang('python');
+  const code = 'class Solution:\n    def isBalanced(self, s: str) -> bool:\n        return len(s) % 2 == 0  # draft\n';
+  await setCode(code);
+  await page.waitForTimeout(700); // autosave debounce
+  await openProblem('pair-sum');
+  await openProblem('balanced-brackets');
+  await expect.poll(editorValue).toBe(code);
+});
+
+test('settings: light theme', async () => {
+  await page.getByTestId('settings-button').click();
+  await page.getByTestId('settings-menu').getByText('Light').click();
+  await expect(page.locator('html')).not.toHaveClass(/dark/);
+  await page.getByTestId('settings-button').click();
+  await shot('08-light-theme');
+  await page.getByTestId('settings-button').click();
+  await page.getByTestId('settings-menu').getByText('Dark').click();
+  await expect(page.locator('html')).toHaveClass(/dark/);
+});

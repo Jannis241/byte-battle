@@ -1,0 +1,136 @@
+import { ipcMain } from 'electron';
+import { starterCode } from '../core/codegen';
+import { LANGS, type Lang } from '../core/lang';
+import { timeLimitFor } from '../core/problem';
+import type { TestInput } from '../core/signature';
+import type { Toolchains } from '../core/toolchains';
+import { type BBApi, IPC, type ProblemDetail, type Settings } from '../shared/api';
+import { formatInput, formatValue } from '../shared/format';
+import type { Store } from './db';
+import type { Judge } from './judge';
+import type { ProblemStore } from './problems';
+
+export interface Services {
+  problems: ProblemStore;
+  store: Store;
+  judge: Judge;
+  toolchains: () => Promise<Toolchains>;
+}
+
+function isLang(x: unknown): x is Lang {
+  return typeof x === 'string' && (LANGS as readonly string[]).includes(x);
+}
+
+function str(x: unknown, what: string): string {
+  if (typeof x !== 'string') throw new Error(`${what} must be a string`);
+  return x;
+}
+
+function lang(x: unknown): Lang {
+  if (!isLang(x)) throw new Error(`unknown language ${String(x)}`);
+  return x;
+}
+
+export function createApi(s: Services): BBApi {
+  return {
+    async listProblems() {
+      const status = s.store.problemStatus();
+      return s.problems.all().map((p) => ({
+        id: p.id,
+        slug: p.slug,
+        title: p.title,
+        difficulty: p.difficulty,
+        tags: p.tags,
+        status: status.get(p.slug) ?? 'todo',
+      }));
+    },
+
+    async getProblem(slug) {
+      const p = s.problems.get(str(slug, 'slug'));
+      const tests = s.problems.tests(p.slug);
+      const status = s.store.problemStatus().get(p.slug) ?? 'todo';
+      const detail: ProblemDetail = {
+        id: p.id,
+        slug: p.slug,
+        title: p.title,
+        difficulty: p.difficulty,
+        tags: p.tags,
+        status,
+        description: p.description,
+        editorial: p.editorial,
+        hints: p.hints,
+        examples: tests.examples.map((e, i) => ({
+          input: formatInput(p.sig, e.input),
+          output: formatValue(e.expected),
+          ...(p.examples[i]?.explanation ? { explanation: p.examples[i]!.explanation! } : {}),
+        })),
+        exampleInputs: p.examples.map((e) => e.input),
+        sig: p.sig,
+        starter: { python: starterCode(p.sig, 'python'), rust: starterCode(p.sig, 'rust'), c: starterCode(p.sig, 'c') },
+        solutions: {
+          python: s.problems.referenceSolution(p.slug, 'python'),
+          rust: s.problems.referenceSolution(p.slug, 'rust'),
+          c: s.problems.referenceSolution(p.slug, 'c'),
+        },
+        limits: {
+          timeMs: { python: timeLimitFor(p, 'python'), rust: timeLimitFor(p, 'rust'), c: timeLimitFor(p, 'c') },
+          memoryMb: p.limits.memoryMb,
+        },
+      };
+      return detail;
+    },
+
+    async toolchains() {
+      const t = await s.toolchains();
+      return LANGS.map((l) => {
+        const tool = t[l];
+        return tool ? { lang: l, available: true, version: tool.version, path: tool.path } : { lang: l, available: false };
+      });
+    },
+
+    async run(req) {
+      if (!Array.isArray(req?.inputs)) throw new Error('inputs must be an array');
+      return s.judge.run(str(req.slug, 'slug'), lang(req.lang), str(req.code, 'code'), req.inputs as TestInput[]);
+    },
+
+    async submit(req) {
+      return s.judge.submit(str(req?.slug, 'slug'), lang(req.lang), str(req.code, 'code'));
+    },
+
+    async listSubmissions(slug) {
+      return s.store.listSubmissions(str(slug, 'slug'));
+    },
+
+    async getSubmission(id) {
+      if (typeof id !== 'number' || !Number.isInteger(id)) throw new Error('id must be an integer');
+      return s.store.getSubmission(id);
+    },
+
+    async loadDraft(slug, l) {
+      return s.store.loadDraft(str(slug, 'slug'), lang(l));
+    },
+
+    async saveDraft(slug, l, code) {
+      s.store.saveDraft(str(slug, 'slug'), lang(l), str(code, 'code'));
+    },
+
+    async deleteDraft(slug, l) {
+      s.store.deleteDraft(str(slug, 'slug'), lang(l));
+    },
+
+    async getSettings() {
+      return s.store.getSettings();
+    },
+
+    async setSettings(patch: Partial<Settings>) {
+      return s.store.setSettings(patch ?? {});
+    },
+  };
+}
+
+export function registerIpc(api: BBApi): void {
+  for (const [method, channel] of Object.entries(IPC) as [keyof BBApi, string][]) {
+    ipcMain.handle(channel, (_event, ...args: unknown[]) => (api[method] as (...a: unknown[]) => Promise<unknown>)(...args));
+  }
+}
+

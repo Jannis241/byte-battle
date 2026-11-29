@@ -17,5 +17,17 @@
     "verbatimModuleSyntax": true,
     "noEmit": true
   },
-  "include": ["src", "tools", "tests", "problems", "vitest.config.ts"]
+  "include": [
+    "src/core",
+    "src/main",
+    "src/preload",
+    "src/shared",
+    "tools",
+    "tests",
+    "e2e",
+    "problems",
+    "vitest.config.ts",
+    "electron.vite.config.ts",
+    "playwright.config.ts"
+  ]
 }
