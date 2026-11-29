@@ -1,0 +1,35 @@
+{
+  "id": 1,
+  "slug": "pair-sum",
+  "title": "Pair Sum",
+  "difficulty": "easy",
+  "tags": ["array", "hash-table"],
+  "function": {
+    "name": "pairSum",
+    "params": [
+      { "name": "nums", "type": "int[]" },
+      { "name": "target", "type": "int" }
+    ],
+    "returns": "int[]"
+  },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    {
+      "input": { "nums": [4, 9, 1, 7], "target": 8 },
+      "explanation": "nums[2] + nums[3] = 1 + 7 = 8, so the answer is [2, 3]."
+    },
+    {
+      "input": { "nums": [-3, 5, 12, -3], "target": -6 },
+      "explanation": "The two -3 values sit at different positions: nums[0] + nums[3] = -6."
+    },
+    {
+      "input": { "nums": [0, 0], "target": 0 }
+    }
+  ],
+  "hints": [
+    "Checking every pair is correct, but with 10⁵ numbers that is about 5·10⁹ checks – far too slow.",
+    "While walking through the array, the number that pairs with nums[j] is always target − nums[j]. How can you tell instantly whether it appeared before?",
+    "Keep a hash map from value to index of everything you have already passed. Look up the partner before you insert the current value, so an element is never paired with itself."
+  ],
+  "validation": { "bruteMustTle": true }
+}

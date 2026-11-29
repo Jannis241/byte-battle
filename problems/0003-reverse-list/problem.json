@@ -1,0 +1,29 @@
+{
+  "id": 3,
+  "slug": "reverse-list",
+  "title": "Reverse a Linked List",
+  "difficulty": "easy",
+  "tags": ["linked-list", "recursion"],
+  "function": {
+    "name": "reverseList",
+    "params": [{ "name": "head", "type": "ListNode" }],
+    "returns": "ListNode"
+  },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    {
+      "input": { "head": [3, 1, 4, 1, 5] },
+      "explanation": "The last node becomes the new head; every link now points the other way."
+    },
+    { "input": { "head": [7, -2] } },
+    {
+      "input": { "head": [] },
+      "explanation": "An empty list stays empty."
+    }
+  ],
+  "hints": [
+    "You do not need new nodes: turning every next pointer around is enough.",
+    "Walk through the list with two references, prev (the already reversed part) and cur. Save cur.next before you overwrite it.",
+    "Recursive idea: reverse everything after the head, then append the old head at the end of that reversed list."
+  ]
+}

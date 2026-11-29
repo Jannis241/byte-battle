@@ -1,0 +1,32 @@
+{
+  "id": 2,
+  "slug": "balanced-brackets",
+  "title": "Balanced Brackets",
+  "difficulty": "easy",
+  "tags": ["string", "stack"],
+  "function": {
+    "name": "isBalanced",
+    "params": [{ "name": "s", "type": "string" }],
+    "returns": "bool"
+  },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    {
+      "input": { "s": "([]){<>}" },
+      "explanation": "Every opening bracket is closed by one of the same kind, and the pairs are properly nested."
+    },
+    {
+      "input": { "s": "(<)>" },
+      "explanation": "When ')' arrives, the most recent unclosed bracket is '<', not '('."
+    },
+    {
+      "input": { "s": "((" },
+      "explanation": "Both opening brackets are never closed."
+    }
+  ],
+  "hints": [
+    "Which opening bracket must the next closing bracket match? Always the one opened most recently that is still open.",
+    "\"Most recent first\" is exactly what a stack gives you: push opening brackets, pop when a closing bracket arrives.",
+    "Do not forget the two failure cases besides a mismatch: a closing bracket with an empty stack, and brackets left on the stack at the end."
+  ]
+}

@@ -1,0 +1,7 @@
+node_modules/
+dist/
+out/
+native/bb-run/target/
+.bb-cache/
+*.log
+.DS_Store

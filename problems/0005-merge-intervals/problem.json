@@ -1,0 +1,32 @@
+{
+  "id": 5,
+  "slug": "merge-intervals",
+  "title": "Merge Overlapping Intervals",
+  "difficulty": "medium",
+  "tags": ["array", "sorting", "intervals"],
+  "function": {
+    "name": "mergeIntervals",
+    "params": [{ "name": "intervals", "type": "int[][]" }],
+    "returns": "int[][]"
+  },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    {
+      "input": { "intervals": [[5, 8], [1, 3], [2, 4], [10, 12]] },
+      "explanation": "[1,3] and [2,4] overlap and become [1,4]. [5,8] and [10,12] do not overlap with anything."
+    },
+    {
+      "input": { "intervals": [[1, 5], [5, 7]] },
+      "explanation": "Both intervals contain the point 5, so they merge into [1,7]."
+    },
+    {
+      "input": { "intervals": [[4, 4], [1, 10], [11, 11]] },
+      "explanation": "[4,4] lies inside [1,10]. [11,11] starts after 10, so it stays separate."
+    }
+  ],
+  "hints": [
+    "If the intervals were ordered by their start, which intervals could overlap the current one?",
+    "After sorting by start, an interval either overlaps the last merged interval or starts after its end – then no later interval can reach back either.",
+    "When merging, the new end is the larger of the two ends: an interval can lie completely inside another one."
+  ]
+}

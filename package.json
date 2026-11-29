@@ -1,0 +1,26 @@
+{
+  "name": "byte-battle",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Byte Battle – coding practice and battle app for macOS and Windows",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build:native": "cargo build --release --manifest-path native/bb-run/Cargo.toml",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "gen-tests": "tsx tools/gen-tests.ts",
+    "validate": "tsx tools/validate.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  }
+}

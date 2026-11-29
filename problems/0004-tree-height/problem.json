@@ -1,0 +1,32 @@
+{
+  "id": 4,
+  "slug": "tree-height",
+  "title": "Height of a Binary Tree",
+  "difficulty": "easy",
+  "tags": ["tree", "binary-tree", "dfs", "bfs", "recursion"],
+  "function": {
+    "name": "treeHeight",
+    "params": [{ "name": "root", "type": "TreeNode" }],
+    "returns": "int"
+  },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    {
+      "input": { "root": [8, 3, 10, null, 6, null, 14, 4] },
+      "explanation": "The longest root-to-leaf path is 8 → 3 → 6 → 4 with 4 nodes."
+    },
+    {
+      "input": { "root": [1] },
+      "explanation": "A single node is a path of length 1."
+    },
+    {
+      "input": { "root": [] },
+      "explanation": "The empty tree has height 0."
+    }
+  ],
+  "hints": [
+    "The height of a tree is 1 + the larger height of its two subtrees.",
+    "That definition translates directly into a recursive function. What is the height of an empty subtree?",
+    "Without recursion: process the tree level by level with a queue and count the levels."
+  ]
+}

@@ -1,0 +1,207 @@
+# Plan: Byte Battle – Coding-Practice-App für macOS & Windows
+
+Name: **Byte Battle**
+
+---
+
+## 1. Getroffene Entscheidungen
+
+| Thema | Entscheidung |
+|---|---|
+| Plattformen | macOS (Apple Silicon + Intel), Windows 10/11 (x64) |
+| Programmiersprachen | Python, Rust, C |
+| Aufgaben | eigene Originalaufgaben, ~150 in Etappen (erster großer Meilenstein: ~50) |
+| Daten | komplett lokal, keine Accounts, kein Server |
+| Zusammenarbeit | 2 Personen im selben Netzwerk (LAN), eine App ist Host: **zusammen** (geteilter Editor) oder **gegeneinander** (Battle auf Zeit) |
+| Sprache | Oberfläche und Aufgaben auf Englisch |
+| Toolchains | vorhandene Compiler erkennen, fehlende per Assistent nachinstallieren; Language Server werden mitgeliefert |
+| Debugger | ja, als letzte Funktionsphase |
+
+---
+
+## 2. Funktionsumfang
+
+### 2.1 Kern
+- **Aufgabenliste:** Suche, Filter (Schwierigkeit, Themen-Tags, Status gelöst/versucht/offen, eigene Listen), Sortierung, „Pick random“
+- **Aufgabenansicht:** Beschreibung, Beispiele, Constraints und Tags, schrittweise aufdeckbare Hinweise, Tabs für Editorial, Einsendungen und Notizen
+- **Editor (Monaco, der Editor von VS Code):** Syntax-Highlighting, Auto-Save pro Aufgabe und Sprache, Reset auf den Startcode, helles und dunkles Theme, Schriftgröße, Vim- und Emacs-Modus, Tastenkürzel für Run/Submit
+- **Run:** Beispieltests plus eigene Testfälle. Ergebnis, Erwartung und `print`-Ausgaben werden getrennt angezeigt
+- **Submit:** alle versteckten Tests, Ergebnis *Accepted*, *Wrong Answer* (mit erstem fehlgeschlagenem Testfall), *Time Limit Exceeded*, *Memory Limit Exceeded*, *Runtime Error* oder *Compile Error*
+- **Einsendungs-Historie:** Code, Laufzeit und Speicher jeder Einsendung, Diff zwischen zwei Einsendungen
+- **Playground:** freier Editor ohne Aufgabe
+
+### 2.2 Auto-Completion & Code-Analyse (Language Server)
+
+| Sprache | Language Server | Funktionen |
+|---|---|---|
+| Python | Pyright | Vervollständigung, Live-Fehler/Warnungen, Typ-Infos beim Hovern, Signaturhilfe, Formatierung |
+| Rust | rust-analyzer | wie Python, plus Inlay-Hints |
+| C | clangd | wie Python |
+
+Die Language Server werden mit der App ausgeliefert.
+
+### 2.3 Analyse
+- **Laufzeit & Speicher** jeder Einsendung als Verteilungsdiagramm mit „Beats X %“. Gemessen wird lokal gegen mehrere Referenzlösungen unterschiedlicher Güte (Brute Force bis optimal), weil absolute Zeiten vom Rechner abhängen.
+- **Komplexitäts-Analyse:** Die App lässt die Lösung mit wachsenden Eingabegrößen laufen und schätzt daraus O(1), O(log n), O(n), O(n log n), O(n²) oder O(2ⁿ) für Zeit und Speicher. Dazu gibt es ein Diagramm. Das Ergebnis ist klar als Schätzung gekennzeichnet.
+- **Statistik-Dashboard:** gelöste Aufgaben nach Schwierigkeit, Stärken und Schwächen nach Thema, Aktivitäts-Heatmap, Streak, Erfolgsquote
+
+### 2.4 Premium-Funktionen
+- **Editorials:** mehrere Lösungswege pro Aufgabe, jeweils mit Erklärung, Komplexität und Code in allen 3 Sprachen
+- **Study Plans** (eigene, z. B. „Interview Essentials“, „Dynamic Programming“, „Graphs“) mit Fortschrittsanzeige
+- **Learn-Bereich:** Themen-Guides (Two Pointers, Sliding Window, Binary Search, BFS/DFS, Backtracking, DP, Heaps, Tries, Union-Find …), jeweils mit passenden Aufgaben verlinkt
+- **Mock Interviews / Assessments:** zeitlich begrenzt, zufällige Aufgaben nach Schwierigkeit, Lösungen gesperrt, Auswertung am Ende
+- **Daily Challenge,** Streak-Kalender, Badges
+- **Debugger:** Breakpoints, Schritt-für-Schritt, Variablen, Call Stack (Python über debugpy, Rust und C über lldb-dap)
+- **Eigene Listen und Favoriten,** Notizen pro Aufgabe
+- **Backup:** Fortschritt als Datei exportieren und importieren
+
+### 2.5 Zusammen programmieren (LAN)
+- Der Host startet eine Session. Die andere App findet sie automatisch im Netzwerk (mDNS/Bonjour) oder verbindet sich per IP-Adresse. Beitritt mit einem 6-stelligen Code.
+- Geteilter Editor: Beide tippen gleichzeitig, konfliktfrei dank CRDT (Yjs). Live-Cursor und Markierungen mit Namen.
+- Gemeinsame Aufgabe und Sprache, Chat, beide sehen die Run/Submit-Ergebnisse.
+- **Interview-Modus:** Eine Person ist Interviewer, sieht Lösung und Hinweise und kann Hinweise freigeben.
+- **Sicherheit:** Code läuft **nur auf dem Rechner, auf dem jemand „Run“ klickt**. Die andere Person kann nie Code auf deinem Rechner starten. Die Verbindung wird mit einem Schlüssel verschlüsselt, der aus dem Join-Code abgeleitet wird.
+
+### 2.6 Battle-Modus: gegeneinander auf Zeit (LAN)
+- **Battle erstellen:** Der Host wählt eine Aufgabe (oder zufällig nach Schwierigkeit/Thema), das Zeitlimit (z. B. 10 / 20 / 30 / 45 min) und die Rundenzahl (1, Best of 3, Best of 5). Jeder Spieler wählt seine Programmiersprache selbst.
+- **Start:** gemeinsamer Countdown 3-2-1, beide bekommen gleichzeitig dieselbe Aufgabe. Jeder arbeitet im eigenen Editor, der Code des Gegners bleibt verborgen.
+- **Live-Anzeige des Gegners:** verbleibende Zeit, Anzahl Einsendungen, bestandene Tests beim letzten Submit (z. B. 34/50), Status „tippt …“
+- **Sieg:** Wer zuerst *Accepted* hat, gewinnt. Läuft die Zeit ab, gewinnt, wer mehr Tests besteht; bei Gleichstand gewinnt die frühere Einsendung. Optional gibt es Strafzeit pro falscher Einsendung.
+- **Während des Battles gesperrt:** Editorial, Hinweise, Lösungen und eigene alte Einsendungen dieser Aufgabe
+- **Nach dem Battle:** beide Lösungen nebeneinander mit Laufzeit, Speicher und Komplexität, Revanche-Button
+- **Bilanz:** Battle-Historie, Siege/Niederlagen pro Gegner
+- **Fairness:** Jede App meldet ihre eigenen Ergebnisse. Das ist für Freunde gedacht und kein Schutz gegen absichtliche Manipulation.
+
+### 2.7 Nicht enthalten
+| Was | Warum |
+|---|---|
+| Original-LeetCode-Aufgaben, -Texte, -Editorials | Urheberrecht. Stattdessen eigene Aufgaben zu denselben Themen und Mustern |
+| Firmen-Tags & Häufigkeit („asked by Google“) | proprietäre Daten, nicht legal beschaffbar |
+| Video-Lösungen | kann ich nicht produzieren |
+| Vergleich mit anderen Nutzern, Ranglisten, Online-Contests, Diskussionen | Entscheidung: komplett lokal |
+| Zusammenarbeit über das Internet | Entscheidung: nur LAN (später nachrüstbar) |
+
+---
+
+## 3. Technik & Architektur
+
+```
+┌──────────────────────────────── Electron-App ────────────────────────────────┐
+│  Renderer (React + TypeScript)                                               │
+│    Aufgabenliste · Aufgabenansicht · Monaco-Editor · Statistik · Study Plans │
+│                         │  typisierte IPC                                    │
+│  Main-Prozess (Node + TypeScript)                                            │
+│    ├─ Problem-Store ── liest Aufgaben aus /problems                          │
+│    ├─ Runner ── Rust-Helper (Limits, Messung) ── python3 / rustc / clang     │
+│    ├─ LSP-Bridge ── pyright · rust-analyzer · clangd                         │
+│    ├─ Debug-Bridge (DAP) ── debugpy · lldb-dap                               │
+│    ├─ SQLite ── Einsendungen, Fortschritt, Notizen, Listen                   │
+│    └─ Collab ── WebSocket-Server/-Client · Yjs · mDNS                        │
+└──────────────────────────────────────────────────────────────────────────────┘
+```
+
+**Stack**
+- Electron + React + TypeScript (electron-vite), Monaco Editor
+- SQLite für alle lokalen Daten
+- Yjs (CRDT) und WebSocket für die Zusammenarbeit
+- Kleiner Rust-Helper zum Starten des Nutzercodes mit Limits und Messung von Zeit und Spitzenspeicher (macOS: `rusage`, Windows: Job Objects)
+- electron-builder für die Installer: `.dmg` (Mac) und `.exe` (Windows)
+- Tests: Vitest (Unit), Playwright (End-to-End in der echten App), eigener Aufgaben-Validator
+
+**Warum Electron statt Tauri:** Monaco, Pyright und Yjs sind JavaScript/Node-nativ. Electron ist damit auf beiden Systemen die zuverlässigste Basis.
+
+**Compiler / Toolchains**
+- Die App erkennt vorhandene Installationen von Python (≥ 3.9), rustc und einem C-Compiler.
+- Ein Einrichtungsassistent beim ersten Start zeigt, was fehlt, und wie man es installiert:
+  - Mac: Xcode Command Line Tools, rustup
+  - Windows: Python und Rust per `winget`, als C-Compiler llvm-mingw (lädt der Assistent auf Wunsch selbst herunter)
+- Der Assistent prüft auch die Rust-Standardbibliothek-Quellen (`rust-src`), ohne die rust-analyzer keine Vervollständigung für `std` liefert.
+
+---
+
+## 4. Aufgaben-Format & Test-System
+
+Jede Aufgabe ist ein Ordner:
+
+```
+problems/0001-pair-sum/
+  problem.json      # Titel, Schwierigkeit, Tags, Signatur, Limits, Vergleichsmodus, Beispiele, Hinweise
+  description.md    # Aufgabentext und Constraints (Beispiele rendert die App aus problem.json)
+  editorial.md      # Lösungswege mit Erklärung und Komplexität
+  solutions/        # optimal.py, optimal.rs, optimal.c, brute.py
+  generator.ts      # versteckte Tests, Zufallseingaben, Constraint-Prüfung
+  checker.ts        # nur bei Aufgaben mit mehreren richtigen Antworten
+  tests.json        # generiert (npm run gen-tests) und eingecheckt
+```
+
+Die erwarteten Ergebnisse der Beispiele werden genauso berechnet wie alle anderen. Text und Ergebnis können also nicht auseinanderlaufen.
+
+Der Generator ist in TypeScript geschrieben, damit die App ihn für die Komplexitäts-Analyse selbst ausführen kann, auch wenn kein Python installiert ist.
+
+**Sprachneutrale Signatur:** Daraus erzeugt die App automatisch Startcode und Test-Harness für jede Sprache:
+- Python: `class Solution:` / `def pairSum(self, nums: List[int], target: int) -> List[int]:`
+- Rust: `impl Solution { pub fn pair_sum(nums: Vec<i32>, target: i32) -> Vec<i32> }`
+- C: `int* pairSum(int* nums, int numsSize, int target, int* returnSize)` (übliche C-Konvention mit Größenparametern und `malloc`)
+
+**Unterstützte Typen:** int, long, double, bool, string, char, Arrays (auch verschachtelt), Linked List, Binary Tree, Graph, außerdem „Design“-Aufgaben (Klasse mit Methoden, z. B. ein LRU-Cache).
+
+**Vergleichsmodi:** exakt, Reihenfolge egal, Fließkomma-Toleranz oder ein eigener Checker (TypeScript, läuft in der App).
+
+**Zeitlimits** gelten pro Sprache (Python bekommt einen Faktor, weil es langsamer ist).
+
+### Qualitätssicherung jeder Aufgabe
+Läuft automatisch, lokal und in CI auf Mac und Windows:
+1. Alle Test-Eingaben werden gegen die Constraints validiert.
+2. Die optimalen Referenzlösungen in Python, Rust und C und die Brute-Force-Lösung müssen auf allen Tests übereinstimmen. Zusätzlich laufen Tausende Zufallseingaben (Differential Testing).
+3. Der Startcode muss in allen 3 Sprachen kompilieren.
+4. Die optimale Lösung muss deutlich unter dem Zeitlimit bleiben. Wo sinnvoll, muss Brute Force bei großen Tests ein TLE bekommen, damit das Limit aussagekräftig ist.
+
+**Eine Aufgabe, die nicht alle Prüfungen besteht, kommt nicht in die App.**
+
+---
+
+## 5. Etappen
+
+Am Ende jeder Phase gibt es eine lauffähige App, die du testen kannst. Nach jeder Phase halte ich an und hole dein Feedback ein.
+
+| Phase | Inhalt | Abnahme |
+|---|---|---|
+| **0 – Fundament** | Projekt-Setup, Aufgaben-Format, Harness-Generator für 3 Sprachen, Runner mit Limits, Validator, 5 Pilotaufgaben | Validator und Runner-Tests grün |
+| **1 – MVP** | Aufgabenliste, Aufgabenansicht, Editor, Run/Submit, eigene Testfälle, Einsendungen, SQLite, ~20 Aufgaben | Aufgaben in allen 3 Sprachen lösbar, E2E-Tests grün |
+| **2 – Auto-Completion** | LSP-Bridge, Pyright / rust-analyzer / clangd, Einrichtungsassistent | Vervollständigung und Fehleranzeige in allen 3 Sprachen |
+| **3 – Zusammen & Battle** | LAN-Session, geteilter Editor, Cursor, Chat, geteilte Ergebnisse, Interview-Modus; Battle-Modus mit Countdown, Zeitlimit, Runden, Live-Fortschritt, Auswertung, Bilanz | zwei App-Instanzen arbeiten zusammen und spielen ein Battle (auf einem Rechner und auf zwei Rechnern) |
+| **4 – Analyse** | Laufzeit/Speicher-Verteilung, Komplexitäts-Schätzung, Statistik-Dashboard, Heatmap | Analyse stimmt für Referenzlösungen bekannter Komplexität |
+| **5 – Premium** | Editorials, Hints, Study Plans, Learn, Mock Interviews, Daily, Listen, Notizen, Badges, Backup, Playground; Ausbau auf ~50 Aufgaben | alle Funktionen per E2E-Test abgedeckt |
+| **6 – Debugger** | Breakpoints, Stepping, Variablen, Call Stack für Python, Rust, C | Debug-Sitzung in allen 3 Sprachen |
+| **7 – Inhalte & Release** | Ausbau auf ~150 Aufgaben, Installer `.dmg` / `.exe`, Feinschliff | Installer laufen auf beiden Systemen |
+
+Der Debugger kommt zuletzt, weil er das größte technische Risiko trägt, vor allem unter Windows.
+
+---
+
+## 6. Qualitätssicherung
+
+Fehlerfreiheit lässt sich bei Software dieser Größe nicht garantieren. So halte ich die Fehlerzahl so klein wie möglich:
+- Unit-Tests für Runner, Harness-Generator, Parser, Vergleichsmodi und Komplexitäts-Schätzung
+- Automatische Validierung jeder Aufgabe (siehe Abschnitt 4)
+- End-to-End-Tests, die durch die echte App klicken (Playwright)
+- Collab-Tests mit zwei App-Instanzen
+- CI auf macOS **und** Windows über GitHub Actions
+- Nach jeder Phase starte und teste ich die App selbst auf deinem Mac
+
+---
+
+## 7. Risiken & Einschränkungen
+
+- **Windows:** Ich arbeite auf deinem Mac und kann Windows nicht direkt starten. Windows-Builds und -Tests laufen über GitHub Actions (dafür brauchen wir ein GitHub-Repo). Eine abschließende manuelle Prüfung auf einem echten Windows-PC ist empfehlenswert.
+- **Keine Signatur:** Ohne Apple-Developer-Account (99 $/Jahr) zeigt macOS beim ersten Start eine Warnung (Rechtsklick → Öffnen). Windows zeigt eine SmartScreen-Warnung. Für den privaten Gebrauch ist das unproblematisch.
+- **Code-Ausführung:** Nutzercode läuft lokal mit deinen Benutzerrechten. Zeit, Speicher und Ausgabe sind begrenzt, eine vollständige Sandbox gibt es aber nicht. Beim gemeinsamen Programmieren kann dein Partner Code in den geteilten Editor tippen, den du dann ausführst. Darum nur mit Personen zusammenarbeiten, denen du vertraust.
+- **Debugger unter Windows:** lldb-dap ist unter Windows weniger ausgereift als unter macOS.
+- **Messwerte** für Laufzeit und Speicher schwanken je nach Rechnerlast. „Beats X %“ bezieht sich auf die Referenzlösungen.
+- **Python 3.9** auf deinem Mac ist die alte System-Version. Sie funktioniert, empfohlen ist aber 3.12 oder neuer.
+
+---
+
+## 8. Offene Punkte
+
+1. **Windows-Tests:** Gibt es einen GitHub-Account (für die Windows-CI) und/oder einen Windows-PC zum Testen? Wird spätestens vor Phase 7 gebraucht.
