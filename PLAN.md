@@ -202,6 +202,8 @@ Fehlerfreiheit lässt sich bei Software dieser Größe nicht garantieren. So hal
 
 ---
 
-## 8. Offene Punkte
+## 8. Infrastruktur
 
-1. **Windows-Tests:** Gibt es einen GitHub-Account (für die Windows-CI) und/oder einen Windows-PC zum Testen? Wird spätestens vor Phase 7 gebraucht.
+- **Repo:** privat auf GitHub (`Jannis241/byte-battle`).
+- **Windows-CI:** GitHub Actions bei jedem Push: Typprüfung, alle Tests (zusätzlich mit Python 3.9) und die komplette Aufgaben-Validierung, mit Python 3.12, rustc (MSVC) und llvm-mingw clang. macOS wird lokal getestet.
+- **Windows-PC:** manueller Test des Windows-Builds am Ende jeder Phase; in Phase 3 zusammen mit dem Mac als zweiter Rechner im LAN.
