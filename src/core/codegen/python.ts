@@ -352,15 +352,21 @@ def _thread_main():
 
 
 if __name__ == '__main__':
-    # CPython refuses thread stacks larger than 256 MB on Windows.
-    stack_mb = 256 if sys.platform == 'win32' else __STACK__
+    # Largest thread stack the platform accepts (CPython on Windows: less than 256 MB).
+    stack_mb = 0
+    for mb in (__STACK__, 255, 128, 64):
+        try:
+            threading.stack_size(mb * 1024 * 1024)
+            stack_mb = mb
+            break
+        except (ValueError, RuntimeError):
+            pass
     recursion = __RECURSION__
     if stack_mb < __STACK__ and sys.version_info < (3, 11):
         # Before 3.11 every Python call also uses C stack: scale the limit down (with
         # a safety margin) so deep recursion ends in RecursionError, not a crash.
-        recursion = recursion * stack_mb // __STACK__ * 4 // 5
+        recursion = max(1000, recursion * stack_mb // __STACK__ * 4 // 5)
     sys.setrecursionlimit(recursion)
-    threading.stack_size(stack_mb * 1024 * 1024)
     worker = threading.Thread(target=_thread_main)
     worker.start()
     worker.join()
