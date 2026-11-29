@@ -217,7 +217,7 @@ function removeDir(dir: string): void {
 
 function cleanCompilerOutput(text: string, dir: string): string {
   const variants = [dir + path.sep, dir + '/', dir];
-  let out = text;
+  let out = text.replace(/\r\n/g, '\n');
   for (const v of variants) out = out.split(v).join('');
   return out.replace(/\x1b\[[0-9;]*m/g, '').trim();
 }
@@ -277,6 +277,7 @@ function crashDescription(r: ProcessReport): string {
 
 function cleanStderr(text: string): string {
   return text
+    .replace(/\r\n/g, '\n')
     .split('\n')
     .filter((l) => !l.startsWith('note: run with `RUST_BACKTRACE=1`'))
     .join('\n')

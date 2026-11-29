@@ -352,8 +352,15 @@ def _thread_main():
 
 
 if __name__ == '__main__':
-    sys.setrecursionlimit(__RECURSION__)
-    threading.stack_size(__STACK__ * 1024 * 1024)
+    # CPython refuses thread stacks larger than 256 MB on Windows.
+    stack_mb = 256 if sys.platform == 'win32' else __STACK__
+    recursion = __RECURSION__
+    if stack_mb < __STACK__ and sys.version_info < (3, 11):
+        # Before 3.11 every Python call also uses C stack: scale the limit down (with
+        # a safety margin) so deep recursion ends in RecursionError, not a crash.
+        recursion = recursion * stack_mb // __STACK__ * 4 // 5
+    sys.setrecursionlimit(recursion)
+    threading.stack_size(stack_mb * 1024 * 1024)
     worker = threading.Thread(target=_thread_main)
     worker.start()
     worker.join()
@@ -365,7 +372,7 @@ if __name__ == '__main__':
 export function pythonHarness(sig: Signature): string {
   const sigJson = stringifyJson(sig);
   if (sigJson.includes("'''")) throw new Error('signature JSON must not contain triple quotes');
-  return HARNESS.replace('__SIG__', () => sigJson)
-    .replace('__RECURSION__', () => String(PYTHON_RECURSION_LIMIT))
-    .replace('__STACK__', () => String(PYTHON_THREAD_STACK_MB));
+  return HARNESS.replaceAll('__SIG__', () => sigJson)
+    .replaceAll('__RECURSION__', () => String(PYTHON_RECURSION_LIMIT))
+    .replaceAll('__STACK__', () => String(PYTHON_THREAD_STACK_MB));
 }

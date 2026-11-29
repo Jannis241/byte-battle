@@ -206,3 +206,14 @@ describe('generator', () => {
     }
   });
 });
+
+describe('harness generation', () => {
+  it('leaves no template placeholders behind', async () => {
+    const { harnessSource } = await import('../src/core/codegen');
+    const sig = buildFunctionSignature({ name: 'f', params: [{ name: 'n', type: 'int' }], returns: 'int' });
+    for (const lang of ['python', 'rust', 'c'] as const) {
+      const text = harnessSource(sig, lang).content;
+      expect(text, lang).not.toMatch(/__(SIG|STACK|RECURSION)__/);
+    }
+  });
+});

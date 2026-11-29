@@ -30,6 +30,12 @@ jobs:
           node-version: 24
           cache: npm
 
+      # minimum supported version, used for an extra run of the Python tests
+      - id: python-min
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.9'
+
       - id: python
         uses: actions/setup-python@v7
         with:
@@ -66,4 +72,11 @@ jobs:
       - run: npm run build:native
       - run: npm run typecheck
       - run: npm test
+
+      - name: Python tests with Python 3.9
+        run: |
+          $env:BB_PYTHON = '${{ steps.python-min.outputs.python-path }}'
+          & $env:BB_PYTHON --version
+          npm test -- -t python
+
       - run: npm run validate

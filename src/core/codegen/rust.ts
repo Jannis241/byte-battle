@@ -526,7 +526,7 @@ function designCase(sig: DesignSignature): string {
 }
 
 export function rustHarness(sig: Signature): string {
-  const prelude = PRELUDE.replace('__STACK__', () => String(RUST_THREAD_STACK_MB));
+  const prelude = PRELUDE.replaceAll('__STACK__', () => String(RUST_THREAD_STACK_MB));
   const caseFn = sig.kind === 'function' ? functionCase(sig) : designCase(sig);
   return prelude + '\n' + caseFn;
 }
