@@ -304,6 +304,8 @@ def _run_case(ns, data):
 
 def _main():
     src_path, tests_path, out_path, nonce = sys.argv[1:5]
+    # Windows would turn '\n' into '\r\n' on stdout; keep output identical on every OS
+    sys.stdout.reconfigure(newline='\n')
     sep = '\x1fBBSEP' + nonce + '\x1f\n'
     out = open(out_path, 'w', encoding='utf-8', newline='\n')
     try:

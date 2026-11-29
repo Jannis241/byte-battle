@@ -471,7 +471,15 @@ static long long bb__now(void) {
 `;
 
 const MAIN = String.raw`
+#ifdef _WIN32
+/* declared here instead of including <io.h>, whose POSIX names could clash with user code */
+int __cdecl _setmode(int fd, int mode);
+#endif
+
 int main(int argc, char **argv) {
+#ifdef _WIN32
+    _setmode(_fileno(stdout), 0x8000); /* _O_BINARY: no "\n" -> "\r\n" translation */
+#endif
     if (argc < 4) {
         fputs("usage: main <tests> <results> <nonce>\n", stderr);
         return 3;

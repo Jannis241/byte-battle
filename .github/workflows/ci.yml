@@ -1,0 +1,69 @@
+# Windows CI. macOS is tested locally during development.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    name: Windows
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      LLVM_MINGW_VERSION: '20261117'
+      LLVM_MINGW_DIR: C:\tools\llvm-mingw-20261117-ucrt-x86_64
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - id: python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Cache llvm-mingw
+        id: llvm-cache
+        uses: actions/cache@v6
+        with:
+          path: ${{ env.LLVM_MINGW_DIR }}
+          key: llvm-mingw-${{ env.LLVM_MINGW_VERSION }}-ucrt-x86_64
+
+      - name: Install llvm-mingw (C compiler)
+        if: steps.llvm-cache.outputs.cache-hit != 'true'
+        run: |
+          $name = "llvm-mingw-$env:LLVM_MINGW_VERSION-ucrt-x86_64"
+          Invoke-WebRequest "https://github.com/mstorsjo/llvm-mingw/releases/download/$env:LLVM_MINGW_VERSION/$name.zip" -OutFile "$env:RUNNER_TEMP\llvm-mingw.zip"
+          New-Item -ItemType Directory -Force C:\tools | Out-Null
+          tar -xf "$env:RUNNER_TEMP\llvm-mingw.zip" -C C:\tools
+
+      - name: Select toolchains
+        run: |
+          "BB_PYTHON=${{ steps.python.outputs.python-path }}" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "BB_CC=$env:LLVM_MINGW_DIR\bin\clang.exe" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Tool versions
+        run: |
+          node --version
+          & $env:BB_PYTHON --version
+          rustc --version
+          & $env:BB_CC --version
+
+      - run: npm ci
+      - run: npm run build:native
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run validate

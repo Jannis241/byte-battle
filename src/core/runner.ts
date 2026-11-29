@@ -186,15 +186,32 @@ async function build(
     }
     const compileMs = performance.now() - t0;
     fs.writeFileSync(path.join(tmp, '.ready'), '');
-    try {
-      fs.renameSync(tmp, dir);
-    } catch {
-      // another run built the same thing concurrently
-      if (!fs.existsSync(ready)) return { internal: `could not create build directory ${dir}` };
+    // On Windows a virus scanner often holds a freshly linked .exe for a moment,
+    // which makes the rename fail with EPERM/EBUSY – retry for a while.
+    for (let attempt = 0; ; attempt++) {
+      try {
+        fs.renameSync(tmp, dir);
+        break;
+      } catch (e) {
+        if (fs.existsSync(ready)) break; // another run built the same thing concurrently
+        const code = (e as NodeJS.ErrnoException).code;
+        if (attempt >= 40 || (code !== 'EPERM' && code !== 'EBUSY' && code !== 'EACCES')) {
+          return { internal: `could not create build directory ${dir}: ${(e as Error).message}` };
+        }
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      }
     }
     return { dir, cached: false, compileMs };
   } finally {
-    fs.rmSync(tmp, { recursive: true, force: true });
+    removeDir(tmp);
+  }
+}
+
+function removeDir(dir: string): void {
+  try {
+    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
+  } catch {
+    // leftovers in the cache directory are harmless
   }
 }
 
@@ -379,7 +396,7 @@ export async function executeSolution(opts: ExecuteOptions): Promise<ExecuteResu
     }
     return result;
   } finally {
-    if (!process.env.BB_KEEP_RUNS) fs.rmSync(runDir, { recursive: true, force: true });
+    if (!process.env.BB_KEEP_RUNS) removeDir(runDir);
   }
 }
 

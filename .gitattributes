@@ -1,0 +1,2 @@
+# Same line endings on every OS (the test harnesses and tests.json expect LF)
+* text=auto eol=lf
