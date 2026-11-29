@@ -18,6 +18,8 @@ export interface AppPaths {
   database: string;
   /** Workspace folders of the language servers. */
   lspRoot: string;
+  /** Toolchains downloaded by the setup assistant. */
+  toolsDir: string;
   lsp: ServerLocations;
 }
 
@@ -27,6 +29,7 @@ export function appPaths(): AppPaths {
     cacheDir: path.join(userData, 'cache'),
     database: path.join(userData, 'byte-battle.db'),
     lspRoot: path.join(userData, 'lsp'),
+    toolsDir: path.join(userData, 'tools'),
   };
   const downloadedClangd = path.join(userData, 'tools', 'clangd', 'bin', isWin ? 'clangd.exe' : 'clangd');
   if (app.isPackaged) {

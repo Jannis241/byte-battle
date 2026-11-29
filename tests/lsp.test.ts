@@ -131,7 +131,15 @@ const LOCATIONS: ServerLocations = {
 };
 const SLUGS = ['pair-sum', 'lru-cache'];
 
-afterAll(() => fs.rmSync(LSP_ROOT, { recursive: true, force: true }));
+afterAll(async () => {
+  // Windows keeps files of just-stopped server processes locked for a moment
+  await new Promise((r) => setTimeout(r, 500));
+  try {
+    fs.rmSync(LSP_ROOT, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 });
+  } catch {
+    // a leftover folder in the temp directory is harmless
+  }
+});
 
 /** Behaves like Monaco's client: no workspace, virtual URIs, incremental changes. */
 async function withServer(lang: Lang, run: (c: TestClient) => Promise<void>): Promise<void> {

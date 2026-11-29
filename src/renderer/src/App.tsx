@@ -4,6 +4,7 @@ import { TopBar } from './components/TopBar';
 import { IconSpinner } from './components/ui';
 import { ProblemList } from './pages/ProblemList';
 import { ProblemPage } from './pages/ProblemPage';
+import { SetupPage } from './pages/SetupPage';
 import { useRoute } from './router';
 import { useApp } from './store';
 
@@ -29,6 +30,8 @@ export function App() {
           </div>
         ) : route.name === 'problem' ? (
           <ProblemPage key={route.slug} slug={route.slug} />
+        ) : route.name === 'setup' ? (
+          <SetupPage />
         ) : (
           <ProblemList />
         )}

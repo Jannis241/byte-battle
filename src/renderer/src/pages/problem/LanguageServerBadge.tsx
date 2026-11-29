@@ -1,6 +1,7 @@
 import type { Lang } from '../../../../shared/api';
 import { cx } from '../../components/ui';
 import { restartLanguageServers } from '../../lsp';
+import { navigate } from '../../router';
 import { useApp } from '../../store';
 
 /** Small status of the language server next to the language picker. */
@@ -17,13 +18,14 @@ export function LanguageServerBadge({ lang }: { lang: Lang }) {
   }[state];
   const dot = state === 'ready' ? (warning ? 'bg-warn' : 'bg-ok') : state === 'starting' ? 'bg-warn animate-pulse' : 'bg-bad';
   const title = [status?.server, status?.detail].filter(Boolean).join('\n') || label;
-  const clickable = state === 'crashed';
+  const action = state === 'crashed' ? restartLanguageServers : state === 'unavailable' || warning ? () => navigate({ name: 'setup' }) : undefined;
+  const hint = state === 'crashed' ? 'Click to restart.' : action ? 'Click to open the setup.' : '';
   return (
     <button
       type="button"
-      title={clickable ? `${title}\n\nClick to restart.` : title}
-      onClick={clickable ? restartLanguageServers : undefined}
-      className={cx('inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs text-muted', clickable ? 'hover:bg-panel-3' : 'cursor-default')}
+      title={hint ? `${title}\n\n${hint}` : title}
+      onClick={action}
+      className={cx('inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs text-muted', action ? 'hover:bg-panel-3' : 'cursor-default')}
       data-testid="lsp-status"
       data-state={state}
     >

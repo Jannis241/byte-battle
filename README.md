@@ -4,7 +4,7 @@ Coding practice and battle app for macOS, Windows and Linux – Python, Rust and
 
 ## Status
 
-Phase 1 (MVP): desktop app with problem list, problem page, Monaco editor (incl. Vim mode), run and submit with test cases, submissions, drafts and settings; 20 original problems. Next: phase 2 (auto-completion and diagnostics via language servers).
+Phase 2: desktop app with problem list, problem page, Monaco editor (Vim mode, IntelliSense via Pyright / rust-analyzer / clangd), run and submit, submissions, drafts, settings and a setup assistant; 20 original problems. Next: phase 3 (pair programming and battles over the LAN).
 
 ## Requirements (development)
 
@@ -16,6 +16,7 @@ Phase 1 (MVP): desktop app with problem list, problem page, Monaco editor (incl.
 ```sh
 npm install
 npm run build:native   # builds the bb-run helper (limits + measurement)
+npm run stage:lsp      # downloads rust-analyzer (pinned, SHA-256 verified)
 npm run dev            # start the app with hot reload
 npm test               # unit, harness round-trip, verdict, checker and problem consistency tests
 npm run test:e2e       # builds the app and runs the Playwright end-to-end tests
@@ -28,7 +29,7 @@ npm run stage:native   # bb-run for this machine (or: npm run stage:native -- ma
 npm run dist
 ```
 
-Environment overrides: `BB_PYTHON`, `BB_RUSTC`, `BB_CC` force specific tools (e.g. `BB_PYTHON=/usr/bin/python3 npm test` checks the minimum Python version). `BB_KEEP_RUNS=1` keeps temporary run folders, `BB_USER_DATA=<dir>` uses a separate data folder, `BB_E2E_EXECUTABLE=<app>` runs the end-to-end tests against a packaged app.
+Environment overrides: `BB_PYTHON`, `BB_RUSTC`, `BB_CC` force specific tools (e.g. `BB_PYTHON=/usr/bin/python3 npm test` checks the minimum Python version). `BB_KEEP_RUNS=1` keeps temporary run folders, `BB_USER_DATA=<dir>` uses a separate data folder, `BB_E2E_EXECUTABLE=<app>` runs the end-to-end tests against a packaged app, `BB_LSP_DEBUG=1` logs all language server traffic to `<userData>/lsp/<ext>.log`.
 
 ## CI
 

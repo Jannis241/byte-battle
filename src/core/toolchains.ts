@@ -50,7 +50,18 @@ function uniq(items: string[]): string[] {
   return out;
 }
 
+let extraDirs: string[] = [];
+
+/** Folders searched first, e.g. toolchains downloaded by the setup assistant. */
+export function setExtraToolDirs(dirs: string[]): void {
+  extraDirs = dirs;
+}
+
 function searchDirs(): string[] {
+  return uniq([...extraDirs, ...defaultSearchDirs()]);
+}
+
+function defaultSearchDirs(): string[] {
   const home = os.homedir();
   const pathDirs = (process.env.PATH ?? '').split(path.delimiter).filter(Boolean);
   if (isWin) {

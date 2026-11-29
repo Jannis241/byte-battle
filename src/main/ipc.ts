@@ -4,18 +4,22 @@ import { LANGS, type Lang } from '../core/lang';
 import { timeLimitFor } from '../core/problem';
 import type { TestInput } from '../core/signature';
 import type { Toolchains } from '../core/toolchains';
-import { type BBApi, IPC, type ProblemDetail, type Settings } from '../shared/api';
+import { type BBApi, IPC, type ProblemDetail, type SetupActionId, type Settings } from '../shared/api';
 import { formatInput, formatValue } from '../shared/format';
 import type { Store } from './db';
 import type { Judge } from './judge';
 import type { ProblemStore } from './problems';
+import { type SetupDeps, runSelfTest, runSetupAction, setupStatus } from './setup';
 
 export interface Services {
   problems: ProblemStore;
   store: Store;
   judge: Judge;
   toolchains: () => Promise<Toolchains>;
+  setup: SetupDeps;
 }
+
+const SETUP_ACTIONS: readonly SetupActionId[] = ['install-rust-src', 'install-xcode-tools', 'download-llvm-mingw', 'download-clangd'];
 
 function isLang(x: unknown): x is Lang {
   return typeof x === 'string' && (LANGS as readonly string[]).includes(x);
@@ -126,6 +130,19 @@ export function createApi(s: Services): InvokeApi {
 
     async setSettings(patch: Partial<Settings>) {
       return s.store.setSettings(patch ?? {});
+    },
+
+    async setupStatus(refresh) {
+      return setupStatus(s.setup, refresh === true);
+    },
+
+    async setupRun(action) {
+      if (!SETUP_ACTIONS.includes(action)) throw new Error(`unknown setup action ${String(action)}`);
+      return runSetupAction(action, s.setup);
+    },
+
+    async setupTest(l) {
+      return runSelfTest(lang(l), s.setup);
     },
   };
 }

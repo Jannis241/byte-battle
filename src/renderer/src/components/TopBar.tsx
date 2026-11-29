@@ -9,7 +9,7 @@ function ToolchainPills() {
   const toolchains = useApp((s) => s.toolchains);
   if (toolchains.length === 0) return <span className="text-xs text-faint">Detecting compilers…</span>;
   return (
-    <div className="flex items-center gap-1.5" data-testid="toolchains">
+    <a href={href({ name: 'setup' })} className="flex items-center gap-1.5" data-testid="toolchains" title="Open the setup">
       {toolchains.map((t) => (
         <span
           key={t.lang}
@@ -24,7 +24,7 @@ function ToolchainPills() {
           {t.available && <span className="text-faint">{t.version}</span>}
         </span>
       ))}
-    </div>
+    </a>
   );
 }
 
@@ -145,6 +145,13 @@ export function TopBar() {
         >
           <IconList />
           Problems
+        </a>
+        <a
+          href={href({ name: 'setup' })}
+          className={cx('rounded-md px-2.5 py-1.5 text-sm', route.name === 'setup' ? 'text-fg' : 'text-muted hover:text-fg')}
+          data-testid="nav-setup"
+        >
+          Setup
         </a>
       </nav>
       <div className="ml-auto flex items-center gap-3">

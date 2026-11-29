@@ -2,14 +2,17 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BrowserWindow, app, dialog, ipcMain, shell } from 'electron';
-import { detectToolchains } from '../core/toolchains';
+import type { Lang } from '../core/lang';
+import { detectToolchains, setExtraToolDirs } from '../core/toolchains';
+import { VERDICT_LABEL } from '../core/verdict';
 import { Store } from './db';
-import { EVENTS, IPC } from '../shared/api';
+import { EVENTS, IPC, type SetupProgress } from '../shared/api';
 import { createApi, parseLang, registerIpc } from './ipc';
 import { LspManager } from './lsp/manager';
 import { Judge } from './judge';
 import { appPaths } from './paths';
 import { ProblemStore } from './problems';
+import { llvmMingwBin } from './setup';
 
 // Tests and portable setups can point the app at their own data folder.
 if (process.env.BB_USER_DATA) app.setPath('userData', path.resolve(process.env.BB_USER_DATA));
@@ -59,9 +62,32 @@ async function start(): Promise<void> {
   const problems = new ProblemStore(paths.problemsDir);
   if (problems.all().length === 0) throw new Error(`No problems found in ${paths.problemsDir}`);
   const store = new Store(paths.database);
-  const toolchains = () => detectToolchains();
+  setExtraToolDirs([llvmMingwBin(paths.toolsDir)]);
+  const toolchains = (refresh = false) => detectToolchains(refresh);
   const judge = new Judge({ problems, store, toolchains, cacheDir: paths.cacheDir, bbRun: paths.bbRun });
-  registerIpc(createApi({ problems, store, judge, toolchains }));
+
+  // self-test of the setup assistant: judge the reference solution of the first problem
+  const selfTest = async (lang: Lang): Promise<string | null> => {
+    const first = problems.all()[0]!;
+    try {
+      const r = await judge.run(first.slug, lang, problems.referenceSolution(first.slug, lang), first.examples.map((e) => e.input));
+      if (r.kind !== 'result') return r.message;
+      if (r.verdict === 'accepted') return null;
+      return [VERDICT_LABEL[r.verdict], r.compileOutput, r.message].filter(Boolean).join('\n\n');
+    } catch (e) {
+      return (e as Error).message;
+    }
+  };
+  const setup = {
+    toolsDir: paths.toolsDir,
+    locations: paths.lsp,
+    toolchains,
+    selfTest,
+    onProgress: (p: SetupProgress) => {
+      for (const w of BrowserWindow.getAllWindows()) w.webContents.send(EVENTS.setupProgress, p);
+    },
+  };
+  registerIpc(createApi({ problems, store, judge, toolchains, setup }));
 
   const lsp = new LspManager({
     root: paths.lspRoot,

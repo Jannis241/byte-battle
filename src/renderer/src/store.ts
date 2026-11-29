@@ -11,6 +11,7 @@ interface AppState {
   lsp: Partial<Record<Lang, LspStatus>>;
   init(): Promise<void>;
   refreshProblems(): Promise<void>;
+  refreshToolchains(): Promise<void>;
   updateSettings(patch: Partial<Settings>): Promise<void>;
 }
 
@@ -36,6 +37,10 @@ export const useApp = create<AppState>((set) => ({
 
   async refreshProblems() {
     set({ problems: await api.listProblems() });
+  },
+
+  async refreshToolchains() {
+    set({ toolchains: await api.toolchains() });
   },
 
   async updateSettings(patch) {

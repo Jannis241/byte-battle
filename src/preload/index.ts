@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer } from 'electron';
-import { type BBApi, type BBEvents, EVENTS, IPC, LSP_PORT_MESSAGE, type LspStatus } from '../shared/api';
+import { type BBApi, type BBEvents, EVENTS, IPC, LSP_PORT_MESSAGE, type LspStatus, type SetupProgress } from '../shared/api';
 
 const api = Object.fromEntries(
   (Object.entries(IPC) as [keyof BBApi, string][]).map(([method, channel]) => [
@@ -13,6 +13,11 @@ const events: BBEvents = {
     const handler = (_e: Electron.IpcRendererEvent, status: LspStatus) => listener(status);
     ipcRenderer.on(EVENTS.lspStatus, handler);
     return () => ipcRenderer.removeListener(EVENTS.lspStatus, handler);
+  },
+  onSetupProgress(listener) {
+    const handler = (_e: Electron.IpcRendererEvent, progress: SetupProgress) => listener(progress);
+    ipcRenderer.on(EVENTS.setupProgress, handler);
+    return () => ipcRenderer.removeListener(EVENTS.setupProgress, handler);
   },
 };
 

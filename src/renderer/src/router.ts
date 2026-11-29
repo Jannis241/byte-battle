@@ -1,10 +1,11 @@
 import { useSyncExternalStore } from 'react';
 
-export type Route = { name: 'list' } | { name: 'problem'; slug: string };
+export type Route = { name: 'list' } | { name: 'setup' } | { name: 'problem'; slug: string };
 
 function parse(hash: string): Route {
   const m = /^#\/problems\/([a-z0-9-]+)$/.exec(hash);
   if (m) return { name: 'problem', slug: m[1]! };
+  if (hash === '#/setup') return { name: 'setup' };
   return { name: 'list' };
 }
 
@@ -19,7 +20,8 @@ export function useRoute(): Route {
 }
 
 export function href(route: Route): string {
-  return route.name === 'problem' ? `#/problems/${route.slug}` : '#/';
+  if (route.name === 'problem') return `#/problems/${route.slug}`;
+  return route.name === 'setup' ? '#/setup' : '#/';
 }
 
 export function navigate(route: Route): void {

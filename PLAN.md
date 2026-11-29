@@ -38,7 +38,7 @@ Name: **Byte Battle**
 | Rust | rust-analyzer | wie Python, plus Inlay-Hints |
 | C | clangd | wie Python |
 
-Die Language Server werden mit der App ausgeliefert.
+Pyright und rust-analyzer werden mit der App ausgeliefert. clangd ist pro System über 100 MB groß und kommt deshalb vom C-Compiler (Xcode-Tools, llvm-mingw, `clang`-Paket); fehlt es, lädt der Einrichtungsassistent es herunter.
 
 ### 2.3 Analyse
 - **Laufzeit & Speicher** jeder Einsendung als Verteilungsdiagramm mit „Beats X %“. Gemessen wird lokal gegen mehrere Referenzlösungen unterschiedlicher Güte (Brute Force bis optimal), weil absolute Zeiten vom Rechner abhängen.
@@ -112,10 +112,10 @@ Die Language Server werden mit der App ausgeliefert.
 
 **Compiler / Toolchains**
 - Die App erkennt vorhandene Installationen von Python (≥ 3.9), rustc und einem C-Compiler.
-- Ein Einrichtungsassistent beim ersten Start zeigt, was fehlt, und wie man es installiert:
-  - Mac: Xcode Command Line Tools, rustup
-  - Windows: Python und Rust per `winget`, als C-Compiler llvm-mingw (lädt der Assistent auf Wunsch selbst herunter)
-- Der Assistent prüft auch die Rust-Standardbibliothek-Quellen (`rust-src`), ohne die rust-analyzer keine Vervollständigung für `std` liefert.
+- Der Einrichtungsassistent (Menüpunkt „Setup“, Hinweis auf der Aufgabenliste) zeigt pro Sprache Compiler, Language Server und bei Rust die Standardbibliothek-Quellen (`rust-src`):
+  - per Klick: `rust-src` nachinstallieren, Xcode Command Line Tools (Mac), llvm-mingw (Windows) und clangd herunterladen – Downloads mit fester Version und SHA-256-Prüfung
+  - sonst der passende Befehl für das System, unter Linux je nach Distribution (Arch, Debian/Ubuntu, Fedora, openSUSE)
+  - „Test“ kompiliert, startet und bewertet eine echte Lösung – die beste Diagnose auf fremden Rechnern
 
 ---
 
@@ -168,7 +168,7 @@ Am Ende jeder Phase gibt es eine lauffähige App, die du testen kannst. Nach jed
 |---|---|---|
 | **0 – Fundament** | Projekt-Setup, Aufgaben-Format, Harness-Generator für 3 Sprachen, Runner mit Limits, Validator, 5 Pilotaufgaben | Validator und Runner-Tests grün |
 | **1 – MVP** | Aufgabenliste, Aufgabenansicht, Editor (inkl. Vim-Modus), Run/Submit, eigene Testfälle, Einsendungen, SQLite, ~20 Aufgaben, Installer für alle drei Systeme | Aufgaben in allen 3 Sprachen lösbar, E2E-Tests grün (auch gegen die gepackten Apps) |
-| **2 – Auto-Completion** | LSP-Bridge, Pyright / rust-analyzer / clangd, Einrichtungsassistent | Vervollständigung und Fehleranzeige in allen 3 Sprachen |
+| **2 – Auto-Completion** | LSP-Bridge, Pyright / rust-analyzer / clangd, Rust-Fehler direkt von `rustc`, Einrichtungsassistent | Vervollständigung und Fehleranzeige in allen 3 Sprachen (auch in den gepackten Apps) |
 | **3 – Zusammen & Battle** | LAN-Session, geteilter Editor, Cursor, Chat, geteilte Ergebnisse, Interview-Modus; Battle-Modus mit Countdown, Zeitlimit, Runden, Live-Fortschritt, Auswertung, Bilanz | zwei App-Instanzen arbeiten zusammen und spielen ein Battle (auf einem Rechner und auf zwei Rechnern) |
 | **4 – Analyse** | Laufzeit/Speicher-Verteilung, Komplexitäts-Schätzung, Statistik-Dashboard, Heatmap | Analyse stimmt für Referenzlösungen bekannter Komplexität |
 | **5 – Premium** | Editorials, Hints, Study Plans, Learn, Mock Interviews, Daily, Listen, Notizen, Badges, Backup, Playground; Ausbau auf ~50 Aufgaben | alle Funktionen per E2E-Test abgedeckt |

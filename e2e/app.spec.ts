@@ -42,8 +42,17 @@ test.afterAll(async () => {
   fs.rmSync(userData, { recursive: true, force: true });
 });
 
+/** Screenshots are for review, not assertions: retry, but never fail a test because of one. */
 async function shot(name: string) {
-  await page.screenshot({ path: path.join(SHOTS, `${name}.png`) });
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      await page.screenshot({ path: path.join(SHOTS, `${name}.png`) });
+      return;
+    } catch (e) {
+      if (attempt === 2) console.warn(`screenshot ${name} failed: ${(e as Error).message}`);
+      await page.waitForTimeout(500);
+    }
+  }
 }
 
 async function setCode(code: string) {
@@ -344,6 +353,19 @@ test('IntelliSense: compiler errors are underlined while typing', async () => {
   await chooseLang('python');
   await setCode('class Solution:\n    def pairSum(self, nums: List[int], target: int) -> List[int]:\n        return undefined_name\n');
   await expect(page.locator('.squiggly-error, .squiggly-warning').first()).toBeVisible({ timeout: 60_000 });
+});
+
+test('setup: shows the state of every language and runs a self-test', async () => {
+  await page.getByTestId('nav-setup').click();
+  for (const lang of ['python', 'rust', 'c']) await expect(page.getByTestId(`setup-${lang}`)).toBeVisible();
+  await expect(page.getByTestId('setup-python-state')).toHaveText('Ready');
+  await page.getByTestId('setup-python-test').click();
+  await expect(page.getByTestId('setup-python-result')).toContainText('Python 3 works', { timeout: 60_000 });
+  await page.getByTestId('setup-c-test').click();
+  await expect(page.getByTestId('setup-c-result')).toContainText('C works', { timeout: 60_000 });
+  await page.getByTestId('setup-recheck').click();
+  await expect(page.getByTestId('setup-python-state')).toHaveText('Ready');
+  await shot('13-setup');
 });
 
 test('settings: light theme', async () => {

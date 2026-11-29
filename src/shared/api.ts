@@ -140,14 +140,56 @@ export interface BBApi {
   setSettings(patch: Partial<Settings>): Promise<Settings>;
   /** Starts the language server; its message port arrives as a window message {type: 'bb-lsp-port', lang}. */
   lspConnect(lang: Lang): Promise<LspStatus>;
+  /** What is installed; `refresh` re-detects the toolchains. */
+  setupStatus(refresh?: boolean): Promise<SetupStatus>;
+  setupRun(action: SetupActionId): Promise<SetupResult>;
+  /** Compiles, runs and judges a known-good solution. */
+  setupTest(lang: Lang): Promise<SetupResult>;
 }
 
 /** Events pushed from the main process (not part of the request/response API). */
 export interface BBEvents {
   onLspStatus(listener: (status: LspStatus) => void): () => void;
+  onSetupProgress(listener: (progress: SetupProgress) => void): () => void;
 }
 
 export const LSP_PORT_MESSAGE = 'bb-lsp-port';
+
+export type SetupActionId = 'install-rust-src' | 'install-xcode-tools' | 'download-llvm-mingw' | 'download-clangd';
+
+export interface SetupItem {
+  id: 'compiler' | 'language-server' | 'rust-src';
+  label: string;
+  ok: boolean;
+  detail: string;
+}
+
+export interface SetupLanguage {
+  lang: Lang;
+  items: SetupItem[];
+  /** One-click fixes. */
+  actions: { id: SetupActionId; label: string; sizeMb?: number }[];
+  /** Commands to run yourself (package managers need a terminal and sudo). */
+  commands: { label: string; command: string }[];
+}
+
+export interface SetupStatus {
+  platform: string;
+  languages: SetupLanguage[];
+}
+
+export interface SetupProgress {
+  action: SetupActionId;
+  phase: 'download' | 'verify' | 'extract' | 'run' | 'done' | 'error';
+  received?: number;
+  total?: number;
+  message?: string;
+}
+
+export interface SetupResult {
+  ok: boolean;
+  message: string;
+}
 
 export const IPC = {
   listProblems: 'problems:list',
@@ -163,6 +205,9 @@ export const IPC = {
   getSettings: 'settings:get',
   setSettings: 'settings:set',
   lspConnect: 'lsp:connect',
+  setupStatus: 'setup:status',
+  setupRun: 'setup:run',
+  setupTest: 'setup:test',
 } as const satisfies Record<keyof BBApi, string>;
 
-export const EVENTS = { lspStatus: 'lsp:status', lspPort: 'lsp:port' } as const;
+export const EVENTS = { lspStatus: 'lsp:status', lspPort: 'lsp:port', setupProgress: 'setup:progress' } as const;

@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react';
 import { TAGS, type TagId } from '../../../core/tags';
 import type { Difficulty, ProblemStatus, ProblemSummary } from '../../../shared/api';
 import { DifficultyText, IconSearch, IconShuffle, Select, StatusIcon, TagChip, cx } from '../components/ui';
-import { navigate } from '../router';
+import { href, navigate } from '../router';
+import { LANG_LABEL } from '../../../core/lang';
 import { useApp } from '../store';
 
 type DifficultyFilter = 'all' | Difficulty;
@@ -65,6 +66,23 @@ function Progress({ problems }: { problems: ProblemSummary[] }) {
   );
 }
 
+function SetupHint() {
+  // select the stable array from the store; a selector that builds a new array would re-render forever
+  const toolchains = useApp((s) => s.toolchains);
+  const missing = toolchains.filter((t) => !t.available).map((t) => LANG_LABEL[t.lang]);
+  if (missing.length === 0) return null;
+  return (
+    <a
+      href={href({ name: 'setup' })}
+      className="mb-4 flex items-center gap-2 rounded-lg border border-warn/40 bg-warn/10 px-4 py-3 text-sm hover:bg-warn/15"
+      data-testid="setup-hint"
+    >
+      <span className="font-medium text-warn">Not set up yet: {missing.join(', ')}.</span>
+      <span className="text-muted">Open the setup to install what is missing →</span>
+    </a>
+  );
+}
+
 export function ProblemList() {
   const problems = useApp((s) => s.problems);
   const [query, setQuery] = useState('');
@@ -95,6 +113,7 @@ export function ProblemList() {
     <div className="h-full overflow-y-auto">
       <div className="mx-auto max-w-5xl px-6 py-8">
         <h1 className="mb-5 text-2xl font-semibold tracking-tight">Problems</h1>
+        <SetupHint />
         <Progress problems={problems} />
 
         <div className="mb-3 flex flex-wrap items-center gap-2">
