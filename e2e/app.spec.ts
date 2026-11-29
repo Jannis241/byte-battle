@@ -291,6 +291,61 @@ test('vim mode: motions, operators and insert mode; submit shortcut still works'
   await expect(page.getByTestId('vim-status')).toBeHidden();
 });
 
+const endOfDocument = process.platform === 'darwin' ? 'Meta+ArrowDown' : 'Control+End';
+
+async function expectSuggestion(lang: 'python' | 'rust' | 'c', code: string, typed: string, expected: string) {
+  await chooseLang(lang);
+  await setCode(code);
+  await expect(page.getByTestId('lsp-status')).toHaveAttribute('data-state', 'ready', { timeout: 90_000 });
+  await page.getByTestId('code-editor').click();
+  await page.keyboard.press('Escape');
+  await page.keyboard.press(endOfDocument);
+  // retyping the trigger character asks again if the server was still indexing
+  for (let attempt = 0; attempt < 10; attempt++) {
+    await page.keyboard.type(typed);
+    const widget = page.locator('.suggest-widget');
+    try {
+      await expect(widget.getByText(expected, { exact: true }).first()).toBeVisible({ timeout: 4000 });
+      return;
+    } catch {
+      await page.keyboard.press('Escape');
+      for (let i = 0; i < typed.length; i++) await page.keyboard.press('Backspace');
+    }
+  }
+  throw new Error(`no completion "${expected}" for ${lang}`);
+}
+
+test('IntelliSense: completions from the language servers in all three languages', async () => {
+  await openProblem('pair-sum');
+  await expectSuggestion(
+    'python',
+    'class Solution:\n    def pairSum(self, nums: List[int], target: int) -> List[int]:\n        q = deque()\n        ',
+    'q.',
+    'popleft',
+  );
+  await shot('11-python-completion');
+  await page.keyboard.press('Escape');
+  await expectSuggestion(
+    'rust',
+    'impl Solution {\n    pub fn pair_sum(nums: Vec<i32>, target: i32) -> Vec<i32> {\n        let node = ListNode::new(1);\n        node',
+    '.',
+    'val',
+  );
+  await page.keyboard.press('Escape');
+  await expectSuggestion('c', 'int* pairSum(int* nums, int numsSize, int target, int* returnSize) {\n    struct ListNode* n = NULL;\n    n', '->', 'next');
+  await page.keyboard.press('Escape');
+});
+
+test('IntelliSense: compiler errors are underlined while typing', async () => {
+  await chooseLang('rust');
+  await setCode('impl Solution {\n    pub fn pair_sum(nums: Vec<i32>, target: i32) -> Vec<i32> {\n        let x: i32 = "text";\n        vec![]\n    }\n}\n');
+  await expect(page.locator('.squiggly-error').first()).toBeVisible({ timeout: 60_000 });
+  await shot('12-rust-diagnostics');
+  await chooseLang('python');
+  await setCode('class Solution:\n    def pairSum(self, nums: List[int], target: int) -> List[int]:\n        return undefined_name\n');
+  await expect(page.locator('.squiggly-error, .squiggly-warning').first()).toBeVisible({ timeout: 60_000 });
+});
+
 test('settings: light theme', async () => {
   await page.getByTestId('settings-button').click();
   await page.getByTestId('settings-menu').getByText('Light').click();

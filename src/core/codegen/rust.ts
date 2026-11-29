@@ -1,4 +1,5 @@
 import { toSnakeCase } from '../naming';
+import { RUST_DEFINITIONS } from '../preludes';
 import type { DesignSignature, FunctionSignature, Param, Signature } from '../signature';
 import { type TypeExpr, usesType } from '../types';
 
@@ -104,40 +105,7 @@ export const RUST_THREAD_STACK_MB = 512;
 const PRELUDE = String.raw`// Byte Battle test harness for Rust. Generated - do not edit.
 #![allow(warnings)]
 
-use std::cell::*;
-use std::cmp::*;
-use std::collections::*;
-use std::rc::*;
-
-pub struct Solution;
-
-#[derive(PartialEq, Eq, Clone, Debug)]
-pub struct ListNode {
-    pub val: i32,
-    pub next: Option<Box<ListNode>>,
-}
-
-impl ListNode {
-    #[inline]
-    pub fn new(val: i32) -> Self {
-        ListNode { next: None, val }
-    }
-}
-
-#[derive(Debug, PartialEq, Eq)]
-pub struct TreeNode {
-    pub val: i32,
-    pub left: Option<Rc<RefCell<TreeNode>>>,
-    pub right: Option<Rc<RefCell<TreeNode>>>,
-}
-
-impl TreeNode {
-    #[inline]
-    pub fn new(val: i32) -> Self {
-        TreeNode { val, left: None, right: None }
-    }
-}
-
+${RUST_DEFINITIONS}
 include!("solution.rs");
 
 mod __bb {

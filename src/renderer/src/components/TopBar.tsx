@@ -99,6 +99,19 @@ function SettingsMenu() {
               data-testid="vim-toggle"
             />
           </label>
+          <label className="mb-3 flex cursor-pointer items-center justify-between">
+            <span className="text-sm text-muted">
+              IntelliSense
+              <span className="block text-xs text-faint">Completion, errors and hover help (reloads the window)</span>
+            </span>
+            <input
+              type="checkbox"
+              checked={settings.languageServers}
+              onChange={(e) => void update({ languageServers: e.target.checked }).then(() => window.location.reload())}
+              className="h-4 w-4 accent-[var(--accent)]"
+              data-testid="lsp-toggle"
+            />
+          </label>
           <div className="flex items-center justify-between">
             <span className="text-sm text-muted">Default language</span>
             <Select<Lang>

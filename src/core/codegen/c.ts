@@ -1,4 +1,5 @@
 import { capitalize, cDesignPrefix } from '../naming';
+import { C_DEFINITIONS } from '../preludes';
 import type { DesignSignature, FunctionSignature, Param, Signature } from '../signature';
 import { type TypeExpr, arrayDepth, baseType, usesType } from '../types';
 
@@ -160,30 +161,7 @@ export function cStarter(sig: Signature): string {
 // ---------------------------------------------------------------------------
 
 const PRELUDE = String.raw`/* Byte Battle test harness for C. Generated - do not edit. */
-#include <assert.h>
-#include <ctype.h>
-#include <float.h>
-#include <limits.h>
-#include <math.h>
-#include <stdbool.h>
-#include <stddef.h>
-#include <stdint.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include <time.h>
-
-struct ListNode {
-    int val;
-    struct ListNode *next;
-};
-
-struct TreeNode {
-    int val;
-    struct TreeNode *left;
-    struct TreeNode *right;
-};
-
+${C_DEFINITIONS}
 #define BB__NODE_LIMIT 2000000LL
 
 static char *bb__in;

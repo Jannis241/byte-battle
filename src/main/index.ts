@@ -1,10 +1,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { BrowserWindow, app, dialog, shell } from 'electron';
+import { BrowserWindow, app, dialog, ipcMain, shell } from 'electron';
 import { detectToolchains } from '../core/toolchains';
 import { Store } from './db';
-import { createApi, registerIpc } from './ipc';
+import { EVENTS, IPC } from '../shared/api';
+import { createApi, parseLang, registerIpc } from './ipc';
+import { LspManager } from './lsp/manager';
 import { Judge } from './judge';
 import { appPaths } from './paths';
 import { ProblemStore } from './problems';
@@ -60,8 +62,26 @@ async function start(): Promise<void> {
   const toolchains = () => detectToolchains();
   const judge = new Judge({ problems, store, toolchains, cacheDir: paths.cacheDir, bbRun: paths.bbRun });
   registerIpc(createApi({ problems, store, judge, toolchains }));
+
+  const lsp = new LspManager({
+    root: paths.lspRoot,
+    locations: paths.lsp,
+    toolchains,
+    slugs: () => problems.all().map((p) => p.slug),
+    onStatus: (status) => {
+      for (const w of BrowserWindow.getAllWindows()) w.webContents.send(EVENTS.lspStatus, status);
+    },
+  });
+  ipcMain.handle(IPC.lspConnect, (event, raw: unknown) => {
+    const lang = parseLang(raw);
+    return lsp.connect(lang, (port) => event.sender.postMessage(EVENTS.lspPort, { lang }, [port]));
+  });
+
   void toolchains(); // warm up detection while the window loads
-  app.on('before-quit', () => store.close());
+  app.on('before-quit', () => {
+    lsp.stopAll();
+    store.close();
+  });
   createWindow();
 }
 

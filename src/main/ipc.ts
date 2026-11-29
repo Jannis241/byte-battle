@@ -31,7 +31,9 @@ function lang(x: unknown): Lang {
   return x;
 }
 
-export function createApi(s: Services): BBApi {
+export type InvokeApi = Omit<BBApi, 'lspConnect'>;
+
+export function createApi(s: Services): InvokeApi {
   return {
     async listProblems() {
       const status = s.store.problemStatus();
@@ -128,9 +130,14 @@ export function createApi(s: Services): BBApi {
   };
 }
 
-export function registerIpc(api: BBApi): void {
+export function registerIpc(api: InvokeApi): void {
   for (const [method, channel] of Object.entries(IPC) as [keyof BBApi, string][]) {
+    if (method === 'lspConnect') continue; // needs the sender, registered in index.ts
     ipcMain.handle(channel, (_event, ...args: unknown[]) => (api[method] as (...a: unknown[]) => Promise<unknown>)(...args));
   }
+}
+
+export function parseLang(x: unknown): Lang {
+  return lang(x);
 }
 

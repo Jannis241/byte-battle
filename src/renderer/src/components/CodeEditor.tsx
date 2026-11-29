@@ -1,6 +1,7 @@
 import { initVimMode } from 'monaco-vim';
 import { useEffect, useRef } from 'react';
 import type { Lang } from '../../../shared/api';
+import { ensureLanguageServer } from '../lsp';
 import { getModel, monaco, setTheme } from '../monaco';
 import { cx } from './ui';
 
@@ -12,6 +13,7 @@ interface Props {
   fontSize: number;
   theme: 'dark' | 'light';
   vimMode: boolean;
+  languageServer: boolean;
   onChange: (code: string) => void;
   onRun: () => void;
   onSubmit: () => void;
@@ -24,7 +26,7 @@ declare global {
   }
 }
 
-export function CodeEditor({ slug, lang, initial, fontSize, theme, vimMode, onChange, onRun, onSubmit }: Props) {
+export function CodeEditor({ slug, lang, initial, fontSize, theme, vimMode, languageServer, onChange, onRun, onSubmit }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const status = useRef<HTMLDivElement>(null);
   const editor = useRef<monaco.editor.IStandaloneCodeEditor | null>(null);
@@ -48,6 +50,9 @@ export function CodeEditor({ slug, lang, initial, fontSize, theme, vimMode, onCh
       guides: { bracketPairs: 'active', indentation: true },
       tabSize: 4,
       fixedOverflowWidgets: true,
+      inlayHints: { enabled: 'on' },
+      suggest: { showStatusBar: true, preview: true },
+      quickSuggestions: { other: true, comments: false, strings: false },
     });
     editor.current = e;
     e.onDidChangeModelContent(() => callbacks.current.onChange(e.getValue()));
@@ -85,6 +90,10 @@ export function CodeEditor({ slug, lang, initial, fontSize, theme, vimMode, onCh
   }, [fontSize]);
 
   useEffect(() => setTheme(theme), [theme]);
+
+  useEffect(() => {
+    if (languageServer) ensureLanguageServer(lang);
+  }, [lang, languageServer]);
 
   // Vim keybindings with a status line (mode, pending keys, ":" command input)
   useEffect(() => {

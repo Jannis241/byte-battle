@@ -3,7 +3,10 @@
   "compilerOptions": {
     "lib": ["es2023", "dom", "dom.iterable"],
     "types": ["vite/client"],
-    "jsx": "react-jsx"
+    "jsx": "react-jsx",
+    "paths": {
+      "bb-monaco-lsp": ["./node_modules/monaco-editor/esm/external/monaco-lsp-client/out/index.d.ts"]
+    }
   },
   "include": ["src/renderer", "src/shared"]
 }

@@ -19,7 +19,8 @@
     "validate": "tsx tools/validate.ts",
     "stage:native": "node tools/stage-native.mjs",
     "dist": "electron-vite build && electron-builder --publish never",
-    "icon": "electron tools/make-icon.mjs"
+    "icon": "electron tools/make-icon.mjs",
+    "stage:lsp": "node tools/stage-lsp.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.65",

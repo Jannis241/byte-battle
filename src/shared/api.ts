@@ -110,9 +110,20 @@ export interface Settings {
   defaultLang: Lang;
   /** Vim keybindings (motions, operators, :commands) in the editor. */
   vimMode: boolean;
+  /** Auto-completion, diagnostics and hover help through language servers. */
+  languageServers: boolean;
 }
 
-export const DEFAULT_SETTINGS: Settings = { theme: 'dark', fontSize: 14, defaultLang: 'python', vimMode: false };
+export const DEFAULT_SETTINGS: Settings = { theme: 'dark', fontSize: 14, defaultLang: 'python', vimMode: false, languageServers: true };
+
+export interface LspStatus {
+  lang: Lang;
+  state: 'off' | 'starting' | 'ready' | 'unavailable' | 'crashed';
+  /** Name of the language server. */
+  server?: string;
+  /** Why it is unavailable, or a warning while ready. */
+  detail?: string;
+}
 
 export interface BBApi {
   listProblems(): Promise<ProblemSummary[]>;
@@ -127,7 +138,16 @@ export interface BBApi {
   deleteDraft(slug: string, lang: Lang): Promise<void>;
   getSettings(): Promise<Settings>;
   setSettings(patch: Partial<Settings>): Promise<Settings>;
+  /** Starts the language server; its message port arrives as a window message {type: 'bb-lsp-port', lang}. */
+  lspConnect(lang: Lang): Promise<LspStatus>;
 }
+
+/** Events pushed from the main process (not part of the request/response API). */
+export interface BBEvents {
+  onLspStatus(listener: (status: LspStatus) => void): () => void;
+}
+
+export const LSP_PORT_MESSAGE = 'bb-lsp-port';
 
 export const IPC = {
   listProblems: 'problems:list',
@@ -142,4 +162,7 @@ export const IPC = {
   deleteDraft: 'drafts:delete',
   getSettings: 'settings:get',
   setSettings: 'settings:set',
+  lspConnect: 'lsp:connect',
 } as const satisfies Record<keyof BBApi, string>;
+
+export const EVENTS = { lspStatus: 'lsp:status', lspPort: 'lsp:port' } as const;

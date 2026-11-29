@@ -1,4 +1,5 @@
 import { stringifyJson } from '../json';
+import { pythonRuntimePrelude } from '../preludes';
 import type { DesignSignature, FunctionSignature, Param, Signature } from '../signature';
 import { type TypeExpr, usesType } from '../types';
 
@@ -92,28 +93,7 @@ import traceback
 _SIG = json.loads(r'''__SIG__''')
 
 _PRELUDE = r'''
-from typing import *
-import collections, heapq, bisect, math, itertools, functools, string, re, random, operator
-from collections import deque, defaultdict, Counter, OrderedDict
-from heapq import heappush, heappop, heapify, heapreplace, heappushpop, nlargest, nsmallest
-from bisect import bisect, bisect_left, bisect_right, insort, insort_left, insort_right
-from functools import lru_cache, cache, reduce, cmp_to_key, partial
-from itertools import accumulate, permutations, combinations, combinations_with_replacement, product, chain, groupby, zip_longest, count, islice
-from math import inf, gcd, sqrt, ceil, floor, log, log2, comb, perm, isqrt, factorial
-
-
-class ListNode:
-    def __init__(self, val=0, next=None):
-        self.val = val
-        self.next = next
-
-
-class TreeNode:
-    def __init__(self, val=0, left=None, right=None):
-        self.val = val
-        self.left = left
-        self.right = right
-'''
+__PRELUDE__'''
 
 _NODE_LIMIT = 2000000
 _EXIT = [0]
@@ -378,7 +358,10 @@ if __name__ == '__main__':
 export function pythonHarness(sig: Signature): string {
   const sigJson = stringifyJson(sig);
   if (sigJson.includes("'''")) throw new Error('signature JSON must not contain triple quotes');
-  return HARNESS.replaceAll('__SIG__', () => sigJson)
+  const prelude = pythonRuntimePrelude();
+  if (prelude.includes("'''")) throw new Error('the Python prelude must not contain triple quotes');
+  return HARNESS.replaceAll('__PRELUDE__', () => prelude)
+    .replaceAll('__SIG__', () => sigJson)
     .replaceAll('__RECURSION__', () => String(PYTHON_RECURSION_LIMIT))
     .replaceAll('__STACK__', () => String(PYTHON_THREAD_STACK_MB));
 }

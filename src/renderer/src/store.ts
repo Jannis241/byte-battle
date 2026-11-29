@@ -1,12 +1,14 @@
 import { create } from 'zustand';
-import { DEFAULT_SETTINGS, type ProblemSummary, type Settings, type ToolchainInfo } from '../../shared/api';
+import { DEFAULT_SETTINGS, type Lang, type LspStatus, type ProblemSummary, type Settings, type ToolchainInfo } from '../../shared/api';
 import { api } from './api';
+import { onLanguageServerStatus } from './lsp';
 
 interface AppState {
   ready: boolean;
   settings: Settings;
   toolchains: ToolchainInfo[];
   problems: ProblemSummary[];
+  lsp: Partial<Record<Lang, LspStatus>>;
   init(): Promise<void>;
   refreshProblems(): Promise<void>;
   updateSettings(patch: Partial<Settings>): Promise<void>;
@@ -21,8 +23,10 @@ export const useApp = create<AppState>((set) => ({
   settings: DEFAULT_SETTINGS,
   toolchains: [],
   problems: [],
+  lsp: {},
 
   async init() {
+    onLanguageServerStatus((status) => set((st) => ({ lsp: { ...st.lsp, [status.lang]: status } })));
     const [settings, problems] = await Promise.all([api.getSettings(), api.listProblems()]);
     applyTheme(settings.theme);
     set({ settings, problems, ready: true });

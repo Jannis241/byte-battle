@@ -53,6 +53,8 @@ export default defineConfig({
         // monaco-vim imports Monaco via "monaco-editor/esm/vs/…", which the export map of
         // monaco-editor ≥ 0.53 no longer exposes; point it at the same files we use
         { find: /^monaco-editor\/esm\/vs\/(.+?)(?:\.js)?$/, replacement: resolve('node_modules/monaco-editor/esm/vs/$1.js') },
+        // Monaco's LSP client is not exposed by the export map of monaco-editor either
+        { find: /^bb-monaco-lsp$/, replacement: resolve('node_modules/monaco-editor/esm/external/monaco-lsp-client/out/index.js') },
         // use the ES module build, not the UMD bundle selected by the "browser" condition
         { find: /^monaco-vim$/, replacement: resolve('node_modules/monaco-vim/dist/index.mjs') },
       ],

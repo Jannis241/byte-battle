@@ -12,6 +12,7 @@ import { getModel } from '../monaco';
 import { href, navigate } from '../router';
 import { useApp } from '../store';
 import { ConsolePanel, type ConsoleTab, type RunState } from './problem/ConsolePanel';
+import { LanguageServerBadge } from './problem/LanguageServerBadge';
 import { DescriptionTab } from './problem/DescriptionTab';
 import { EditorialTab } from './problem/EditorialTab';
 import { SubmissionView } from './problem/SubmissionView';
@@ -308,6 +309,7 @@ export function ProblemPage({ slug }: { slug: string }) {
                       testId="lang-select"
                       className="py-1"
                     />
+                    {settings.languageServers && <LanguageServerBadge lang={lang} />}
                     <button
                       type="button"
                       onClick={resetCode}
@@ -326,6 +328,7 @@ export function ProblemPage({ slug }: { slug: string }) {
                       fontSize={settings.fontSize}
                       theme={settings.theme}
                       vimMode={settings.vimMode}
+                      languageServer={settings.languageServers}
                       onChange={onCodeChange}
                       onRun={() => void run()}
                       onSubmit={() => void submit()}
