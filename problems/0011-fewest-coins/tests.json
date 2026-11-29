@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "examples": [
+    {"input":{"coins":[1,4,6],"amount":8},"expected":2},
+    {"input":{"coins":[5,10],"amount":3},"expected":-1},
+    {"input":{"coins":[7],"amount":0},"expected":0}
+  ],
+  "tests": [
+    {"input":{"coins":[1],"amount":0},"expected":0},
+    {"input":{"coins":[1],"amount":1},"expected":1},
+    {"input":{"coins":[2],"amount":3},"expected":-1},
+    {"input":{"coins":[2],"amount":10000},"expected":5000},
+    {"input":{"coins":[3,7],"amount":11},"expected":-1},
+    {"input":{"coins":[1,5,10,25],"amount":63},"expected":6},
+    {"input":{"coins":[9,6,5,1],"amount":11},"expected":2},
+    {"input":{"coins":[10000],"amount":10000},"expected":1},
+    {"input":{"coins":[10000],"amount":9999},"expected":-1},
+    {"input":{"coins":[4,4,4],"amount":12},"expected":3},
+    {"input":{"coins":[186,419,83,408],"amount":6249},"expected":20},
+    {"input":{"coins":[7,11],"amount":59},"expected":-1},
+    {"input":{"coins":[14,9],"amount":77},"expected":8},
+    {"input":{"coins":[14],"amount":62},"expected":-1},
+    {"input":{"coins":[16,12,19,10,17],"amount":88},"expected":5},
+    {"input":{"coins":[12],"amount":37},"expected":-1},
+    {"input":{"coins":[20],"amount":0},"expected":0},
+    {"input":{"coins":[15],"amount":30},"expected":2},
+    {"input":{"coins":[20,5,7],"amount":77},"expected":6},
+    {"input":{"coins":[2,10,10,8,19],"amount":2},"expected":1},
+    {"input":{"coins":[5,9,6,15,15],"amount":100},"expected":8},
+    {"input":{"coins":[14,10,14,2],"amount":88},"expected":8},
+    {"input":{"coins":[69,253,241,494,56,211,372,302,334,315,380,239],"amount":6352},"expected":14},
+    {"input":{"coins":[53,111,329,352,491,95,272,325],"amount":2533},"expected":7},
+    {"input":{"coins":[185,496,478],"amount":5522},"expected":25},
+    {"input":{"coins":[181,486,223,95,468,460,37,424,265,442],"amount":1081},"expected":6},
+    {"input":{"coins":[201,220,38],"amount":9330},"expected":45},
+    {"input":{"coins":[152],"amount":5508},"expected":-1},
+    {"input":{"coins":[2179,8757,6939,4762,9194,5861,3280,535,2354,2870,6674,3605],"amount":10000},"expected":-1},
+    {"input":{"coins":[9973,9967,9949,9941,9931,9929,9923,9907,9901,9887,9883,9871],"amount":10000},"expected":-1},
+    {"input":{"coins":[1,2,3,4,5,6,7,8,9,10,11,12],"amount":10000},"expected":834}
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "id": 15,
+  "slug": "anagram-groups",
+  "title": "Anagram Groups",
+  "difficulty": "medium",
+  "tags": ["array", "string", "hash-table", "sorting"],
+  "function": {
+    "name": "groupAnagrams",
+    "params": [{ "name": "words", "type": "string[]" }],
+    "returns": "string[][]"
+  },
+  "compare": { "mode": "unordered", "nested": true },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    {
+      "input": { "words": ["stone", "notes", "act", "tac", "onset", "cat", "dog"] },
+      "explanation": "stone, notes and onset use the same letters; so do act, tac and cat. dog has no anagram."
+    },
+    {
+      "input": { "words": [""] },
+      "explanation": "The empty word forms a group of its own."
+    },
+    {
+      "input": { "words": ["a", "b", "a"] },
+      "explanation": "Equal words are anagrams of each other, so both copies of \"a\" are in the same group."
+    }
+  ],
+  "hints": [
+    "Two words are anagrams when they consist of exactly the same letters with the same counts.",
+    "Find a key that is identical for all anagrams of a word – for example the word with its letters sorted.",
+    "Group the words in a hash map from key to list of words. Letter counts (26 numbers) also work as a key and avoid sorting."
+  ]
+}

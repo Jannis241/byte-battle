@@ -1,0 +1,33 @@
+{
+  "id": 8,
+  "slug": "trapped-rainwater",
+  "title": "Trapped Rainwater",
+  "difficulty": "hard",
+  "tags": ["array", "two-pointers", "dynamic-programming", "monotonic-stack"],
+  "function": {
+    "name": "trappedWater",
+    "params": [{ "name": "heights", "type": "int[]" }],
+    "returns": "long"
+  },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    {
+      "input": { "heights": [3, 0, 2, 0, 4] },
+      "explanation": "Water stands 3 high between the walls of height 3 and 4: 3 + 1 + 3 = 7 units."
+    },
+    {
+      "input": { "heights": [1, 2, 3] },
+      "explanation": "The walls only rise, so all water runs off to the left."
+    },
+    {
+      "input": { "heights": [5, 1, 1, 5, 0, 2] },
+      "explanation": "4 + 4 units between the two walls of height 5, and 2 units in front of the wall of height 2."
+    }
+  ],
+  "hints": [
+    "How high can the water stand above one particular column?",
+    "The water level above column i is min(highest wall to the left, highest wall to the right) – counting column i itself. The water is that level minus heights[i].",
+    "Precomputing the maxima from both sides gives O(n). Two pointers that always move the side with the lower maximum need only O(1) extra space."
+  ],
+  "validation": { "bruteMustTle": true }
+}

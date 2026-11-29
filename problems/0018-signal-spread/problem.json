@@ -1,0 +1,35 @@
+{
+  "id": 18,
+  "slug": "signal-spread",
+  "title": "Signal Spread",
+  "difficulty": "medium",
+  "tags": ["graph", "shortest-path", "heap"],
+  "function": {
+    "name": "spreadTime",
+    "params": [
+      { "name": "n", "type": "int" },
+      { "name": "links", "type": "int[][]" },
+      { "name": "source", "type": "int" }
+    ],
+    "returns": "int"
+  },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    {
+      "input": { "n": 4, "links": [[0, 1, 2], [0, 2, 5], [1, 2, 1], [2, 3, 3]], "source": 0 },
+      "explanation": "Node 2 is reached fastest via node 1 (2 + 1 = 3 ms), node 3 after 3 + 3 = 6 ms. All nodes have the signal after 6 ms."
+    },
+    {
+      "input": { "n": 3, "links": [[0, 1, 4]], "source": 0 },
+      "explanation": "No link leads to node 2."
+    },
+    {
+      "input": { "n": 1, "links": [], "source": 0 }
+    }
+  ],
+  "hints": [
+    "Each node receives the signal at the length of its shortest path from the source. The answer is the largest of these lengths.",
+    "All link times are non-negative – Dijkstra's algorithm applies.",
+    "Use a priority queue of (time, node). Skip entries whose node already has a smaller final time."
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": 12,
+  "slug": "longest-rising-subsequence",
+  "title": "Longest Rising Subsequence",
+  "difficulty": "medium",
+  "tags": ["array", "binary-search", "dynamic-programming"],
+  "function": {
+    "name": "longestRising",
+    "params": [{ "name": "nums", "type": "int[]" }],
+    "returns": "int"
+  },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    {
+      "input": { "nums": [3, 1, 8, 2, 5, 9, 4] },
+      "explanation": "1, 2, 5, 9 is strictly increasing and has length 4. No longer one exists."
+    },
+    {
+      "input": { "nums": [7, 7, 7] },
+      "explanation": "Equal values do not count as increasing, so the best is a single element."
+    },
+    {
+      "input": { "nums": [-2, 0, 4, 10] }
+    }
+  ],
+  "hints": [
+    "A subsequence keeps the order of the elements but may skip some of them.",
+    "O(n²) dynamic programming: the best subsequence ending at i extends the best one ending at some j < i with nums[j] < nums[i]. That is too slow for 10⁵ elements.",
+    "Keep, for every length L, the smallest possible last value of a rising subsequence of length L. These values are sorted – binary search where the next number belongs."
+  ],
+  "validation": { "bruteMustTle": true }
+}

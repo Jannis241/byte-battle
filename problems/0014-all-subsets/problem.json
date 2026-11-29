@@ -1,0 +1,27 @@
+{
+  "id": 14,
+  "slug": "all-subsets",
+  "title": "All Subsets",
+  "difficulty": "medium",
+  "tags": ["array", "backtracking", "bit-manipulation", "recursion"],
+  "function": {
+    "name": "allSubsets",
+    "params": [{ "name": "nums", "type": "int[]" }],
+    "returns": "int[][]"
+  },
+  "compare": { "mode": "unordered", "nested": true },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    {
+      "input": { "nums": [1, 2] },
+      "explanation": "The empty set, both single elements and the pair. Any order of the subsets (and of the numbers inside them) is accepted."
+    },
+    { "input": { "nums": [0] } },
+    { "input": { "nums": [3, -1, 5] } }
+  ],
+  "hints": [
+    "Every element is either in a subset or not – that is 2ⁿ subsets in total.",
+    "Build the answer incrementally: start with [[]]. For each number x, copy every subset you already have and add x to the copy.",
+    "Alternatively, count from 0 to 2ⁿ − 1: bit i of the counter decides whether nums[i] is in the subset."
+  ]
+}

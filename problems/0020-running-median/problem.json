@@ -1,0 +1,44 @@
+{
+  "id": 20,
+  "slug": "running-median",
+  "title": "Running Median",
+  "difficulty": "hard",
+  "tags": ["design", "heap", "sorting"],
+  "design": {
+    "className": "RunningMedian",
+    "init": { "params": [] },
+    "methods": [
+      { "name": "add", "params": [{ "name": "num", "type": "int" }], "returns": "void" },
+      { "name": "median", "params": [], "returns": "double" }
+    ]
+  },
+  "compare": { "mode": "exact", "floatTolerance": 1e-5 },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    {
+      "input": {
+        "ops": ["RunningMedian", "add", "add", "median", "add", "median"],
+        "args": [[], [1], [2], [], [3], []]
+      },
+      "explanation": "After 1 and 2 the median is (1 + 2) / 2 = 1.5. After adding 3 it is the middle value 2."
+    },
+    {
+      "input": {
+        "ops": ["RunningMedian", "add", "median", "add", "median", "add", "median"],
+        "args": [[], [-4], [], [10], [], [-4], []]
+      },
+      "explanation": "Values so far: [-4] → -4; [-4, 10] → 3; [-4, -4, 10] → -4."
+    },
+    {
+      "input": {
+        "ops": ["RunningMedian", "add", "add", "median"],
+        "args": [[], [100000], [-100000], []]
+      }
+    }
+  ],
+  "hints": [
+    "Keeping all numbers sorted makes the median easy but every insertion expensive.",
+    "You only need the middle. Split the numbers into a lower half and an upper half.",
+    "Keep the lower half in a max-heap and the upper half in a min-heap, with sizes equal or the lower one larger by one. The median comes from the heap tops."
+  ]
+}

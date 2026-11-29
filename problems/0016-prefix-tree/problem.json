@@ -1,0 +1,44 @@
+{
+  "id": 16,
+  "slug": "prefix-tree",
+  "title": "Prefix Tree",
+  "difficulty": "medium",
+  "tags": ["design", "trie", "string", "hash-table"],
+  "design": {
+    "className": "PrefixTree",
+    "init": { "params": [] },
+    "methods": [
+      { "name": "insert", "params": [{ "name": "word", "type": "string" }], "returns": "void" },
+      { "name": "contains", "params": [{ "name": "word", "type": "string" }], "returns": "bool" },
+      { "name": "hasPrefix", "params": [{ "name": "prefix", "type": "string" }], "returns": "bool" }
+    ]
+  },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    {
+      "input": {
+        "ops": ["PrefixTree", "insert", "contains", "contains", "hasPrefix", "insert", "contains"],
+        "args": [[], ["apple"], ["apple"], ["app"], ["app"], ["app"], ["app"]]
+      },
+      "explanation": "\"app\" is a prefix of \"apple\" but not a stored word – until it is inserted itself."
+    },
+    {
+      "input": {
+        "ops": ["PrefixTree", "insert", "insert", "hasPrefix", "hasPrefix", "contains"],
+        "args": [[], ["car"], ["cart"], ["ca"], ["cat"], ["cart"]]
+      }
+    },
+    {
+      "input": {
+        "ops": ["PrefixTree", "contains", "hasPrefix"],
+        "args": [[], ["a"], ["a"]]
+      },
+      "explanation": "Nothing has been inserted yet."
+    }
+  ],
+  "hints": [
+    "Storing all words in a list makes hasPrefix scan every word.",
+    "Store the words letter by letter in a tree: each node has up to 26 children, one per next letter. Words with a common beginning share the path for it.",
+    "Mark the nodes where a word ends. contains needs the mark at the end of the path, hasPrefix only needs the path to exist."
+  ]
+}

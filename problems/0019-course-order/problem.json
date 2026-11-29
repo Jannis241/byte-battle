@@ -1,0 +1,36 @@
+{
+  "id": 19,
+  "slug": "course-order",
+  "title": "Course Order",
+  "difficulty": "medium",
+  "tags": ["graph", "topological-sort", "bfs", "dfs"],
+  "function": {
+    "name": "courseOrder",
+    "params": [
+      { "name": "n", "type": "int" },
+      { "name": "prerequisites", "type": "int[][]" }
+    ],
+    "returns": "int[]"
+  },
+  "compare": { "mode": "checker" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    {
+      "input": { "n": 4, "prerequisites": [[1, 0], [2, 0], [3, 1], [3, 2]] },
+      "explanation": "Course 0 comes first, course 3 last. [0, 2, 1, 3] would be accepted as well."
+    },
+    {
+      "input": { "n": 2, "prerequisites": [[0, 1], [1, 0]] },
+      "explanation": "Each course requires the other, so there is no valid order."
+    },
+    {
+      "input": { "n": 3, "prerequisites": [] },
+      "explanation": "Without prerequisites, every order of the three courses is accepted."
+    }
+  ],
+  "hints": [
+    "Draw an arrow from every prerequisite to the course that needs it. You are looking for an order in which all arrows point forward.",
+    "A course without unfinished prerequisites can always be taken next. Count, for each course, how many of its prerequisites are still open.",
+    "Kahn's algorithm: start with all courses whose count is 0; taking a course lowers the counts of the courses that depend on it. If not all courses get taken, there is a cycle."
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "id": 7,
+  "slug": "best-window-sum",
+  "title": "Best Window Sum",
+  "difficulty": "easy",
+  "tags": ["array", "sliding-window"],
+  "function": {
+    "name": "maxWindowSum",
+    "params": [
+      { "name": "nums", "type": "int[]" },
+      { "name": "k", "type": "int" }
+    ],
+    "returns": "long"
+  },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    {
+      "input": { "nums": [2, -1, 4, 3, -2, 5], "k": 3 },
+      "explanation": "The windows of length 3 add up to 5, 6, 5 and 6. The best is 6."
+    },
+    {
+      "input": { "nums": [-5, -2, -9], "k": 2 },
+      "explanation": "Both windows are negative: -7 and -11. The larger one is -7."
+    },
+    {
+      "input": { "nums": [1000000000, 1000000000, 1000000000], "k": 3 },
+      "explanation": "The sum 3000000000 does not fit into a 32-bit integer."
+    }
+  ],
+  "hints": [
+    "Adding up every window from scratch costs O(k) per window – O(n·k) in total.",
+    "Two neighbouring windows share all but two elements. How does the sum change when the window moves one step to the right?",
+    "Keep the sum of the current window: add the element that enters, subtract the one that leaves. Use a 64-bit integer for the sums."
+  ],
+  "validation": { "bruteMustTle": true }
+}

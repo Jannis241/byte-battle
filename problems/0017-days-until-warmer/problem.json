@@ -1,0 +1,32 @@
+{
+  "id": 17,
+  "slug": "days-until-warmer",
+  "title": "Days Until Warmer",
+  "difficulty": "medium",
+  "tags": ["array", "stack", "monotonic-stack"],
+  "function": {
+    "name": "daysUntilWarmer",
+    "params": [{ "name": "temps", "type": "int[]" }],
+    "returns": "int[]"
+  },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    {
+      "input": { "temps": [12, 10, 14, 9, 9, 15] },
+      "explanation": "After day 0 (12°) the next warmer day is day 2 (14°), 2 days later. Day 5 has no warmer day after it."
+    },
+    {
+      "input": { "temps": [5, 4, 3] },
+      "explanation": "It only gets colder."
+    },
+    {
+      "input": { "temps": [-3, -2, -1] }
+    }
+  ],
+  "hints": [
+    "Checking all later days for every day takes O(n²) – too slow when temperatures stay flat for a long time.",
+    "Walk through the days and keep the days that still wait for a warmer day. Which of them can today's temperature resolve?",
+    "The waiting days form a stack with non-increasing temperatures. A warmer day pops every colder day from the top and answers it."
+  ],
+  "validation": { "bruteMustTle": true }
+}

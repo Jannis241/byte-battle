@@ -167,7 +167,7 @@ Am Ende jeder Phase gibt es eine lauffähige App, die du testen kannst. Nach jed
 | Phase | Inhalt | Abnahme |
 |---|---|---|
 | **0 – Fundament** | Projekt-Setup, Aufgaben-Format, Harness-Generator für 3 Sprachen, Runner mit Limits, Validator, 5 Pilotaufgaben | Validator und Runner-Tests grün |
-| **1 – MVP** | Aufgabenliste, Aufgabenansicht, Editor, Run/Submit, eigene Testfälle, Einsendungen, SQLite, ~20 Aufgaben | Aufgaben in allen 3 Sprachen lösbar, E2E-Tests grün |
+| **1 – MVP** | Aufgabenliste, Aufgabenansicht, Editor (inkl. Vim-Modus), Run/Submit, eigene Testfälle, Einsendungen, SQLite, ~20 Aufgaben, Installer für alle drei Systeme | Aufgaben in allen 3 Sprachen lösbar, E2E-Tests grün (auch gegen die gepackten Apps) |
 | **2 – Auto-Completion** | LSP-Bridge, Pyright / rust-analyzer / clangd, Einrichtungsassistent | Vervollständigung und Fehleranzeige in allen 3 Sprachen |
 | **3 – Zusammen & Battle** | LAN-Session, geteilter Editor, Cursor, Chat, geteilte Ergebnisse, Interview-Modus; Battle-Modus mit Countdown, Zeitlimit, Runden, Live-Fortschritt, Auswertung, Bilanz | zwei App-Instanzen arbeiten zusammen und spielen ein Battle (auf einem Rechner und auf zwei Rechnern) |
 | **4 – Analyse** | Laufzeit/Speicher-Verteilung, Komplexitäts-Schätzung, Statistik-Dashboard, Heatmap | Analyse stimmt für Referenzlösungen bekannter Komplexität |

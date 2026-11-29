@@ -1,0 +1,35 @@
+{
+  "id": 11,
+  "slug": "fewest-coins",
+  "title": "Fewest Coins",
+  "difficulty": "medium",
+  "tags": ["array", "dynamic-programming", "bfs"],
+  "function": {
+    "name": "fewestCoins",
+    "params": [
+      { "name": "coins", "type": "int[]" },
+      { "name": "amount", "type": "int" }
+    ],
+    "returns": "int"
+  },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    {
+      "input": { "coins": [1, 4, 6], "amount": 8 },
+      "explanation": "4 + 4 uses two coins. Taking the largest coin first (6 + 1 + 1) would need three."
+    },
+    {
+      "input": { "coins": [5, 10], "amount": 3 },
+      "explanation": "3 cannot be paid with coins of 5 and 10."
+    },
+    {
+      "input": { "coins": [7], "amount": 0 },
+      "explanation": "Nothing to pay – zero coins."
+    }
+  ],
+  "hints": [
+    "Always taking the largest coin that fits is not optimal – see Example 1.",
+    "Suppose you knew the best answer for every smaller amount. Which coin could be the last one you add?",
+    "best[a] = 1 + min(best[a − c]) over all coins c ≤ a. Fill this table from 0 up to amount."
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "id": 13,
+  "slug": "kth-largest",
+  "title": "K-th Largest Value",
+  "difficulty": "medium",
+  "tags": ["array", "heap", "sorting", "divide-and-conquer"],
+  "function": {
+    "name": "kthLargest",
+    "params": [
+      { "name": "nums", "type": "int[]" },
+      { "name": "k", "type": "int" }
+    ],
+    "returns": "int"
+  },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    {
+      "input": { "nums": [5, 2, 9, 4, 7], "k": 2 },
+      "explanation": "Sorted from largest: 9, 7, 5, 4, 2. The second value is 7."
+    },
+    {
+      "input": { "nums": [3, 3, 1], "k": 2 },
+      "explanation": "Equal values count separately: 3, 3, 1."
+    },
+    {
+      "input": { "nums": [-4], "k": 1 }
+    }
+  ],
+  "hints": [
+    "Sorting the whole array works in O(n log n).",
+    "You only need the k largest values. Keep them in a min-heap of size k: its smallest element is the answer.",
+    "Quickselect partitions the array like quicksort but only recurses into the side that contains the answer – O(n) on average."
+  ]
+}

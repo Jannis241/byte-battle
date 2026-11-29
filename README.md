@@ -4,7 +4,7 @@ Coding practice and battle app for macOS, Windows and Linux – Python, Rust and
 
 ## Status
 
-Phase 0 (foundation) – problem format, code generators, runner, validator, pilot problems. The desktop app follows in phase 1.
+Phase 1 (MVP): desktop app with problem list, problem page, Monaco editor (incl. Vim mode), run and submit with test cases, submissions, drafts and settings; 20 original problems. Next: phase 2 (auto-completion and diagnostics via language servers).
 
 ## Requirements (development)
 
@@ -16,13 +16,24 @@ Phase 0 (foundation) – problem format, code generators, runner, validator, pil
 ```sh
 npm install
 npm run build:native   # builds the bb-run helper (limits + measurement)
-npm test               # unit, harness round-trip, verdict and problem consistency tests
+npm run dev            # start the app with hot reload
+npm test               # unit, harness round-trip, verdict, checker and problem consistency tests
+npm run test:e2e       # builds the app and runs the Playwright end-to-end tests
 npm run gen-tests      # regenerate problems/*/tests.json
 npm run validate       # full validation of every problem (real runs in all three languages)
 npm run typecheck
+
+# installers for the current system (output in dist/)
+npm run stage:native   # bb-run for this machine (or: npm run stage:native -- mac-arm64 mac-x64)
+npm run dist
 ```
 
-Environment overrides: `BB_PYTHON`, `BB_RUSTC`, `BB_CC` force specific tools (e.g. `BB_PYTHON=/usr/bin/python3 npm test` checks the minimum Python version). `BB_KEEP_RUNS=1` keeps temporary run folders for debugging.
+Environment overrides: `BB_PYTHON`, `BB_RUSTC`, `BB_CC` force specific tools (e.g. `BB_PYTHON=/usr/bin/python3 npm test` checks the minimum Python version). `BB_KEEP_RUNS=1` keeps temporary run folders, `BB_USER_DATA=<dir>` uses a separate data folder, `BB_E2E_EXECUTABLE=<app>` runs the end-to-end tests against a packaged app.
+
+## CI
+
+- **CI** (every push): type check, unit tests, problem validation and end-to-end tests on Windows and Linux.
+- **Build installers** (manual or tag `v*`): dmg (macOS arm64 + x64), NSIS installer (Windows), AppImage and deb (Linux); the end-to-end tests run against each packaged app.
 
 ## Layout
 
@@ -30,13 +41,18 @@ Environment overrides: `BB_PYTHON`, `BB_RUSTC`, `BB_CC` force specific tools (e.
 native/bb-run/      Rust helper: runs a program with time/memory/output limits, reports usage as JSON
 src/core/           problem format, type system, code generators, encoders, runner, judging
   codegen/          starter code and test harness per language
-tools/              gen-tests and validate CLIs
+src/main/           Electron main process: problem store, judge, SQLite store, IPC
+src/preload/        bridge between main process and UI
+src/renderer/       React UI (problem list, problem page, Monaco editor)
+src/shared/         types and helpers shared by main process and UI
+tools/              gen-tests, validate, stage-native, make-icon
 tests/              vitest suites
+e2e/                Playwright end-to-end tests
 problems/           one folder per problem (see PLAN.md, section 4)
 ```
 
 ## Adding a problem
 
-1. Create `problems/<id>-<slug>/` with `problem.json`, `description.md`, `editorial.md`, `generator.ts` and `solutions/{optimal.py,optimal.rs,optimal.c,brute.py}`.
+1. Create `problems/<id>-<slug>/` with `problem.json`, `description.md`, `editorial.md`, `generator.ts` and `solutions/{optimal.py,optimal.rs,optimal.c,brute.py}` (plus `checker.ts` for problems with several correct answers).
 2. `npm run gen-tests -- <slug>`
 3. `npm run validate -- <slug>` – the problem only ships when every check passes.

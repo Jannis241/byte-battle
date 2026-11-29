@@ -1,0 +1,32 @@
+{
+  "id": 10,
+  "slug": "broken-stairs",
+  "title": "Broken Stairs",
+  "difficulty": "easy",
+  "tags": ["array", "dynamic-programming"],
+  "function": {
+    "name": "countPaths",
+    "params": [{ "name": "broken", "type": "bool[]" }],
+    "returns": "int"
+  },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    {
+      "input": { "broken": [false, false, false, false] },
+      "explanation": "Three steps, none broken: 1+1+1, 1+2 and 2+1."
+    },
+    {
+      "input": { "broken": [false, true, false, false] },
+      "explanation": "Step 1 is broken, so the only way is to jump to step 2 and then to step 3."
+    },
+    {
+      "input": { "broken": [false, true, true, false] },
+      "explanation": "Steps 1 and 2 are both broken; a move of 3 steps is not allowed."
+    }
+  ],
+  "hints": [
+    "How can you arrive at step i? Only from step i − 1 or from step i − 2.",
+    "So ways(i) = ways(i − 1) + ways(i − 2) – unless step i is broken, then ways(i) = 0.",
+    "Take the sum modulo 1 000 000 007 in every step; only the last two values are needed."
+  ]
+}

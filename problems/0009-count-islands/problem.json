@@ -1,0 +1,44 @@
+{
+  "id": 9,
+  "slug": "count-islands",
+  "title": "Count the Islands",
+  "difficulty": "medium",
+  "tags": ["matrix", "bfs", "dfs", "union-find", "graph"],
+  "function": {
+    "name": "countIslands",
+    "params": [{ "name": "grid", "type": "char[][]" }],
+    "returns": "int"
+  },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    {
+      "input": {
+        "grid": [
+          ["1", "1", "0", "0"],
+          ["1", "0", "0", "1"],
+          ["0", "0", "1", "1"],
+          ["0", "0", "0", "0"]
+        ]
+      },
+      "explanation": "The three land cells in the top-left corner form one island, the three cells on the right another."
+    },
+    {
+      "input": {
+        "grid": [
+          ["1", "0", "1"],
+          ["0", "1", "0"],
+          ["1", "0", "1"]
+        ]
+      },
+      "explanation": "Cells that only touch diagonally are not connected, so every land cell is its own island."
+    },
+    {
+      "input": { "grid": [["0"]] }
+    }
+  ],
+  "hints": [
+    "Think of every land cell as a node of a graph, connected to its land neighbours above, below, left and right.",
+    "Scan the grid. Whenever you find land that belongs to no island yet, you have found a new island – then mark all cells of that island.",
+    "Marking can be done with BFS (a queue) or DFS. Alternatively, union-find merges neighbouring land cells and counts the remaining groups."
+  ]
+}
