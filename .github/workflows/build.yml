@@ -40,6 +40,7 @@ jobs:
             artifacts: |
               dist/*.AppImage
               dist/*.deb
+              dist/*.pacman
     env:
       LLVM_MINGW_VERSION: '20261117'
       LLVM_MINGW_DIR: C:\tools\llvm-mingw-20261117-ucrt-x86_64
@@ -86,7 +87,23 @@ jobs:
       - run: npm ci
       - run: npm run stage:native -- ${{ matrix.native }}
       - run: npx electron-vite build
+      - name: Tools for the Arch Linux package
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libarchive-tools
+
       - run: npx electron-builder ${{ matrix.builder }} --publish never
+
+      - name: Install the Arch Linux package in an Arch container
+        if: runner.os == 'Linux'
+        run: |
+          docker run --rm -v "$PWD/dist:/dist" archlinux:latest bash -euc '
+            pacman -Syu --noconfirm >/dev/null
+            pacman -U --noconfirm /dist/*.pacman
+            test -x "/opt/Byte Battle/byte-battle"
+            test -x "/opt/Byte Battle/resources/bin/bb-run"
+            test -f "/opt/Byte Battle/resources/problems/0001-pair-sum/tests.json"
+            echo "Arch package installs fine"
+          '
 
       - name: Allow the Electron sandbox (Ubuntu restricts user namespaces)
         if: runner.os == 'Linux'

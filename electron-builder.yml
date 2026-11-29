@@ -52,9 +52,15 @@ linux:
       arch: [x64]
     - target: deb
       arch: [x64]
+    - target: pacman
+      arch: [x64]
   category: Development
   icon: build-resources/icon.png
   executableName: byte-battle
   maintainer: Jannis Janknecht <173633869+Jannis241@users.noreply.github.com>
   synopsis: Coding practice and battles in Python, Rust and C
   artifactName: Byte-Battle-${version}-linux-${arch}.${ext}
+
+# Arch Linux: electron-builder's default dependency list names packages that Arch no longer has
+pacman:
+  depends: [gtk3, nss, alsa-lib, libxss, libxtst, at-spi2-core, xdg-utils]
