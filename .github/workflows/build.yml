@@ -84,8 +84,13 @@ jobs:
           echo "BB_PYTHON=${{ steps.python.outputs.python-path }}" >> "$GITHUB_ENV"
           if [ "$RUNNER_OS" = "Windows" ]; then echo "BB_CC=$LLVM_MINGW_DIR\\bin\\clang.exe" >> "$GITHUB_ENV"; fi
 
+      - name: clangd (C language server, for the end-to-end tests)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y clangd
+
       - run: npm ci
       - run: npm run stage:native -- ${{ matrix.native }}
+      - run: npm run stage:lsp -- ${{ matrix.native }}
       - run: npx electron-vite build
       - name: Tools for the Arch Linux package
         if: runner.os == 'Linux'

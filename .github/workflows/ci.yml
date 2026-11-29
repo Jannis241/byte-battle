@@ -70,6 +70,7 @@ jobs:
 
       - run: npm ci
       - run: npm run build:native
+      - run: npm run stage:lsp
       - run: npm run typecheck
       - run: npm test
 
@@ -107,8 +108,12 @@ jobs:
           clang --version | head -1
           gcc --version | head -1
 
+      - name: clangd (C language server)
+        run: sudo apt-get update && sudo apt-get install -y clangd
+
       - run: npm ci
       - run: npm run build:native
+      - run: npm run stage:lsp
       - run: npm run typecheck
       - run: npm test
         env:

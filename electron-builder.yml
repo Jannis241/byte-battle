@@ -20,6 +20,13 @@ extraResources:
   # bb-run helper for the target platform, staged by tools/stage-native.mjs
   - from: build/bin/${os}-${arch}
     to: bin
+  # language servers: Pyright (runs on Electron's Node.js) and rust-analyzer (staged by tools/stage-lsp.mjs)
+  - from: node_modules/pyright
+    to: lsp/pyright
+    filter: ['dist/**/*', 'package.json', 'LICENSE.txt', '!**/*.map']
+  - from: build/lsp/${os}-${arch}
+    to: lsp
+    filter: ['rust-analyzer', 'rust-analyzer.exe']
 
 mac:
   target:
