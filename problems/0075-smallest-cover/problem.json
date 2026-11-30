@@ -1,0 +1,28 @@
+{
+  "id": 75,
+  "slug": "smallest-cover",
+  "title": "Smallest Cover",
+  "difficulty": "hard",
+  "tags": ["string", "hash-table", "sliding-window"],
+  "function": {
+    "name": "smallestCover",
+    "params": [
+      { "name": "s", "type": "string" },
+      { "name": "t", "type": "string" }
+    ],
+    "returns": "string"
+  },
+  "complexity": { "time": "O(n + m)", "space": "O(1)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    { "input": { "s": "ADOBECODEBANC", "t": "ABC" }, "explanation": "\"BANC\" contains A, B and C; no shorter substring does." },
+    { "input": { "s": "a", "t": "aa" }, "explanation": "t needs two a's, s has only one." },
+    { "input": { "s": "abcab", "t": "ab" }, "explanation": "\"ab\", \"ba\" and \"ab\" all have length 2 – the leftmost one is returned." }
+  ],
+  "hints": [
+    "A window covers t when it contains every character of t at least as often as t does.",
+    "Expand the window on the right until it covers t; then shrink it from the left as long as it still covers t, and record it.",
+    "Track how many characters of t are still missing, so that checking \"does it cover?\" is O(1) instead of comparing all counts."
+  ],
+  "validation": { "bruteMustTle": true }
+}

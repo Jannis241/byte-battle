@@ -89,7 +89,7 @@ test('the problem list shows every problem and the progress', async () => {
 });
 
 test('search and filters narrow the list', async () => {
-  await page.getByTestId('search').fill('bracket');
+  await page.getByTestId('search').fill('balanced');
   await expect(page.locator('[data-testid^="problem-row-"]')).toHaveCount(1);
   await page.getByTestId('search').fill('');
   await page.getByTestId('filter-difficulty').selectOption('medium');

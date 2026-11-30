@@ -1,0 +1,28 @@
+{
+  "id": 73,
+  "slug": "anagram-inside",
+  "title": "Anagram Inside",
+  "difficulty": "medium",
+  "tags": ["string", "hash-table", "sliding-window", "two-pointers"],
+  "function": {
+    "name": "containsAnagram",
+    "params": [
+      { "name": "pattern", "type": "string" },
+      { "name": "text", "type": "string" }
+    ],
+    "returns": "bool"
+  },
+  "complexity": { "time": "O(n)", "space": "O(1)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    { "input": { "pattern": "ab", "text": "eidbaooo" }, "explanation": "\"ba\" (positions 3–4) is a rearrangement of \"ab\"." },
+    { "input": { "pattern": "ab", "text": "eidboaoo" }, "explanation": "No two neighbouring letters are one a and one b." },
+    { "input": { "pattern": "abc", "text": "ab" } }
+  ],
+  "hints": [
+    "A matching substring has exactly the length of pattern – the window size is fixed.",
+    "Compare letter counts instead of strings: the window matches when its 26 counts equal the pattern's.",
+    "Slide the window one step at a time: add the letter entering on the right, remove the one leaving on the left. Track how many of the 26 counts currently agree to avoid comparing all of them every time."
+  ],
+  "validation": { "bruteMustTle": true }
+}

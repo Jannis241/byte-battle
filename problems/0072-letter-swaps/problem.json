@@ -1,0 +1,28 @@
+{
+  "id": 72,
+  "slug": "letter-swaps",
+  "title": "Letter Swaps",
+  "difficulty": "medium",
+  "tags": ["string", "hash-table", "sliding-window"],
+  "function": {
+    "name": "longestSameRun",
+    "params": [
+      { "name": "s", "type": "string" },
+      { "name": "k", "type": "int" }
+    ],
+    "returns": "int"
+  },
+  "complexity": { "time": "O(n)", "space": "O(1)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    { "input": { "s": "ABAB", "k": 2 }, "explanation": "Replace both A's (or both B's): ABAB → BBBB, length 4." },
+    { "input": { "s": "AABABBA", "k": 1 }, "explanation": "Replace the B in \"AABA\" to get AAAA, or the A in \"BABB\" to get BBBB: length 4. No window of 5 letters works with one replacement." },
+    { "input": { "s": "XYZ", "k": 0 } }
+  ],
+  "hints": [
+    "A window can be turned into one repeated letter if (window length − count of its most frequent letter) <= k.",
+    "Grow the window to the right; when it needs more than k replacements, move its left end one step.",
+    "The window never has to shrink below the best length found so far – it is enough to slide it. That keeps everything O(n)."
+  ],
+  "validation": { "bruteMustTle": true }
+}

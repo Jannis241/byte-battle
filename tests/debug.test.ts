@@ -139,8 +139,10 @@ describe('python specifics', () => {
     expect(back.frames[0]!.line).toBe(8);
     await s.manager.command('next');
     await s.next('stopped');
-    const out = await s.next('output');
-    expect(out.text).toContain('sum 13');
+    // printed output may arrive in several pieces (e.g. "sum" and " 13" on Windows)
+    let printed = '';
+    while (!printed.includes('sum 13')) printed += (await s.next('output')).text;
+    expect(printed).toContain('sum 13');
     s.manager.stop();
     expect((await s.next('ended')).outcome).toEqual({ kind: 'stopped' });
   });

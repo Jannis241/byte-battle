@@ -85,8 +85,13 @@
       ],
       "guide": "sliding-window",
       "slugs": [
+        "stock-profit",
         "best-window-sum",
-        "unique-run"
+        "unique-run",
+        "letter-swaps",
+        "anagram-inside",
+        "window-max",
+        "smallest-cover"
       ]
     },
     {

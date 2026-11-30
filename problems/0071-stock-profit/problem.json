@@ -1,0 +1,25 @@
+{
+  "id": 71,
+  "slug": "stock-profit",
+  "title": "Stock Profit",
+  "difficulty": "easy",
+  "tags": ["array", "sliding-window", "dynamic-programming"],
+  "function": {
+    "name": "maxProfit",
+    "params": [{ "name": "prices", "type": "int[]" }],
+    "returns": "int"
+  },
+  "complexity": { "time": "O(n)", "space": "O(1)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    { "input": { "prices": [7, 1, 5, 3, 6, 4] }, "explanation": "Buy on day 1 at 1, sell on day 4 at 6: profit 5." },
+    { "input": { "prices": [7, 6, 4, 3, 1] }, "explanation": "Prices only fall – do not trade: profit 0." },
+    { "input": { "prices": [2, 4, 1] } }
+  ],
+  "hints": [
+    "Trying every buy day with every later sell day is O(n²).",
+    "If you sell on day j, the best buy day is the cheapest day before j.",
+    "Walk once from left to right and remember the lowest price so far; the profit for selling today is today's price minus that minimum."
+  ],
+  "validation": { "bruteMustTle": true }
+}
