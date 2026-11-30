@@ -17,7 +17,7 @@ function random(g: Gen, rows: number, cols: number, pEmpty: number, pRotten: num
 
 /** A one-cell-wide winding chain of fruit, rotten at one end: about rows · cols / 2 minutes. */
 function snake(rows: number, cols: number): Input {
-  const grid = Array.from({ length: rows }, (_, r) => Array.from({ length: cols }, (_, c) => (r % 2 === 0 ? 1 : (r % 4 === 1 ? c === cols - 1 : c === 0) ? 1 : 0)));
+  const grid: number[][] = Array.from({ length: rows }, (_, r) => Array.from({ length: cols }, (_, c) => (r % 2 === 0 ? 1 : (r % 4 === 1 ? c === cols - 1 : c === 0) ? 1 : 0)));
   grid[0]![0] = 2;
   return { grid };
 }
