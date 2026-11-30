@@ -150,7 +150,9 @@
       ],
       "guide": "tries",
       "slugs": [
-        "prefix-tree"
+        "prefix-tree",
+        "wildcard-dictionary",
+        "word-hunt"
       ]
     },
     {
@@ -162,7 +164,11 @@
       ],
       "guide": "heaps",
       "slugs": [
+        "stone-smash",
+        "stream-kth",
         "kth-largest",
+        "closest-points",
+        "task-cooldown",
         "running-median"
       ]
     },

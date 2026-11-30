@@ -1,0 +1,45 @@
+{
+  "id": 91,
+  "slug": "wildcard-dictionary",
+  "title": "Wildcard Dictionary",
+  "difficulty": "medium",
+  "tags": ["design", "trie", "string", "dfs"],
+  "design": {
+    "className": "WordDictionary",
+    "init": { "params": [] },
+    "methods": [
+      { "name": "addWord", "params": [{ "name": "word", "type": "string" }], "returns": "void" },
+      { "name": "search", "params": [{ "name": "pattern", "type": "string" }], "returns": "bool" }
+    ]
+  },
+  "complexity": { "time": "O(L) per addWord, O(26² · L) per search", "space": "O(total letters)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    {
+      "input": {
+        "ops": ["WordDictionary", "addWord", "addWord", "addWord", "search", "search", "search", "search"],
+        "args": [[], ["bad"], ["dad"], ["mad"], ["pad"], ["bad"], [".ad"], ["b.."]]
+      },
+      "explanation": "\"pad\" was never added. \".ad\" matches bad, dad and mad; \"b..\" matches bad."
+    },
+    {
+      "input": {
+        "ops": ["WordDictionary", "addWord", "search", "search"],
+        "args": [[], ["a"], ["."], [".."]]
+      },
+      "explanation": "A dot stands for exactly one letter, so \"..\" needs a word of length 2."
+    },
+    {
+      "input": {
+        "ops": ["WordDictionary", "search"],
+        "args": [[], ["a"]]
+      }
+    }
+  ],
+  "hints": [
+    "Without dots this is the Prefix Tree: walk down letter by letter.",
+    "At a dot, the walk cannot choose one child – it has to try every child of the current node.",
+    "Write search as a depth-first search over (node, position in the pattern). It only branches at dots, and there are at most two of them."
+  ],
+  "validation": { "bruteMustTle": true }
+}

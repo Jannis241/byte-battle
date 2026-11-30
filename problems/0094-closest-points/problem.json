@@ -1,0 +1,28 @@
+{
+  "id": 94,
+  "slug": "closest-points",
+  "title": "Closest Points",
+  "difficulty": "medium",
+  "tags": ["array", "heap", "math", "geometry", "sorting", "divide-and-conquer"],
+  "function": {
+    "name": "kClosest",
+    "params": [
+      { "name": "points", "type": "int[][]" },
+      { "name": "k", "type": "int" }
+    ],
+    "returns": "int[][]"
+  },
+  "compare": { "mode": "unordered" },
+  "complexity": { "time": "O(n log k)", "space": "O(k)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    { "input": { "points": [[1, 3], [-2, 2]], "k": 1 }, "explanation": "Squared distances: 1 + 9 = 10 and 4 + 4 = 8, so [-2, 2] is closer." },
+    { "input": { "points": [[3, 3], [5, -1], [-2, 4]], "k": 2 }, "explanation": "Squared distances 18, 26 and 20 – the closest two are [3,3] and [-2,4], in any order." },
+    { "input": { "points": [[0, 1], [1, 0]], "k": 2 } }
+  ],
+  "hints": [
+    "Compare squared distances x² + y² – no square roots needed, and no rounding errors.",
+    "Sorting all points works in O(n log n). Can you keep only k candidates at a time?",
+    "Keep a max-heap of the k closest points seen so far. A new point replaces the heap's top (the farthest of them) if it is closer."
+  ]
+}

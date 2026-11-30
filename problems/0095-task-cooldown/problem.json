@@ -1,0 +1,27 @@
+{
+  "id": 95,
+  "slug": "task-cooldown",
+  "title": "Task Cooldown",
+  "difficulty": "medium",
+  "tags": ["array", "hash-table", "heap", "greedy", "counting", "queue"],
+  "function": {
+    "name": "leastInterval",
+    "params": [
+      { "name": "tasks", "type": "char[]" },
+      { "name": "n", "type": "int" }
+    ],
+    "returns": "int"
+  },
+  "complexity": { "time": "O(m)", "space": "O(1)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    { "input": { "tasks": ["A", "A", "A", "B", "B", "B"], "n": 2 }, "explanation": "A B idle A B idle A B – 8 time units." },
+    { "input": { "tasks": ["A", "C", "A", "B", "D", "B"], "n": 1 }, "explanation": "A B C D A B – no idle time is needed." },
+    { "input": { "tasks": ["A", "A", "A", "B", "B", "B"], "n": 3 }, "explanation": "A B idle idle A B idle idle A B – 10 time units." }
+  ],
+  "hints": [
+    "Only the number of tasks of each kind matters, not their order in the input.",
+    "Greedy: at every time unit, run the available task kind with the most tasks left. A max-heap finds it; a queue holds the kinds that are cooling down.",
+    "Or count directly: the most frequent kind (count c) forces c − 1 gaps of length n + 1 after its first c − 1 runs. Kinds with the same count c fill the last slot row. The answer is at least the number of tasks."
+  ]
+}

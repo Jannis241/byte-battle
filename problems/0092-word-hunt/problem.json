@@ -1,0 +1,35 @@
+{
+  "id": 92,
+  "slug": "word-hunt",
+  "title": "Word Hunt",
+  "difficulty": "hard",
+  "tags": ["trie", "backtracking", "matrix", "string", "dfs"],
+  "function": {
+    "name": "findWords",
+    "params": [
+      { "name": "board", "type": "char[][]" },
+      { "name": "words", "type": "string[]" }
+    ],
+    "returns": "string[]"
+  },
+  "compare": { "mode": "unordered" },
+  "complexity": { "time": "O(m · n · 3ᴸ)", "space": "O(total letters)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    {
+      "input": {
+        "board": [["o", "a", "a", "n"], ["e", "t", "a", "e"], ["i", "h", "k", "r"], ["i", "f", "l", "v"]],
+        "words": ["oath", "pea", "eat", "rain"]
+      },
+      "explanation": "\"oath\" starts top left and goes down; \"eat\" starts at the e in row 2. There is no p, and \"rain\" has no connected path."
+    },
+    { "input": { "board": [["a", "b"], ["c", "d"]], "words": ["abcb"] }, "explanation": "The path would have to use b twice." },
+    { "input": { "board": [["a", "b"], ["d", "c"]], "words": ["abcd", "ad", "ac"] }, "explanation": "a and c are only diagonal neighbours." }
+  ],
+  "hints": [
+    "Searching every word separately repeats the same grid walks again and again for words with a common beginning.",
+    "Put all words into a trie. Then one depth-first search from each cell walks the grid and the trie together – it stops as soon as the letters so far are not the beginning of any word.",
+    "Store the complete word at its end node and clear it once found (no duplicates). Removing trie branches whose words are all found keeps later searches short."
+  ],
+  "validation": { "bruteMustTle": true }
+}

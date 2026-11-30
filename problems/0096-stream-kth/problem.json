@@ -1,0 +1,47 @@
+{
+  "id": 96,
+  "slug": "stream-kth",
+  "title": "Kth Largest in a Stream",
+  "difficulty": "easy",
+  "tags": ["design", "heap", "binary-search-tree"],
+  "design": {
+    "className": "KthLargest",
+    "init": {
+      "params": [
+        { "name": "k", "type": "int" },
+        { "name": "nums", "type": "int[]" }
+      ]
+    },
+    "methods": [{ "name": "add", "params": [{ "name": "val", "type": "int" }], "returns": "int" }]
+  },
+  "complexity": { "time": "O(log k) per add", "space": "O(k)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    {
+      "input": {
+        "ops": ["KthLargest", "add", "add", "add", "add", "add"],
+        "args": [[3, [4, 5, 8, 2]], [3], [5], [10], [9], [4]]
+      },
+      "explanation": "After adding 3 the values are 2,3,4,5,8 – the 3rd largest is 4. Then 5 → 5, 10 → 5, 9 → 8, 4 → 8."
+    },
+    {
+      "input": {
+        "ops": ["KthLargest", "add", "add"],
+        "args": [[1, []], [-3], [-5]]
+      },
+      "explanation": "With k = 1 the answer is always the maximum so far."
+    },
+    {
+      "input": {
+        "ops": ["KthLargest", "add", "add", "add"],
+        "args": [[2, [0]], [-1], [1], [-2]]
+      }
+    }
+  ],
+  "hints": [
+    "Values smaller than the current k-th largest can never become the answer again – they only get pushed further down.",
+    "So you only need to keep the k largest values seen so far. Which of them is the answer?",
+    "The answer is the smallest of those k values: keep them in a min-heap of size k. On add, push the value and pop the minimum if the heap grows beyond k."
+  ],
+  "validation": { "bruteMustTle": true }
+}

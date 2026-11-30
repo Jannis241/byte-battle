@@ -1,0 +1,28 @@
+{
+  "id": 93,
+  "slug": "stone-smash",
+  "title": "Stone Smash",
+  "difficulty": "easy",
+  "tags": ["array", "heap", "simulation"],
+  "function": {
+    "name": "lastStone",
+    "params": [{ "name": "stones", "type": "int[]" }],
+    "returns": "int"
+  },
+  "complexity": { "time": "O(n log n)", "space": "O(n)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    {
+      "input": { "stones": [2, 7, 4, 1, 8, 1] },
+      "explanation": "8 and 7 → 1 is left: [2,4,1,1,1]. 4 and 2 → [2,1,1,1]. 2 and 1 → [1,1,1]. 1 and 1 vanish → [1]."
+    },
+    { "input": { "stones": [3, 3] }, "explanation": "Equal stones destroy each other – nothing is left." },
+    { "input": { "stones": [5] } }
+  ],
+  "hints": [
+    "Each round needs the two heaviest stones – and afterwards a new stone may join the pile.",
+    "Sorting again after every round costs O(n log n) per round.",
+    "A max-heap returns the largest element in O(log n) and accepts new ones in O(log n). (Python's heapq is a min-heap: store negated weights.)"
+  ],
+  "validation": { "bruteMustTle": true }
+}

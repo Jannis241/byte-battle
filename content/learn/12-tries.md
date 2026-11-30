@@ -2,7 +2,7 @@
 title: Tries
 topic: trie
 summary: A tree of characters that answers "is this a word?" and "does any word start like this?" in time proportional to the word.
-problems: prefix-tree
+problems: prefix-tree, wildcard-dictionary, word-hunt
 ---
 A trie (prefix tree) stores strings by their characters: the root is the empty prefix, every edge adds one character, and a flag marks nodes where a stored word ends. Words with a common beginning share the same path.
 
