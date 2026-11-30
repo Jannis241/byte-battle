@@ -1,0 +1,27 @@
+{
+  "id": 76,
+  "slug": "merge-two-lists",
+  "title": "Merge Two Lists",
+  "difficulty": "easy",
+  "tags": ["linked-list", "recursion"],
+  "function": {
+    "name": "mergeTwo",
+    "params": [
+      { "name": "a", "type": "ListNode" },
+      { "name": "b", "type": "ListNode" }
+    ],
+    "returns": "ListNode"
+  },
+  "complexity": { "time": "O(m + n)", "space": "O(1)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    { "input": { "a": [1, 2, 4], "b": [1, 3, 4] }, "explanation": "Take the smaller head again and again." },
+    { "input": { "a": [], "b": [0] } },
+    { "input": { "a": [], "b": [] } }
+  ],
+  "hints": [
+    "Compare the two heads; the smaller one comes first in the result.",
+    "A dummy node in front of the result means the first node needs no special case: always append to tail.next.",
+    "When one list runs out, attach the rest of the other one in a single step."
+  ]
+}

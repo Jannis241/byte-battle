@@ -1,0 +1,27 @@
+{
+  "id": 78,
+  "slug": "add-digit-lists",
+  "title": "Add Digit Lists",
+  "difficulty": "medium",
+  "tags": ["linked-list", "math", "recursion"],
+  "function": {
+    "name": "addLists",
+    "params": [
+      { "name": "a", "type": "ListNode" },
+      { "name": "b", "type": "ListNode" }
+    ],
+    "returns": "ListNode"
+  },
+  "complexity": { "time": "O(max(m, n))", "space": "O(1)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    { "input": { "a": [2, 4, 3], "b": [5, 6, 4] }, "explanation": "342 + 465 = 807, stored backwards: 7 → 0 → 8." },
+    { "input": { "a": [0], "b": [0] } },
+    { "input": { "a": [9, 9, 9, 9], "b": [9, 9] }, "explanation": "9999 + 99 = 10098 → 8, 9, 0, 0, 1." }
+  ],
+  "hints": [
+    "The lists store the least significant digit first – exactly the order in which you add numbers on paper.",
+    "Add digit by digit and keep a carry of 0 or 1.",
+    "Continue while either list has digits left or the carry is not 0 – a final carry adds one more digit."
+  ]
+}

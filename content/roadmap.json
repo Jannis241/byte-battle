@@ -105,9 +105,14 @@
       "slugs": [
         "reverse-list",
         "list-middle",
+        "merge-two-lists",
         "drop-from-end",
+        "reorder-list",
+        "add-digit-lists",
+        "find-duplicate",
         "lru-cache",
-        "merge-sorted-lists"
+        "merge-sorted-lists",
+        "reverse-groups"
       ]
     },
     {

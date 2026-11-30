@@ -1,0 +1,24 @@
+{
+  "id": 77,
+  "slug": "reorder-list",
+  "title": "Reorder List",
+  "difficulty": "medium",
+  "tags": ["linked-list", "two-pointers", "stack", "recursion"],
+  "function": {
+    "name": "reorderList",
+    "params": [{ "name": "head", "type": "ListNode" }],
+    "returns": "ListNode"
+  },
+  "complexity": { "time": "O(n)", "space": "O(1)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    { "input": { "head": [1, 2, 3, 4] }, "explanation": "First, last, second, second-to-last: 1, 4, 2, 3." },
+    { "input": { "head": [1, 2, 3, 4, 5] }, "explanation": "1, 5, 2, 4, 3." },
+    { "input": { "head": [7] } }
+  ],
+  "hints": [
+    "The new order alternates between the front half and the back half read backwards.",
+    "Three steps you know already: find the middle (slow/fast pointers), reverse the second half, merge the two halves alternately.",
+    "Cut the list after the middle so that the first half ends with null – otherwise the merge creates a cycle."
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": 79,
+  "slug": "find-duplicate",
+  "title": "Find the Duplicate",
+  "difficulty": "medium",
+  "tags": ["array", "two-pointers", "linked-list", "binary-search", "bit-manipulation"],
+  "function": {
+    "name": "findDuplicate",
+    "params": [{ "name": "nums", "type": "int[]" }],
+    "returns": "int"
+  },
+  "complexity": { "time": "O(n)", "space": "O(1)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    { "input": { "nums": [1, 3, 4, 2, 2] }, "explanation": "2 occurs twice." },
+    { "input": { "nums": [3, 1, 3, 4, 2] } },
+    { "input": { "nums": [3, 3, 3, 3, 3] }, "explanation": "The repeated value may occur more than twice." }
+  ],
+  "hints": [
+    "A set finds the repeat in O(n) time but uses O(n) memory; sorting changes the array. Neither is allowed here.",
+    "Read the array as a linked list: from index i go to index nums[i]. Starting at index 0, why must this walk run into a cycle?",
+    "Two values pointing to the same index create the cycle's entrance – that index is the duplicate. Floyd's tortoise and hare finds the entrance with O(1) memory."
+  ],
+  "validation": { "bruteMustTle": true }
+}

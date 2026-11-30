@@ -1,0 +1,27 @@
+{
+  "id": 80,
+  "slug": "reverse-groups",
+  "title": "Reverse in Groups",
+  "difficulty": "hard",
+  "tags": ["linked-list", "recursion"],
+  "function": {
+    "name": "reverseGroups",
+    "params": [
+      { "name": "head", "type": "ListNode" },
+      { "name": "k", "type": "int" }
+    ],
+    "returns": "ListNode"
+  },
+  "complexity": { "time": "O(n)", "space": "O(1)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    { "input": { "head": [1, 2, 3, 4, 5], "k": 2 }, "explanation": "Groups [1,2] and [3,4] are reversed; 5 is left over and stays: 2, 1, 4, 3, 5." },
+    { "input": { "head": [1, 2, 3, 4, 5], "k": 3 }, "explanation": "3, 2, 1, then the leftover 4, 5 unchanged." },
+    { "input": { "head": [1, 2], "k": 1 } }
+  ],
+  "hints": [
+    "Handle one group at a time: check that k nodes are left, reverse them, and connect the reversed group to the part before and after it.",
+    "Keep a pointer to the node just before the current group (a dummy node at the start works for the first group).",
+    "After reversing, the group's old first node is its new last node – it becomes the \"node before\" for the next group."
+  ]
+}
