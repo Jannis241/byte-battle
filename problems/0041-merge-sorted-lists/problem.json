@@ -1,0 +1,30 @@
+{
+  "id": 41,
+  "slug": "merge-sorted-lists",
+  "title": "Merge Sorted Lists",
+  "difficulty": "hard",
+  "tags": ["linked-list", "heap", "divide-and-conquer"],
+  "function": {
+    "name": "mergeLists",
+    "params": [{ "name": "lists", "type": "ListNode[]" }],
+    "returns": "ListNode"
+  },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    {
+      "input": { "lists": [[1, 4, 9], [2, 3, 10], [5]] },
+      "explanation": "All seven values in one sorted list."
+    },
+    {
+      "input": { "lists": [] },
+      "explanation": "No lists – the result is empty."
+    },
+    { "input": { "lists": [[], [-3, -3], []] } }
+  ],
+  "hints": [
+    "Repeatedly scanning all list heads for the smallest one costs O(k) per node.",
+    "Keep the current heads in a min-heap: the smallest is on top, and replacing it costs O(log k).",
+    "Alternatively merge the lists in pairs, like merge sort: k lists become k/2, then k/4, …"
+  ],
+  "validation": { "bruteMustTle": true }
+}

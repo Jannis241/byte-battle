@@ -1,0 +1,32 @@
+{
+  "id": 45,
+  "slug": "postfix-eval",
+  "title": "Postfix Evaluation",
+  "difficulty": "medium",
+  "tags": ["array", "string", "stack", "math"],
+  "function": {
+    "name": "evaluate",
+    "params": [{ "name": "tokens", "type": "string[]" }],
+    "returns": "int"
+  },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    {
+      "input": { "tokens": ["3", "4", "+", "2", "*"] },
+      "explanation": "(3 + 4) · 2 = 14."
+    },
+    {
+      "input": { "tokens": ["7", "-2", "/"] },
+      "explanation": "7 / −2 = −3.5, which is truncated towards zero to −3."
+    },
+    {
+      "input": { "tokens": ["5", "1", "2", "+", "4", "*", "+", "3", "-"] },
+      "explanation": "5 + (1 + 2) · 4 − 3 = 14."
+    }
+  ],
+  "hints": [
+    "In postfix notation an operator always applies to the two values computed most recently.",
+    "Push numbers onto a stack. An operator pops two values – careful with the order – and pushes the result.",
+    "Division truncates towards zero. In Python, a // b rounds down instead, so −7 // 2 is −4, not −3."
+  ]
+}

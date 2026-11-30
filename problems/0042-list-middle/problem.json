@@ -1,0 +1,29 @@
+{
+  "id": 42,
+  "slug": "list-middle",
+  "title": "Middle of a List",
+  "difficulty": "easy",
+  "tags": ["linked-list", "two-pointers"],
+  "function": {
+    "name": "middleNode",
+    "params": [{ "name": "head", "type": "ListNode" }],
+    "returns": "ListNode"
+  },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    {
+      "input": { "head": [4, 8, 15, 16, 23] },
+      "explanation": "The middle of five nodes is the third one, 15; the list from there on is returned."
+    },
+    {
+      "input": { "head": [4, 8, 15, 16] },
+      "explanation": "With an even number of nodes the second of the two middle nodes counts: 15."
+    },
+    { "input": { "head": [7] } }
+  ],
+  "hints": [
+    "Counting the nodes first and then walking half the way works in two passes.",
+    "One pass: move one pointer by one node and another by two nodes per step.",
+    "When the fast pointer cannot move two more nodes, the slow pointer is in the middle."
+  ]
+}

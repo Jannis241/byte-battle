@@ -1,0 +1,32 @@
+{
+  "id": 43,
+  "slug": "drop-from-end",
+  "title": "Drop From the End",
+  "difficulty": "medium",
+  "tags": ["linked-list", "two-pointers"],
+  "function": {
+    "name": "dropFromEnd",
+    "params": [
+      { "name": "head", "type": "ListNode" },
+      { "name": "k", "type": "int" }
+    ],
+    "returns": "ListNode"
+  },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    {
+      "input": { "head": [10, 20, 30, 40, 50], "k": 2 },
+      "explanation": "The second node from the end is 40."
+    },
+    {
+      "input": { "head": [10, 20, 30], "k": 3 },
+      "explanation": "The third node from the end is the head itself."
+    },
+    { "input": { "head": [1], "k": 1 } }
+  ],
+  "hints": [
+    "With the length n of the list, the node to remove is number n − k from the front.",
+    "One pass: let a lead pointer run k nodes ahead, then move both pointers until the lead falls off the end.",
+    "A dummy node in front of the head makes removing the head no special case."
+  ]
+}

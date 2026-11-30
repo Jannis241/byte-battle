@@ -1,0 +1,40 @@
+{
+  "id": 44,
+  "slug": "min-stack",
+  "title": "Min Stack",
+  "difficulty": "medium",
+  "tags": ["stack", "design"],
+  "design": {
+    "className": "MinStack",
+    "init": { "params": [] },
+    "methods": [
+      { "name": "push", "params": [{ "name": "val", "type": "int" }], "returns": "void" },
+      { "name": "pop", "params": [], "returns": "void" },
+      { "name": "top", "params": [], "returns": "int" },
+      { "name": "getMin", "params": [], "returns": "int" }
+    ]
+  },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    {
+      "input": {
+        "ops": ["MinStack", "push", "push", "push", "getMin", "pop", "top", "getMin"],
+        "args": [[], [5], [2], [8], [], [], [], []]
+      },
+      "explanation": "After pushing 5, 2 and 8 the minimum is 2. Popping 8 leaves 2 on top, and the minimum is still 2."
+    },
+    {
+      "input": {
+        "ops": ["MinStack", "push", "push", "getMin", "pop", "getMin"],
+        "args": [[], [3], [1], [], [], []]
+      },
+      "explanation": "Once 1 is popped, the minimum goes back to 3."
+    }
+  ],
+  "hints": [
+    "Scanning the whole stack in getMin is O(n) per call.",
+    "The minimum only changes when you push or pop. What if every entry remembered the minimum of itself and everything below it?",
+    "Store pairs (value, minimum so far). getMin is then just a look at the top pair."
+  ],
+  "validation": { "bruteMustTle": true }
+}
