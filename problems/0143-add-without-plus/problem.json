@@ -1,0 +1,27 @@
+{
+  "id": 143,
+  "slug": "add-without-plus",
+  "title": "Add Without Plus",
+  "difficulty": "medium",
+  "tags": ["bit-manipulation", "math"],
+  "function": {
+    "name": "addBits",
+    "params": [
+      { "name": "a", "type": "int" },
+      { "name": "b", "type": "int" }
+    ],
+    "returns": "int"
+  },
+  "complexity": { "time": "O(32)", "space": "O(1)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    { "input": { "a": 1, "b": 2 }, "explanation": "01 ^ 10 = 11 with no carry: 3." },
+    { "input": { "a": 5, "b": 7 }, "explanation": "101 + 111: XOR gives 010, the carries 101 shifted left give 1010; 010 + 1010 = 1100 = 12." },
+    { "input": { "a": -3, "b": 1 } }
+  ],
+  "hints": [
+    "Add two single bits: the sum bit is a XOR b, and a carry appears when both are 1 (a AND b).",
+    "For whole numbers: a ^ b adds every position without carries; (a & b) << 1 is exactly the carries, moved to where they belong. Their sum is a + b – so add them the same way again.",
+    "Repeat until there is no carry left. Negative numbers need 32-bit wrap-around: in Python, mask with 0xFFFFFFFF and convert the result back to a signed value at the end."
+  ]
+}

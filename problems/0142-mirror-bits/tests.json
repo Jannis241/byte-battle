@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "examples": [
+    {"input":{"n":1},"expected":2147483648},
+    {"input":{"n":43261596},"expected":964176192},
+    {"input":{"n":4294967295},"expected":4294967295}
+  ],
+  "tests": [
+    {"input":{"n":0},"expected":0},
+    {"input":{"n":1},"expected":2147483648},
+    {"input":{"n":2},"expected":1073741824},
+    {"input":{"n":3},"expected":3221225472},
+    {"input":{"n":4294967295},"expected":4294967295},
+    {"input":{"n":2147483648},"expected":1},
+    {"input":{"n":2147483647},"expected":4294967294},
+    {"input":{"n":43261596},"expected":964176192},
+    {"input":{"n":4294967293},"expected":3221225471},
+    {"input":{"n":4042322160},"expected":252645135},
+    {"input":{"n":65535},"expected":4294901760},
+    {"input":{"n":2147483649},"expected":2147483649},
+    {"input":{"n":6},"expected":1610612736},
+    {"input":{"n":1024},"expected":2097152},
+    {"input":{"n":3138620845},"expected":3048327389},
+    {"input":{"n":2346463654},"expected":1703689169},
+    {"input":{"n":449008055},"expected":3985294168},
+    {"input":{"n":316776911},"expected":4085614408},
+    {"input":{"n":4254040771},"expected":3275878847},
+    {"input":{"n":1763712992},"expected":133694614},
+    {"input":{"n":3294363933},"expected":3095411235},
+    {"input":{"n":4229561251},"expected":3319765055},
+    {"input":{"n":2172875822},"expected":1949221249},
+    {"input":{"n":3013682474},"expected":1420068301},
+    {"input":{"n":1495586275},"expected":3349882010},
+    {"input":{"n":553630811},"expected":3661496068},
+    {"input":{"n":225},"expected":2264924160},
+    {"input":{"n":158},"expected":2030043136},
+    {"input":{"n":88},"expected":436207616},
+    {"input":{"n":150},"expected":1761607680},
+    {"input":{"n":254},"expected":2130706432},
+    {"input":{"n":176},"expected":218103808}
+  ]
+}

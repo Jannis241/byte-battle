@@ -1,0 +1,24 @@
+{
+  "id": 142,
+  "slug": "mirror-bits",
+  "title": "Mirror the Bits",
+  "difficulty": "easy",
+  "tags": ["bit-manipulation", "divide-and-conquer"],
+  "function": {
+    "name": "mirrorBits",
+    "params": [{ "name": "n", "type": "long" }],
+    "returns": "long"
+  },
+  "complexity": { "time": "O(1)", "space": "O(1)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    { "input": { "n": 1 }, "explanation": "Bit 0 moves to bit 31: 2³¹ = 2147483648." },
+    { "input": { "n": 43261596 }, "explanation": "00000010100101000001111010011100 mirrored is 00111001011110000010100101000000 = 964176192." },
+    { "input": { "n": 4294967295 }, "explanation": "All 32 bits are set, so nothing changes." }
+  ],
+  "hints": [
+    "Write n as exactly 32 bits, including leading zeros, and read them backwards.",
+    "Take the bits of n from the lowest one upwards (n & 1, then shift n right) and append each to the result from the other side (shift the result left, then OR in the bit).",
+    "A loop of exactly 32 steps – not 'while n > 0', or the leading zeros of n are lost."
+  ]
+}

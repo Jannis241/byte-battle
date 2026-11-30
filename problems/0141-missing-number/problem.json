@@ -1,0 +1,25 @@
+{
+  "id": 141,
+  "slug": "missing-number",
+  "title": "Missing Number",
+  "difficulty": "easy",
+  "tags": ["array", "bit-manipulation", "math", "hash-table"],
+  "function": {
+    "name": "missingNumber",
+    "params": [{ "name": "nums", "type": "int[]" }],
+    "returns": "int"
+  },
+  "complexity": { "time": "O(n)", "space": "O(1)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    { "input": { "nums": [3, 0, 1] }, "explanation": "The numbers 0 to 3 should be there; 2 is missing." },
+    { "input": { "nums": [0, 1] }, "explanation": "0 to 2 should be there; 2 is missing." },
+    { "input": { "nums": [1] } }
+  ],
+  "hints": [
+    "A set of all values finds the gap in O(n) time but needs O(n) extra space. Can you do it with a few variables?",
+    "You know exactly which numbers should be there: 0, 1, …, n. Compare what should be there with what is there.",
+    "Either subtract the sum of nums from 0 + 1 + … + n, or XOR all indices 0..n together with all values – every present number cancels itself out."
+  ],
+  "validation": { "bruteMustTle": true }
+}

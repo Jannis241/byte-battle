@@ -1,0 +1,24 @@
+{
+  "id": 144,
+  "slug": "reverse-digits",
+  "title": "Reverse the Digits",
+  "difficulty": "medium",
+  "tags": ["math"],
+  "function": {
+    "name": "reverseDigits",
+    "params": [{ "name": "x", "type": "int" }],
+    "returns": "int"
+  },
+  "complexity": { "time": "O(log |x|)", "space": "O(1)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    { "input": { "x": 123 }, "explanation": "The digits backwards." },
+    { "input": { "x": -120 }, "explanation": "The sign stays; the leading zero of 021 disappears." },
+    { "input": { "x": 1534236469 }, "explanation": "9646324351 does not fit into 32 bits, so the answer is 0." }
+  ],
+  "hints": [
+    "Take digits from the end with x % 10 and x / 10, and build the result with result * 10 + digit.",
+    "The reversed number can overflow. Assume you only have 32-bit integers: you must notice the overflow **before** the multiplication that would cause it.",
+    "Before result * 10 + digit, check whether result > (2³¹ − 1) / 10, or result == (2³¹ − 1) / 10 and digit > 7 – and the mirror image for negative numbers."
+  ]
+}

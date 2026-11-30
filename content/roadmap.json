@@ -324,7 +324,11 @@
       "guide": "bit-manipulation",
       "slugs": [
         "lonely-number",
-        "bit-tally"
+        "missing-number",
+        "bit-tally",
+        "mirror-bits",
+        "add-without-plus",
+        "reverse-digits"
       ]
     },
     {
