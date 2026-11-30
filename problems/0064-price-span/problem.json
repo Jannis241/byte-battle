@@ -1,0 +1,28 @@
+{
+  "id": 64,
+  "slug": "price-span",
+  "title": "Price Span",
+  "difficulty": "medium",
+  "tags": ["stack", "monotonic-stack", "design"],
+  "design": {
+    "className": "PriceSpan",
+    "init": { "params": [] },
+    "methods": [{ "name": "next", "params": [{ "name": "price", "type": "int" }], "returns": "int" }]
+  },
+  "complexity": { "time": "O(1) amortized per call", "space": "O(n)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    {
+      "input": {
+        "ops": ["PriceSpan", "next", "next", "next", "next", "next", "next", "next"],
+        "args": [[], [100], [80], [60], [70], [60], [75], [85]]
+      },
+      "explanation": "For 75 the prices 75, 60, 70, 60 are all at most 75 (the 80 before them is not): span 4. For 85 everything back to and including 80 counts: span 6."
+    }
+  ],
+  "hints": [
+    "Walking back over all earlier prices for every new price is O(n) per call.",
+    "If an earlier day is cheaper than today, no later day will ever stop at it – today's price blocks first.",
+    "Keep a stack of (price, span) with decreasing prices. A new price swallows every cheaper-or-equal entry and adds up their spans."
+  ]
+}

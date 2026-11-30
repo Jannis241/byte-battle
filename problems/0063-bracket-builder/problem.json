@@ -1,0 +1,25 @@
+{
+  "id": 63,
+  "slug": "bracket-builder",
+  "title": "Bracket Builder",
+  "difficulty": "medium",
+  "tags": ["string", "backtracking", "stack", "recursion"],
+  "function": {
+    "name": "buildBrackets",
+    "params": [{ "name": "n", "type": "int" }],
+    "returns": "string[]"
+  },
+  "compare": { "mode": "unordered" },
+  "complexity": { "time": "O(4ⁿ / √n)", "space": "O(n)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    { "input": { "n": 3 }, "explanation": "The five balanced strings with three pairs of brackets." },
+    { "input": { "n": 1 } },
+    { "input": { "n": 2 } }
+  ],
+  "hints": [
+    "You could generate all 2²ⁿ strings of brackets and keep the balanced ones – most of them are not.",
+    "Build the string one character at a time and never create a prefix that cannot be completed.",
+    "You may add '(' while fewer than n are open in total, and ')' while there are more '(' than ')' so far."
+  ]
+}

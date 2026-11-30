@@ -50,7 +50,11 @@
         "balanced-brackets",
         "min-stack",
         "postfix-eval",
-        "days-until-warmer"
+        "bracket-builder",
+        "days-until-warmer",
+        "price-span",
+        "convoys",
+        "histogram-rectangle"
       ]
     },
     {
