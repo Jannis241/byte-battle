@@ -84,7 +84,7 @@ test('the problem list shows every problem and the progress', async () => {
   await expect(page.getByTestId('problem-table')).toBeVisible();
   await expect(page.locator('[data-testid^="problem-row-"]')).toHaveCount(PROBLEM_COUNT);
   await expect(page.getByTestId('progress')).toContainText(`of ${PROBLEM_COUNT}`);
-  await expect(page.getByTestId('toolchains')).toContainText('Python 3');
+  await expect(page.getByTestId('toolchains')).toContainText('Python');
   await shot('01-problem-list');
 });
 
@@ -216,6 +216,53 @@ test('submit: a too slow solution gets Time Limit Exceeded with the last execute
   await expect(page.getByTestId('submission-view')).toContainText('Time Limit Exceeded', { timeout: 60_000 });
   await expect(page.getByTestId('submission-view')).toContainText('Last executed test case');
   await shot('06-submit-tle');
+});
+
+test('coach: explains why the approach is too slow and leads on one tip at a time', async () => {
+  // the result view sums up the coach's view; the coach tab has the details
+  await expect(page.getByTestId('coach-callout')).toContainText('O(n²)');
+  await page.getByTestId('coach-callout').click();
+  await expect(page.getByTestId('coach-state')).toHaveText('Too slow');
+  await expect(page.getByTestId('coach-headline')).toContainText('O(n²)');
+  await expect(page.getByTestId('coach-headline')).toContainText('O(n)');
+  await expect(page.getByTestId('coach')).toContainText('10¹⁰');
+  await expect(page.getByTestId('coach')).toContainText('Approach 1');
+  // first rung: the coach's question; then the problem's hints, one by one
+  await expect(page.getByTestId('coach-tip-1')).toContainText('hash map');
+  await expect(page.getByTestId('coach-tip-2')).toHaveCount(0);
+  await page.getByTestId('coach-next-tip').click();
+  await expect(page.getByTestId('coach-tip-2')).toContainText('Hint 1');
+  await page.getByTestId('coach-next-tip').click();
+  await page.getByTestId('coach-next-tip').click();
+  await expect(page.getByTestId('coach-tip-4')).toContainText('Hint 3');
+  await expect(page.getByTestId('coach-aim')).toContainText('O(n)');
+  await shot('06b-coach');
+  // a fast solution is on track
+  await setCode(`class Solution:
+    def pairSum(self, nums: List[int], target: int) -> List[int]:
+        seen = {}
+        for j, x in enumerate(nums):
+            if target - x in seen:
+                return [seen[target - x], j]
+            seen[x] = j
+        return []
+`);
+  await page.getByTestId('coach-check').click();
+  await expect(page.getByTestId('coach-state')).toHaveText('On track');
+  await page.getByTestId('coach-open-editorial').click();
+  await expect(page.getByTestId('editorial')).toBeVisible();
+});
+
+test('a failing case can be copied into the test cases', async () => {
+  await openProblem('pair-sum');
+  await setCode(`class Solution:
+    def pairSum(self, nums: List[int], target: int) -> List[int]:
+        return [0, 1]
+`);
+  await page.getByTestId('submit-button').click();
+  await expect(page.getByTestId('submission-view')).toContainText('Wrong Answer', { timeout: 60_000 });
+  await page.getByTestId('use-as-testcase').click();
+  await expect(page.getByTestId('case-chip-4')).toBeVisible();
 });
 
 test('rust: compile errors are shown', async () => {
@@ -373,6 +420,7 @@ test('IntelliSense: compiler errors are underlined while typing', async () => {
 });
 
 test('setup: shows the state of every language and runs a self-test', async () => {
+  await page.getByTestId('nav-more').click();
   await page.getByTestId('nav-setup').click();
   for (const lang of ['python', 'rust', 'c']) await expect(page.getByTestId(`setup-${lang}`)).toBeVisible();
   await expect(page.getByTestId('setup-python-state')).toHaveText('Ready');

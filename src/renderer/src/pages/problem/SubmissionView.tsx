@@ -20,7 +20,7 @@ export function CaseDetails({ c, testIdPrefix }: { c: CaseView; testIdPrefix: st
 }
 
 /** Result of one submission: verdict, statistics and the deciding case. */
-export function SubmissionView({ s, analysis = true }: { s: SubmissionDetail; analysis?: boolean }) {
+export function SubmissionView({ s, analysis = true, onUseCase }: { s: SubmissionDetail; analysis?: boolean; onUseCase?: ((values: string[]) => void) | undefined }) {
   const accepted = s.verdict === 'accepted';
   return (
     <div data-testid="submission-view">
@@ -52,10 +52,23 @@ export function SubmissionView({ s, analysis = true }: { s: SubmissionDetail; an
       {accepted && analysis && <SubmissionAnalysis s={s} />}
 
       {s.compileOutput && <ValueBox label="Compiler output" wrap={false} value={s.compileOutput} tone="bad" testId="submission-compile" />}
-      {s.message && !s.compileOutput && <ValueBox label="Message" wrap={false} value={s.message} tone="bad" testId="submission-message" />}
+      {s.message && !s.compileOutput && <ValueBox label="Message" value={s.message} tone="bad" testId="submission-message" />}
       {s.failedCase && (
         <div className="mt-2">
-          <div className="mb-2 text-sm font-medium">{s.failedCase.status === 'failed' ? 'Failing test case' : 'Last executed test case'}</div>
+          <div className="mb-2 flex items-center text-sm font-medium">
+            {s.failedCase.status === 'failed' ? 'Failing test case' : 'Last executed test case'}
+            {onUseCase && s.failedCase.input.reduce((a, f) => a + f.value.length, 0) <= 20_000 && (
+              <button
+                type="button"
+                onClick={() => onUseCase(s.failedCase!.input.map((f) => f.value))}
+                className="ml-auto rounded-md border border-line px-2.5 py-1 text-xs font-normal text-muted hover:border-accent/60 hover:text-fg"
+                data-testid="use-as-testcase"
+                title="Add this input to the test cases below, then Run or Debug it"
+              >
+                Use as test case
+              </button>
+            )}
+          </div>
           <CaseDetails c={s.failedCase} testIdPrefix="failed" />
         </div>
       )}

@@ -11,7 +11,7 @@ function ToolchainPills() {
   const toolchains = useApp((s) => s.toolchains);
   if (toolchains.length === 0) return <span className="text-xs text-faint">Detecting compilers…</span>;
   return (
-    <a href={href({ name: 'setup' })} className="flex items-center gap-1.5" data-testid="toolchains" title="Open the setup">
+    <a href={href({ name: 'setup' })} className="flex items-center gap-1.5" data-testid="toolchains" title="Languages – click to open the setup">
       {toolchains.map((t) => (
         <span
           key={t.lang}
@@ -22,8 +22,7 @@ function ToolchainPills() {
           )}
         >
           <span className={cx('h-1.5 w-1.5 rounded-full', t.available ? 'bg-ok' : 'bg-bad')} />
-          {LANG_LABEL[t.lang]}
-          {t.available && <span className="text-faint">{t.version}</span>}
+          {t.lang === 'python' ? 'Python' : LANG_LABEL[t.lang]}
         </span>
       ))}
     </a>
@@ -200,66 +199,83 @@ function TogetherLink({ active }: { active: boolean }) {
   );
 }
 
+/** Less frequent destinations, behind one button. */
+function MoreMenu({ active }: { active: boolean }) {
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: MouseEvent) => {
+      if (box.current && !box.current.contains(e.target as Node)) setOpen(false);
+    };
+    window.addEventListener('mousedown', close);
+    return () => window.removeEventListener('mousedown', close);
+  }, [open]);
+  const items = [
+    { name: 'playground' as const, label: 'Playground', hint: 'Run whole programs with your own input' },
+    { name: 'setup' as const, label: 'Setup', hint: 'Compilers, language servers and debuggers' },
+  ];
+  return (
+    <div className="relative" ref={box}>
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        className={cx('rounded-md px-2.5 py-1.5 text-sm', active || open ? 'text-fg' : 'text-muted hover:text-fg')}
+        data-testid="nav-more"
+      >
+        More ▾
+      </button>
+      {open && (
+        <div className="absolute left-0 z-50 mt-2 w-64 rounded-lg border border-line bg-panel p-1.5 shadow-xl">
+          {items.map((it) => (
+            <a
+              key={it.name}
+              href={href({ name: it.name })}
+              onClick={() => setOpen(false)}
+              className="block rounded-md px-3 py-2 hover:bg-panel-3"
+              data-testid={`nav-${it.name}`}
+            >
+              <span className="block text-sm">{it.label}</span>
+              <span className="block text-xs text-faint">{it.hint}</span>
+            </a>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function TopBar() {
   const route = useRoute();
+  const link = (active: boolean) => cx('inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm', active ? 'text-fg' : 'text-muted hover:text-fg');
   return (
     <header className="flex h-12 flex-none items-center gap-4 border-b border-line bg-panel px-4">
       <a href={href({ name: 'list' })} className="flex items-center gap-2 font-semibold tracking-tight">
         <Logo />
         <span>Byte Battle</span>
       </a>
-      <nav className="flex items-center gap-1">
-        <a
-          href={href({ name: 'list' })}
-          className={cx(
-            'inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm',
-            route.name === 'list' ? 'text-fg' : 'text-muted hover:text-fg',
-          )}
-          data-testid="nav-problems"
-        >
+      <nav className="flex items-center gap-0.5">
+        <a href={href({ name: 'list' })} className={link(route.name === 'list' || route.name === 'problem')} data-testid="nav-problems">
           <IconList />
           Problems
         </a>
-        {(
-          [
-            ['roadmap', 'Roadmap'],
-            ['learn', 'Learn'],
-            ['mock', 'Mock'],
-            ['playground', 'Playground'],
-          ] as const
-        ).map(([name, label]) => (
-          <a
-            key={name}
-            href={href({ name })}
-            className={cx(
-              'rounded-md px-2.5 py-1.5 text-sm',
-              route.name === name || (name === 'learn' && (route.name === 'guide' || route.name === 'plan')) || (name === 'roadmap' && route.name === 'topic')
-                ? 'text-fg'
-                : 'text-muted hover:text-fg',
-            )}
-            data-testid={`nav-${name}`}
-          >
-            {label}
-          </a>
-        ))}
-        <a
-          href={href({ name: 'stats' })}
-          className={cx('rounded-md px-2.5 py-1.5 text-sm', route.name === 'stats' ? 'text-fg' : 'text-muted hover:text-fg')}
-          data-testid="nav-stats"
-        >
-          Stats
+        <a href={href({ name: 'roadmap' })} className={link(route.name === 'roadmap' || route.name === 'topic')} data-testid="nav-roadmap">
+          Roadmap
+        </a>
+        <a href={href({ name: 'learn' })} className={link(route.name === 'learn' || route.name === 'guide' || route.name === 'plan')} data-testid="nav-learn">
+          Learn
+        </a>
+        <a href={href({ name: 'mock' })} className={link(route.name === 'mock')} data-testid="nav-mock" title="Timed mock interviews">
+          Mock
         </a>
         <TogetherLink active={route.name === 'session'} />
-        <a
-          href={href({ name: 'setup' })}
-          className={cx('rounded-md px-2.5 py-1.5 text-sm', route.name === 'setup' ? 'text-fg' : 'text-muted hover:text-fg')}
-          data-testid="nav-setup"
-        >
-          Setup
+        <a href={href({ name: 'stats' })} className={link(route.name === 'stats')} data-testid="nav-stats">
+          Stats
         </a>
+        <MoreMenu active={route.name === 'playground' || route.name === 'setup'} />
       </nav>
       <div className="ml-auto flex items-center gap-3">
-        <div className="hidden xl:block">
+        <div className="hidden lg:block">
           <ToolchainPills />
         </div>
         <SettingsMenu />

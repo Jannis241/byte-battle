@@ -42,6 +42,19 @@ declare global {
   }
 }
 
+/** The editor that is currently on screen, so that other panels can point at a line. */
+let activeEditor: monaco.editor.IStandaloneCodeEditor | null = null;
+
+/** Scrolls the visible editor to a line and selects it. */
+export function focusEditorLine(line: number) {
+  const e = activeEditor;
+  const model = e?.getModel();
+  if (!e || !model || line < 1 || line > model.getLineCount()) return;
+  e.revealLineInCenter(line);
+  e.setSelection({ startLineNumber: line, startColumn: model.getLineFirstNonWhitespaceColumn(line) || 1, endLineNumber: line, endColumn: model.getLineMaxColumn(line) });
+  e.focus();
+}
+
 export function CodeEditor({
   slug,
   lang,
@@ -87,6 +100,7 @@ export function CodeEditor({
       quickSuggestions: { other: true, comments: false, strings: false },
     });
     editor.current = e;
+    activeEditor = e;
     e.onDidChangeModelContent(() => callbacks.current.onChange(e.getValue()));
     e.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Quote, () => callbacks.current.onRun());
     e.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => callbacks.current.onSubmit());
@@ -104,6 +118,7 @@ export function CodeEditor({
     };
     return () => {
       window.__bbEditor = undefined;
+      if (activeEditor === e) activeEditor = null;
       e.dispose();
     };
     // the editor is created once; options are updated below

@@ -100,6 +100,7 @@ test('notes are saved per problem', async () => {
 });
 
 test('playground: a whole program with stdin in all three languages', async () => {
+  await page.getByTestId('nav-more').click();
   await page.getByTestId('nav-playground').click();
   for (const lang of ['python', 'rust', 'c'] as const) {
     await page.getByTestId('playground-lang').selectOption(lang);
@@ -127,6 +128,7 @@ test('mock interview: solutions are hidden, solving counts, the result is evalua
   await page.getByTestId('mock-open-1').click();
   await expect(page.getByTestId('mock-bar')).toBeVisible();
   await expect(page.getByTestId('tab-editorial')).toHaveCount(0);
+  await expect(page.getByTestId('tab-coach')).toHaveCount(0);
   await expect(page.getByTestId('tab-submissions')).toHaveCount(0);
   await shot('premium-02-mock');
   await page.getByTestId('mock-bar').getByRole('link').click();

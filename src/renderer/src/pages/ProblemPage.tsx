@@ -25,6 +25,8 @@ import { DescriptionTab, type HintAccess } from './problem/DescriptionTab';
 import { EditorialTab } from './problem/EditorialTab';
 import { SubmissionView } from './problem/SubmissionView';
 import { SubmissionsTab } from './problem/SubmissionsTab';
+import { CoachCallout, CoachTab } from './problem/CoachTab';
+import { type CoachResult, buildCoachReport } from '../../../core/coach/coach';
 
 /** Where this problem sits in the roadmap. */
 function TopicChip({ slug }: { slug: string }) {
@@ -73,7 +75,7 @@ function NextInTopic({ slug }: { slug: string }) {
   );
 }
 
-type LeftTab = 'description' | 'editorial' | 'submissions' | 'notes' | 'result';
+type LeftTab = 'description' | 'coach' | 'editorial' | 'submissions' | 'notes' | 'result';
 
 const mod = isMac ? '⌘' : 'Ctrl';
 
@@ -86,6 +88,10 @@ function exampleCases(p: ProblemDetail): string[][] {
     const f = inp as FunctionInput;
     return p.sig.params.map((prm) => stringifyJson(f[prm.name] ?? null));
   });
+}
+
+function coachResultOf(s: SubmissionDetail): CoachResult {
+  return { verdict: s.verdict, ...(s.message ? { message: s.message } : s.compileOutput ? { message: s.compileOutput } : {}), ...(s.failedCase ? { failedCase: s.failedCase } : {}) };
 }
 
 /** Parses the test case editor; returns the inputs or the first error. */
@@ -140,6 +146,8 @@ export function ProblemPage({ slug }: { slug: string }) {
   const [activeCase, setActiveCase] = useState(0);
   const [busy, setBusy] = useState<'run' | 'submit' | null>(null);
   const [submission, setSubmission] = useState<SubmissionDetail | null>(null);
+  /** The latest run or submission, for the coach. */
+  const [coachResult, setCoachResult] = useState<CoachResult | undefined>(undefined);
   const [submissionsKey, setSubmissionsKey] = useState(0);
   const runCounter = useRef(0);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -204,6 +212,7 @@ export function ProblemPage({ slug }: { slug: string }) {
     setLoadError(null);
     setLeftTab('description');
     setConsoleTab('testcase');
+    setCoachResult(undefined);
     setRunState({ status: 'idle' });
     setSubmission(null);
     const b = useCollab.getState().battle;
@@ -333,6 +342,10 @@ export function ProblemPage({ slug }: { slug: string }) {
     try {
       const response = await api.run({ slug, lang, code: currentCode(), inputs: parsed.inputs });
       setRunState({ status: 'done', id: ++runCounter.current, response });
+      if (response.kind === 'result') {
+        const failed = response.cases.find((c) => c.status !== 'passed' && c.status !== 'not_run');
+        setCoachResult({ verdict: response.verdict, ...(failed?.reason ? { message: failed.reason } : {}), ...(failed ? { failedCase: failed } : {}) });
+      }
       if (pair) {
         collab().shareResult(
           response.kind === 'result'
@@ -358,6 +371,7 @@ export function ProblemPage({ slug }: { slug: string }) {
       if (inBattle) collab().battleSubmitFinished(s);
       if (pair) collab().shareResult({ kind: 'submit', slug, lang, verdict: s.verdict, passed: s.passed, total: s.total, runtimeMs: s.runtimeMs ?? undefined });
       setSubmission(s);
+      setCoachResult({ verdict: s.verdict, ...(s.message ? { message: s.message } : s.compileOutput ? { message: s.compileOutput } : {}), ...(s.failedCase ? { failedCase: s.failedCase } : {}) });
       setLeftTab('result');
       setSubmissionsKey((k) => k + 1);
       void refreshProblems();
@@ -401,6 +415,16 @@ export function ProblemPage({ slug }: { slug: string }) {
     void api.saveDraft(slug, l, code);
   };
 
+  /** Copies a failing input into the test case editor, so it can be run and debugged. */
+  const useAsTestCase = (values: string[]) => {
+    setCases((prev) => {
+      const next = prev.length >= 10 ? [...prev.slice(0, 9), values] : [...prev, values];
+      setActiveCase(next.length - 1);
+      return next;
+    });
+    setConsoleTab('testcase');
+  };
+
   // neighbours for prev/next ------------------------------------------------------
   const [prev, next] = useMemo(() => {
     const i = problems.findIndex((p) => p.slug === slug);
@@ -426,6 +450,7 @@ export function ProblemPage({ slug }: { slug: string }) {
 
   // battles hide everything that gives the solution away; so does interview mode for the candidate
   const leftTabs: { id: LeftTab; label: string; testId: string }[] = [{ id: 'description', label: 'Description', testId: 'tab-description' }];
+  if (!timed && !candidate) leftTabs.push({ id: 'coach', label: 'Coach', testId: 'tab-coach' });
   if (!timed && !candidate) leftTabs.push({ id: 'editorial', label: 'Editorial', testId: 'tab-editorial' });
   if (!timed) leftTabs.push({ id: 'submissions', label: 'Submissions', testId: 'tab-submissions' });
   if (!timed) leftTabs.push({ id: 'notes', label: 'Notes', testId: 'tab-notes' });
@@ -528,14 +553,23 @@ export function ProblemPage({ slug }: { slug: string }) {
               <Tabs tabs={leftTabs} active={activeTab} onChange={setLeftTab} />
               <div className="min-h-0 flex-1 overflow-y-auto">
                 {activeTab === 'description' && <DescriptionTab problem={problem} hints={hintAccess} />}
+                {activeTab === 'coach' && (
+                  <CoachTab problem={problem} lang={lang} getCode={currentCode} result={coachResult} onOpenEditorial={() => setLeftTab('editorial')} />
+                )}
                 {activeTab === 'editorial' && <EditorialTab problem={problem} lang={lang} />}
                 {activeTab === 'submissions' && <SubmissionsTab slug={slug} refreshKey={submissionsKey} onLoadCode={loadCode} />}
                 {activeTab === 'notes' && <NotesTab slug={slug} />}
                 {activeTab === 'result' && submission && (
                   <div className="px-5 py-4">
                     {submission.verdict === 'accepted' && !timed && <NextInTopic slug={slug} />}
+                    {!timed && !candidate && submission.verdict !== 'internal_error' && (
+                      <CoachCallout
+                        report={buildCoachReport(problem, submission.lang, submission.code, coachResultOf(submission))}
+                        onOpen={() => setLeftTab('coach')}
+                      />
+                    )}
                     {/* no measurements during a battle: they would slow down the judge */}
-                    <SubmissionView s={submission} analysis={!timed} />
+                    <SubmissionView s={submission} analysis={!timed} onUseCase={timed ? undefined : useAsTestCase} />
                   </div>
                 )}
               </div>

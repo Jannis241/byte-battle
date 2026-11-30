@@ -156,6 +156,7 @@ test('interview mode hides the editorial and reveals hints one by one', async ()
   await alice.page.getByTestId('interview-select').selectOption('me');
   await expect(bob.page.getByTestId('pair-badge')).toContainText('Interview · Alice asks');
   await expect(bob.page.getByTestId('tab-editorial')).toHaveCount(0);
+  await expect(bob.page.getByTestId('tab-coach')).toHaveCount(0);
   await expect(bob.page.getByTestId('hint-1')).toBeDisabled();
 
   await alice.page.getByTestId('open-shared').click();
@@ -191,6 +192,7 @@ test('battle: separate editors, the first accepted submission wins', async () =>
     await expect(p.getByTestId('battle-bar')).toBeVisible({ timeout: 15_000 });
     await expect(p.getByTestId('problem-title')).toHaveText('1. Pair Sum');
     await expect(p.getByTestId('tab-editorial')).toHaveCount(0);
+    await expect(p.getByTestId('tab-coach')).toHaveCount(0);
     await expect(p.getByTestId('tab-submissions')).toHaveCount(0);
   }
   await expect.poll(editorValue(bob.page)).not.toContain('# from Alice');
