@@ -283,7 +283,12 @@
       "guide": "graphs",
       "slugs": [
         "signal-spread",
-        "word-chain"
+        "connect-points",
+        "cheapest-fare",
+        "rising-water",
+        "word-chain",
+        "alien-order",
+        "trip-route"
       ]
     },
     {

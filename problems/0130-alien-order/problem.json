@@ -1,0 +1,28 @@
+{
+  "id": 130,
+  "slug": "alien-order",
+  "title": "Alien Alphabet",
+  "difficulty": "hard",
+  "tags": ["array", "string", "graph", "topological-sort", "bfs"],
+  "function": {
+    "name": "alienOrder",
+    "params": [{ "name": "words", "type": "string[]" }],
+    "returns": "string"
+  },
+  "compare": { "mode": "checker" },
+  "complexity": { "time": "O(C)", "space": "O(1)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    {
+      "input": { "words": ["wrt", "wrf", "er", "ett", "rftt"] },
+      "explanation": "wrt < wrf gives t < f, wrf < er gives w < e, er < ett gives r < t, ett < rftt gives e < r. Together: w, e, r, t, f."
+    },
+    { "input": { "words": ["z", "x", "z"] }, "explanation": "z < x and x < z contradict each other." },
+    { "input": { "words": ["abc", "ab"] }, "explanation": "A word must come after its own prefix, in every alphabet." }
+  ],
+  "hints": [
+    "Which pairs of words tell you something? Comparing neighbours in the list is enough – an order between words further apart follows from the neighbours.",
+    "Two neighbouring words reveal exactly one fact: at the first position where they differ, the letter of the first word comes before the letter of the second. If there is no difference but the first word is longer, the list is impossible.",
+    "The facts form a directed graph on letters. A valid alphabet is a topological order of it – Kahn's algorithm finds one or detects a cycle. Remember the letters that appear but have no edges."
+  ]
+}

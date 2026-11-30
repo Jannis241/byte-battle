@@ -1,0 +1,27 @@
+{
+  "id": 128,
+  "slug": "connect-points",
+  "title": "Connect the Points",
+  "difficulty": "medium",
+  "tags": ["array", "graph", "union-find", "greedy", "geometry"],
+  "function": {
+    "name": "minWiring",
+    "params": [{ "name": "points", "type": "int[][]" }],
+    "returns": "int"
+  },
+  "complexity": { "time": "O(n²)", "space": "O(n)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    {
+      "input": { "points": [[0, 0], [2, 2], [3, 10], [5, 2], [7, 0]] },
+      "explanation": "Wires (0,0)–(2,2) cost 4, (2,2)–(5,2) cost 3, (5,2)–(7,0) cost 4 and (2,2)–(3,10) cost 9: 20 in total."
+    },
+    { "input": { "points": [[3, 12], [-2, 5], [-4, 1]] }, "explanation": "(3,12)–(-2,5) costs 12 and (-2,5)–(-4,1) costs 6." },
+    { "input": { "points": [[0, 0]] }, "explanation": "A single point needs no wire." }
+  ],
+  "hints": [
+    "Think of every pair of points as an edge whose weight is the Manhattan distance. You need the cheapest set of edges that connects everything – a minimum spanning tree.",
+    "Kruskal: sort all edges by weight and add each one that joins two different components (union-find). With n² edges, sorting dominates.",
+    "Prim avoids listing the edges: keep, for every point outside the tree, its cheapest wire to the tree. Repeatedly add the closest outside point and update the others – O(n²) with plain arrays, no heap needed."
+  ]
+}

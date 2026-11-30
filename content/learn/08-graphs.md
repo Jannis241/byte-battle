@@ -2,7 +2,7 @@
 title: Graphs: BFS, DFS and Topological Order
 topic: graph
 summary: Model the problem as nodes and edges, then explore with BFS or DFS, order with Kahn's algorithm or weigh with Dijkstra.
-problems: count-islands, island-area, rotting-fruit, two-seas, captured-regions, network-groups, can-finish, course-order, word-chain, signal-spread
+problems: count-islands, island-area, rotting-fruit, two-seas, captured-regions, network-groups, valid-tree, redundant-link, can-finish, course-order, word-chain, signal-spread, rising-water, cheapest-fare, connect-points, alien-order, trip-route
 ---
 A graph is a set of nodes connected by edges. Many problems are graphs in disguise: grid cells are nodes with edges to their neighbours, words are nodes with edges between words that differ in one letter, courses are nodes with edges for prerequisites.
 
@@ -45,6 +45,40 @@ An undirected graph with `n` nodes is a tree when it is connected and has no cyc
 ## Weighted edges
 
 With different edge weights BFS is no longer enough. Dijkstra's algorithm takes the closest unfinished node from a min-heap: **O((n + m) log n)**.
+
+```python
+dist = {start: 0}
+heap = [(0, start)]
+while heap:
+    d, u = heappop(heap)
+    if d > dist[u]:
+        continue                  # an outdated entry
+    for v, w in adj[u]:
+        if d + w < dist.get(v, inf):
+            dist[v] = d + w
+            heappush(heap, (d + w, v))
+```
+
+Dijkstra works for any path cost that never decreases when the path gets longer. In Rising Water the cost of a route is its **highest** cell, so the update is `max(d, height)` instead of `d + w` – the rest stays the same.
+
+## Shortest paths with a limit
+
+"At most `k` stops" changes the state: the cheapest way to a city might use too many flights. Bellman-Ford handles this naturally – round `i` gives the cheapest prices with at most `i` edges, so stop after `k + 1` rounds and read only the previous round's prices while relaxing (Cheapest Fare). Bellman-Ford also works with negative weights, where Dijkstra fails.
+
+## Minimum spanning trees
+
+To connect all nodes as cheaply as possible, pick `n − 1` edges without a cycle – a spanning tree. Both standard algorithms are greedy:
+
+- **Kruskal:** sort the edges, add each edge that joins two different components (union-find). Good for sparse graphs.
+- **Prim:** grow one tree, always adding the cheapest edge that leaves it. With an array of "cheapest edge to the tree" it takes `O(n²)` – ideal when every pair of nodes is an edge (Connect the Points).
+
+## Orders from comparisons
+
+When a problem reveals facts of the form "a comes before b", build a graph with an edge `a → b` and take a topological order. In Alien Alphabet the facts come from neighbouring words: their first differing letters. A cycle in the facts means the input contradicts itself.
+
+## Using every edge once
+
+A route that uses every **edge** exactly once is an *Euler path* – different from visiting every node. Hierholzer's algorithm walks greedily and adds a node to the route only when it has no unused edges left, then reverses the route (Trip Route). It never needs to backtrack.
 
 ## Complexity
 

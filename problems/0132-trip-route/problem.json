@@ -1,0 +1,30 @@
+{
+  "id": 132,
+  "slug": "trip-route",
+  "title": "Trip Route",
+  "difficulty": "hard",
+  "tags": ["graph", "dfs", "sorting", "string"],
+  "function": {
+    "name": "tripRoute",
+    "params": [{ "name": "tickets", "type": "string[][]" }],
+    "returns": "string[]"
+  },
+  "complexity": { "time": "O(m log m)", "space": "O(m)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    {
+      "input": { "tickets": [["HUB", "OSL"], ["OSL", "ROM"], ["ROM", "HUB"], ["HUB", "LIS"]] },
+      "explanation": "Both HUB → LIS and HUB → OSL are possible first flights, but after LIS no ticket remains to continue. The route must take the loop through OSL first."
+    },
+    {
+      "input": { "tickets": [["HUB", "BCN"], ["HUB", "DUB"], ["BCN", "HUB"], ["DUB", "HUB"]] },
+      "explanation": "HUB, BCN, HUB, DUB, HUB is the alphabetically smaller of the two complete routes."
+    },
+    { "input": { "tickets": [["HUB", "ZRH"]] } }
+  ],
+  "hints": [
+    "Trying the alphabetically smallest destination first and backtracking from dead ends works, but backtracking can explode. Can you avoid ever undoing a step?",
+    "You need a route that uses every ticket exactly once – an Euler path. When greedy walking gets stuck, you are always at the **end** of the final route.",
+    "Hierholzer's algorithm: walk greedily (smallest destination first) and push airports on a stack. When an airport has no tickets left, pop it onto the route. Reversed, the route is the answer."
+  ]
+}
