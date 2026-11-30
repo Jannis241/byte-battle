@@ -1,3 +1,7 @@
+## Intuition
+
+A set of words answers "is this word stored?" quickly, but "does any word start with this prefix?" would need a scan. A trie stores the words letter by letter along paths from the root, so all words with a common prefix share the same path. Both questions become a walk of length `|word|` – the difference is only whether the last node must be marked as the end of a word.
+
 ## Approach 1: A set of words
 
 Keep the inserted words in a hash set. `contains` is a set lookup. `hasPrefix` has to check every stored word with `startsWith` – linear in the number of words.
@@ -23,3 +27,9 @@ Children can be stored in a hash map per node (compact) or in an array of 26 ent
 
 - Time: `O(L)` per call, `L` = length of the argument.
 - Space: `O(total length of all words · 26)` with child arrays.
+
+## Common mistakes
+
+- Forgetting the end-of-word marker: after inserting `"apple"`, `contains("app")` must be `false`.
+- Treating `hasPrefix` like `contains` – a prefix does not need the end marker.
+- Allocating children lazily but reading them without checking for absence (crashes in C).

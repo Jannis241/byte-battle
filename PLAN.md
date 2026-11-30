@@ -181,6 +181,8 @@ Am Ende jeder Phase gibt es eine lauffähige App, die du testen kannst. Nach jed
 
 Der Debugger kommt zuletzt, weil er das größte technische Risiko trägt, vor allem unter Windows.
 
+**Umsetzung Inhalte (Phase 7):** 151 Aufgaben in einer Roadmap nach dem Vorbild von NeetCode (`content/roadmap.json`): 18 Themen mit Voraussetzungen, je ein Guide und die Aufgaben von leicht nach schwer. Jede Aufgabe gehört zu genau einem Thema, das prüfen Tests. Ausgewählt sind die Aufgaben nach ihrem Lernwert: Jede Aufgabe übt ein Muster, das später wieder vorkommt (z. B. Monotone-Deque, Floyd, Kahn, Dijkstra mit max, Bellman-Ford mit Rundenlimit, Prim, Hierholzer, Intervall-DP, Zustandsautomaten). Jede Aufgabe hat drei aufeinander aufbauende Hinweise und ein Editorial mit Intuition, Ansätzen von Brute Force bis optimal (mit Komplexität) und typischen Fehlern. Die Referenzlösungen sind lesbar kommentiert und folgen dem Ansatz aus dem Editorial. Die 17 Guides erklären die Muster mit Bezug auf die Aufgaben. Die Study Plans nutzen den ganzen Bestand (Interview Essentials: 70 Aufgaben). Jede Aufgabe besteht die volle Validierung (Abschnitt 4) in allen drei Sprachen.
+
 **Umsetzung Debugger (Phase 6):** Python wird über einen eigenen Tracer (sys.settrace, ein Skript, das die normale Harness ausführt und über einen lokalen Socket mit der App spricht) debuggt. Dafür braucht es kein debugpy und keine Downloads. Rust und C laufen über lldb-dap per Debug Adapter Protocol (Xcode CLT, Homebrew LLVM, Linux-Paket `lldb`, Windows LLVM). Debug-Builds werden ohne Optimierung mit vollen Debug-Infos direkt im Zielordner gebaut, weil die Debug-Infos absolute Pfade enthalten. Rust nutzt die lldb-Formatierer aus dem rustc-sysroot (Vec, HashMap, String). Bei C werden Zeiger mit passendem `…Size`-Parameter als Array angezeigt. Der Aufrufstapel zeigt nur Frames der eigenen Lösung. Am Ende kommt das Ergebnis des Testfalls mit Vergleich zur erwarteten Antwort.
 
 ---
@@ -210,7 +212,7 @@ Fehlerfreiheit lässt sich bei Software dieser Größe nicht garantieren. So hal
 
 ## 8. Infrastruktur
 
-- **Repo:** privat auf GitHub (`Jannis241/byte-battle`).
+- **Repo:** öffentlich auf GitHub (`Jannis241/byte-battle`).
 - **CI (GitHub Actions) bei jedem Push:** Typprüfung, alle Tests und die komplette Aufgaben-Validierung
   - Windows: Python 3.12 (zusätzlich 3.9), rustc (MSVC), llvm-mingw clang
   - Linux: Python 3.12, rustc, clang (C-Tests zusätzlich mit gcc)

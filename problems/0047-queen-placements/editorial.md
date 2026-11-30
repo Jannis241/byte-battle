@@ -1,3 +1,7 @@
+## Intuition
+
+Each row holds exactly one queen, so place them row by row. A queen at `(r, c)` blocks its column `c` and its two diagonals, identified by `r − c` and `r + c`. With three sets (or bit masks) for blocked columns and diagonals, checking a square is `O(1)`, and dead ends are cut off as early as possible.
+
 ## Approach 1: Try every arrangement of columns
 
 Two queens may not share a row or a column, so a placement is a permutation: row `r` has its queen in column `perm[r]`. Generate all `n!` permutations and check every pair of queens for a shared diagonal.
@@ -31,3 +35,9 @@ Take the lowest free bit with `free & −free`, remove it with `free & (free −
 
 - Time: `O(n!)` in the worst case, far less in practice.
 - Space: `O(n)` for the recursion.
+
+## Common mistakes
+
+- Checking only columns and forgetting one of the diagonals.
+- Scanning the whole board for conflicts at every step – correct but slow.
+- Not undoing the blocked column and diagonals after returning from the recursion.

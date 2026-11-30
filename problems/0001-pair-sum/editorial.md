@@ -1,3 +1,7 @@
+## Intuition
+
+For each element, the partner it needs is fixed: `target - nums[j]`. The brute force asks "which earlier element is that partner?" by scanning everything before `j` again. A hash map **remembers** every value already passed together with its position, so the question becomes a single lookup. Trading memory for time like this – store what you have seen so you never search for it twice – is the most common first step from `O(n²)` to `O(n)`.
+
 ## Approach 1: Check every pair
 
 Try all pairs `i < j` and return the first one whose values add up to `target`.
@@ -39,3 +43,9 @@ This avoids a hash map, which is handy in C.
 
 - Time: `O(n log n)` for sorting.
 - Space: `O(n)` for the sorted positions.
+
+## Common mistakes
+
+- Inserting `nums[j]` into the map before looking up its partner: with `target = 2 · nums[j]`, the element would be paired with itself.
+- Returning values instead of positions, or the positions in the wrong order (`i` must come first).
+- Sorting first and forgetting that sorting destroys the original positions – keep `(value, index)` pairs if you sort.

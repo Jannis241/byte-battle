@@ -1,3 +1,7 @@
+## Intuition
+
+Look at the **last** characters of the two prefixes. If they are equal, they cost nothing. Otherwise the last edit was an insert, a delete or a replace – each leaves a smaller pair of prefixes. `dp[i][j]` = the cheapest way to turn `source[:i]` into `target[:j]`; the answer is the cheapest of the three smaller states plus one.
+
 ## Approach 1: Recursion over the first characters
 
 Compare the first characters. If they are equal, they cost nothing and you continue with the rest of both strings. Otherwise try all three edits – delete from `source`, insert into `source` (i.e. skip a character of `target`), replace – recurse, and take the cheapest plus one.
@@ -28,3 +32,9 @@ Fill the table row by row; the answer is `cost[m][n]`. Each row only needs the p
 
 - Time: `O(m · n)` – one million cells for two strings of length 1000.
 - Space: `O(n)` with two rows.
+
+## Common mistakes
+
+- Forgetting the base cases: turning `i` characters into the empty string costs `i` deletions (and vice versa).
+- Adding 1 when the last characters are equal.
+- Mixing up which neighbour is insert and which is delete – it does not change the result, but makes the table hard to debug.

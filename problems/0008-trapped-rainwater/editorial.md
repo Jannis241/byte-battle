@@ -1,3 +1,7 @@
+## Intuition
+
+Look at a single column: the water above it rises to the **lower** of the highest wall on its left and the highest wall on its right, minus its own height. So the whole problem reduces to knowing, for every column, two maxima. Precomputing them costs two passes; the two-pointer version notices that the side with the smaller maximum is already decided and moves inward from there.
+
 The key observation: above column `i` the water rises to
 
 `level(i) = min(maxLeft(i), maxRight(i))`,
@@ -34,3 +38,9 @@ Use 64-bit integers for the total: `10⁵` columns can each hold up to `10⁹` u
 
 - Time: `O(n)`
 - Space: `O(1)`
+
+## Common mistakes
+
+- Using the nearest higher walls instead of the highest walls on each side.
+- Forgetting the column's own height in `min(left, right) − height`.
+- Overflow: heights up to 10⁹ over 10⁵ columns exceed 32 bits.

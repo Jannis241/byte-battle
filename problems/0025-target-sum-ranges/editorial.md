@@ -1,3 +1,7 @@
+## Intuition
+
+The sum of `nums[l..r]` is `prefix[r + 1] − prefix[l]`. So a range ending at `r` sums to `k` exactly when an **earlier prefix** equals `prefix[r + 1] − k`. Walk through the array, keep a hash map that counts how often each prefix sum has occurred, and add the count of `current − k` at every step.
+
 ## Approach 1: Sum every range
 
 For every start `l`, extend the range to the right and keep a running sum; count the ends where it equals `k`.
@@ -33,3 +37,9 @@ C has no hash map; a small open-addressing table keyed by the prefix sum does th
 
 - Time: `O(n)` on average.
 - Space: `O(n)` for the map.
+
+## Common mistakes
+
+- Forgetting the empty prefix: the map must start with `{0: 1}`, or ranges starting at index 0 are missed.
+- Using a sliding window – it fails with negative numbers.
+- Counting with a 32-bit integer although the answer can exceed 2³¹.

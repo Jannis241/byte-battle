@@ -1,3 +1,7 @@
+## Intuition
+
+An island is a connected group of land cells – a component of a graph whose nodes are cells and whose edges join neighbouring land. Every time you find land that has not been visited yet, you have found a new island; flood it completely (BFS or DFS) and mark it, so that none of its cells counts again.
+
 Treat the land cells as the nodes of a graph, with an edge between land cells that share a side. The islands are exactly the connected components of this graph.
 
 ## Approach 1: Union-find
@@ -21,3 +25,9 @@ Depth-first search works the same way. A recursive DFS can go up to `m·n` level
 
 - Time: `O(m·n)` – every cell is processed a constant number of times.
 - Space: `O(m·n)` for the queue in the worst case.
+
+## Common mistakes
+
+- Marking cells as visited when they are taken from the queue instead of when they are added – cells get added many times.
+- Counting diagonal neighbours: only up, down, left and right connect.
+- Recursive DFS on a 300 × 300 grid of land can overflow the stack; an explicit stack or queue is safer.

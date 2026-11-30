@@ -1,3 +1,7 @@
+## Intuition
+
+For each house there are two choices: rob it (then the previous house must be skipped) or skip it (then the best up to the previous house carries over). `best[i] = max(best[i−1], best[i−2] + loot[i])`. Only the last two values are needed, so two variables suffice.
+
 ## Approach 1: Try every choice
 
 Recursively decide for each house whether to take it (then skip its neighbour) or leave it. The number of allowed choices grows like the Fibonacci numbers – exponentially.
@@ -31,3 +35,9 @@ The total is at most `10⁴ · 10⁵ = 10⁹`, which fits into a 32-bit integer.
 
 - Time: `O(n)`
 - Space: `O(1)`
+
+## Common mistakes
+
+- Taking every second house greedily – sometimes skipping two houses in a row is better.
+- Not handling one or two houses correctly.
+- Overwriting `best[i−1]` before using it in the update – use a simultaneous assignment.

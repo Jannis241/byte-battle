@@ -1,3 +1,7 @@
+## Intuition
+
+The fewest coins for an amount `a` ends with some last coin `c`, and the rest must be the fewest coins for `a − c`. So `best[a] = 1 + min(best[a − c])` over all coins – each amount depends only on smaller amounts. Greedy (always take the largest coin) fails here: for coins `[1, 3, 4]` and amount 6 it takes 4 + 1 + 1 instead of 3 + 3.
+
 Greedy does not work: for coins `[1, 4, 6]` and amount `8`, taking `6` first leads to `6 + 1 + 1` (three coins), while `4 + 4` needs only two.
 
 ## Approach 1: Breadth-first search over amounts
@@ -22,3 +26,9 @@ Fill the table from `1` to `amount`. Using `amount + 1` as "infinity" keeps ever
 
 - Time: `O(amount · k)`
 - Space: `O(amount)`
+
+## Common mistakes
+
+- Using a greedy choice of the largest coin.
+- Initialising unreachable amounts with a large number and then returning it instead of `-1`.
+- Adding 1 to an "infinite" value and overflowing in C or Rust.

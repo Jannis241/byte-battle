@@ -1,3 +1,7 @@
+## Intuition
+
+The `O(n²)` DP asks for every end position: what is the longest rising subsequence ending here? The faster idea keeps, for every length `L`, the **smallest possible last value** of a rising subsequence of length `L`. These tails are sorted, so each new number finds its place by binary search: it either extends the longest subsequence or lowers one tail, which makes future extensions easier.
+
 ## Approach 1: Dynamic programming over end positions
 
 Let `len[i]` be the length of the longest rising subsequence that ends with `nums[i]`. Such a subsequence either consists of `nums[i]` alone, or extends one that ends at some earlier `j` with `nums[j] < nums[i]`:
@@ -30,3 +34,9 @@ The length of `tails` at the end is the answer. (The contents of `tails` are gen
 
 - Time: `O(n log n)`
 - Space: `O(n)`
+
+## Common mistakes
+
+- Reading the `tails` array as an actual subsequence – only its length is meaningful.
+- Using `bisect_right` (or `<=`): the subsequence must be **strictly** increasing, so equal values replace, not extend.
+- Confusing subsequence (any positions) with subarray (contiguous).

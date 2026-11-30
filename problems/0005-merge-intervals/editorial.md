@@ -1,3 +1,7 @@
+## Intuition
+
+After sorting by start, an interval can only overlap with intervals that come right after it – everything further on starts even later. So one pass suffices: keep the interval being built, and either extend it (the next one starts before or at its end) or close it and start a new one.
+
 ## Approach 1: Merge any overlapping pair
 
 Look for any two intervals `a` and `b` that overlap, which is the case exactly when `max(a.start, b.start) <= min(a.end, b.end)`. Replace them by `[min(a.start, b.start), max(a.end, b.end)]` and start over. When no pair overlaps any more, sort the result.
@@ -22,3 +26,9 @@ The `max` matters: an interval such as `[4, 4]` inside `[1, 10]` must not shrink
 
 - Time: `O(n log n)` for sorting; the sweep is `O(n)`.
 - Space: `O(n)` for the result (plus whatever the sort needs).
+
+## Common mistakes
+
+- Comparing the next start with the end of the **previous input** interval instead of the merged one – `[1,10], [2,3], [4,5]` must become one interval.
+- Using `<` instead of `<=`: here `[1, 5]` and `[5, 7]` touch and must be merged.
+- Taking the end of the last added interval instead of `max(end, next.end)` – a short interval inside a long one would cut it.

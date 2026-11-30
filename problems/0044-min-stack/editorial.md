@@ -1,3 +1,7 @@
+## Intuition
+
+The minimum only changes when an element is pushed or popped. If every entry also stores the minimum of itself **and everything below it**, the current minimum is always on top – and popping automatically restores the previous minimum.
+
 ## Approach 1: Scan for the minimum
 
 Use a normal stack and let `getMin` look at every element.
@@ -26,3 +30,9 @@ Two separate arrays (values and minimums) work the same way. A variant keeps a s
 
 - Time: `O(1)` for every operation.
 - Space: `O(n)`
+
+## Common mistakes
+
+- Keeping a single `min` variable: after popping the minimum, the previous minimum is lost.
+- A second stack that only pushes strictly smaller values but pops on equality – duplicates of the minimum break it.
+- Forgetting that values can be as small as −2³¹ when choosing a sentinel.

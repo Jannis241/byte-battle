@@ -1,3 +1,7 @@
+## Intuition
+
+The bracket that must be closed next is always the one opened **most recently** – the innermost open bracket. "Most recent first" is exactly what a stack gives you: push every opening bracket, and every closing bracket must match the top of the stack. At the end, nothing may be left open.
+
 ## Approach 1: Remove matching neighbours
 
 In a balanced string there is always at least one adjacent pair such as `()` or `<>`. Removing it keeps the rest balanced. So we can repeatedly delete every adjacent matching pair until nothing changes; the string was balanced exactly when it ends up empty.
@@ -24,3 +28,9 @@ Why the top of the stack? The rule says a closing bracket closes the most recent
 
 - Time: `O(n)` – every character is pushed and popped at most once.
 - Space: `O(n)` in the worst case (only opening brackets).
+
+## Common mistakes
+
+- Only counting brackets: `([)]` has matching counts but is not balanced.
+- Popping from an empty stack when the string starts with a closing bracket.
+- Returning `true` without checking that the stack is empty at the end – `((` would pass.

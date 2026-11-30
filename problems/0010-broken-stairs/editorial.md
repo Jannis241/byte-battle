@@ -1,3 +1,7 @@
+## Intuition
+
+Every way to reach step `i` ends with a last move – from step `i − 1` or from step `i − 2`. So the number of ways to reach `i` is the sum of the ways to reach those two steps, and a broken step can be reached in 0 ways. Counting by the **last step** is the basic pattern of one-dimensional DP.
+
 ## Approach 1: Try every move sequence
 
 Recursively try both moves from every step that is not broken and count the sequences that end exactly on step `n`. The number of sequences grows like the Fibonacci numbers – exponentially in `n`.
@@ -23,3 +27,9 @@ Only the last two values are needed, so two variables are enough.
 
 - Time: `O(n)`
 - Space: `O(1)`
+
+## Common mistakes
+
+- Forgetting the modulus until the end – the counts overflow long before.
+- Letting broken steps keep a non-zero count; they must be 0 so that nothing continues from them.
+- Starting with `ways[0] = 0` – there is exactly one way to stand on the start: do nothing.

@@ -1,3 +1,7 @@
+## Intuition
+
+A course can be taken once all of its prerequisites are done. So repeatedly take a course that has **no open prerequisites** left, and remove it from the requirements of the others (Kahn's algorithm). If at some point no such course exists while courses remain, the prerequisites contain a cycle and no order exists.
+
 Model the courses as a directed graph with an edge `before → course` for every prerequisite. A valid order lists every edge from left to right: a **topological order**. It exists exactly when the graph has no cycle.
 
 ## Approach 1: Depth-first search
@@ -21,3 +25,9 @@ If the order ends up with all `n` courses, it is valid. Otherwise the remaining 
 
 - Time: `O(n + m)`
 - Space: `O(n + m)`
+
+## Common mistakes
+
+- Reversing the edge direction: `[course, before]` means `before → course`.
+- Returning a partial order when there is a cycle instead of an empty array.
+- Recursive DFS without a "currently on the path" state misses cycles.

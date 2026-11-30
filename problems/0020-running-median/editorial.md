@@ -1,3 +1,7 @@
+## Intuition
+
+The median splits the numbers into a lower half and an upper half. Keep the lower half in a **max-heap** and the upper half in a **min-heap**, with sizes that differ by at most one. The median is then the top of one heap, or the average of both tops – available in `O(1)`, and each new number costs `O(log n)` to place and rebalance.
+
 ## Approach 1: Keep a sorted list
 
 Insert every number at its sorted position (binary search, then shift the elements behind it). The median is read directly from the middle.
@@ -30,3 +34,9 @@ Python only has a min-heap; store the negated values in `low` to turn it into a 
 
 - Time: `O(log n)` per `add`, `O(1)` per `median`.
 - Space: `O(n)`
+
+## Common mistakes
+
+- Forgetting to rebalance after an insertion, so the halves drift apart.
+- Putting a new number into the wrong half: compare it with the top of the lower half first.
+- Integer division for the average of the two middle values – the median is a `double`.

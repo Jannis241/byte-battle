@@ -1,3 +1,7 @@
+## Intuition
+
+Sorting answers the question but orders all `n` values when only the top `k` matter. A **min-heap of size `k`** keeps exactly the `k` largest values seen so far; its smallest element – the root – is the `k`-th largest. Quickselect goes further: like quicksort, but it only recurses into the side that contains position `k`.
+
 ## Approach 1: Sort
 
 Sort `nums` in descending order and return the element at index `k - 1`.
@@ -26,3 +30,9 @@ Three-way partitioning matters: with many equal values, a two-way partition can 
 
 - Time: `O(n)` on average, `O(n²)` in the (very unlikely) worst case.
 - Space: `O(n)` for the partitions as written here; `O(1)` with in-place partitioning.
+
+## Common mistakes
+
+- Using a max-heap of all values and popping `k` times – correct, but `O(n + k log n)` and more memory.
+- Removing duplicates: equal values count as separate entries.
+- Quickselect with a fixed pivot runs in `O(n²)` on sorted input; choose the pivot randomly.

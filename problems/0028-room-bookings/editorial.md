@@ -1,4 +1,4 @@
-## The key observation
+## Intuition
 
 Rooms are needed exactly as long as meetings overlap. If at some moment `k` meetings are running, you need at least `k` rooms – and `k` rooms at the busiest moment are always enough, because when a meeting starts, fewer than `k` other meetings are running and one of the `k` rooms is free.
 
@@ -30,3 +30,9 @@ Handling an end before a start at the same time implements the rule that a room 
 ## Approach 3: Min-heap of end times
 
 Sort the meetings by start. Keep a min-heap of the end times of rooms in use. For each meeting, pop every end time `<= start` (those rooms are free), then push the meeting's end. The heap's largest size is the answer. Same complexity, and it tells you which room each meeting uses.
+
+## Common mistakes
+
+- Treating a meeting that starts exactly when another ends as overlapping – the room is free again at `end`.
+- Processing a start before an end at the same time in the sweep: at the same moment, free the room first, then occupy it.
+- Counting overlapping pairs instead of the largest number of meetings running at once.

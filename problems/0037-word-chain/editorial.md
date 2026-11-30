@@ -1,4 +1,4 @@
-## The graph
+## Intuition
 
 Every word is a node; two words are connected if they differ in exactly one position. A chain is a path in this graph, and the shortest chain is a **shortest path**. All edges count the same, so breadth-first search from `start` finds it: the first time BFS reaches `goal`, the number of words on the way is minimal.
 
@@ -25,3 +25,9 @@ If the queue runs empty before `goal` is reached, return `0`.
 
 - Time: `O(N · L²)` – `N · L` patterns, each of length `L`.
 - Space: `O(N · L²)` for the map.
+
+## Common mistakes
+
+- Counting steps instead of words – the answer is the number of words in the chain, including `start` and `goal`.
+- Forgetting that `goal` must be in the list; otherwise there is no chain.
+- Marking words as visited when they are dequeued instead of when they are enqueued, which adds them many times.

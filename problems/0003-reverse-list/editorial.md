@@ -1,3 +1,7 @@
+## Intuition
+
+Reversing means turning every `next` pointer around. Walking forward, the only danger is losing the rest of the list the moment you overwrite `cur.next` – so save it first. Three pointers are enough: the part already reversed (`prev`), the current node, and the rest (`nxt`).
+
 ## Approach 1: Copy the values
 
 Collect all values in an array, then build a new list from the array in reverse order.
@@ -32,3 +36,9 @@ Reverse the list that starts at `head.next` recursively. Its last node is the ol
 
 - Time: `O(n)`
 - Space: `O(n)` for the call stack – one frame per node.
+
+## Common mistakes
+
+- Overwriting `cur.next` before saving it – the rest of the list is lost.
+- Returning `head` at the end: after reversing, `head` is the last node; the new head is `prev`.
+- Deep recursion on 10⁵ nodes: the iterative version needs no stack.

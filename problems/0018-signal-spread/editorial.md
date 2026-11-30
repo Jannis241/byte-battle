@@ -1,3 +1,7 @@
+## Intuition
+
+The time a node receives the signal is the length of its **shortest path** from the source, with link times as weights. All times are non-negative, so Dijkstra's algorithm applies: always finish the closest node not yet finished. The answer is the largest of these shortest times – or `-1` if some node is never reached.
+
 A node receives the signal exactly at the length of its **shortest path** from `source` (forwarding is immediate). The answer is the maximum of these shortest distances, or `-1` if some node is unreachable.
 
 ## Approach 1: Bellman–Ford
@@ -24,3 +28,9 @@ The longest path has at most `n - 1` links of `10⁴` ms each, so all distances 
 
 - Time: `O((n + m) log m)`
 - Space: `O(n + m)`
+
+## Common mistakes
+
+- Using BFS: it counts links, not milliseconds.
+- Treating links as two-way – they are one-way.
+- Processing outdated heap entries: skip an entry when its time is larger than the known time of its node.

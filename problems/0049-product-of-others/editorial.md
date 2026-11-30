@@ -1,3 +1,7 @@
+## Intuition
+
+The product of all others is the product of everything **left** of `i` times the product of everything **right** of `i`. Both can be built incrementally in one pass each – the left products from the left, the right products from the right – without any division (which would fail on zeros anyway).
+
 ## Approach 1: Multiply for every position
 
 For each `i`, multiply all other elements.
@@ -24,3 +28,9 @@ Zeros need no special handling – they simply make every product that contains 
 
 - Time: `O(n)` – two passes.
 - Space: `O(1)` besides the answer.
+
+## Common mistakes
+
+- Using division: one zero in the input breaks it, and two zeros even more so.
+- Including `nums[i]` itself in the left or right product.
+- Forgetting that the output array may serve as the left-product array, which saves memory.

@@ -1,3 +1,7 @@
+## Intuition
+
+First count – a hash map from value to frequency. Then the question is "which `k` counts are largest?", and there are several ways to answer it: sort the counts, keep a min-heap of size `k`, or put the values into buckets indexed by their count (a count is at most `n`) and read the buckets from the top.
+
 ## Approach 1: Count with repeated scans
 
 For every distinct value, count its occurrences by scanning the whole array, then sort the values by count.
@@ -28,3 +32,9 @@ A count is a number between `1` and `n`. Put every value into `bucket[count]`, t
 
 - Time: `O(n)`
 - Space: `O(n)`
+
+## Common mistakes
+
+- Sorting the input values instead of the counts.
+- A heap that keeps the `k` smallest instead of the `k` largest counts.
+- Bucket sort with `n` buckets instead of `n + 1` (a value can occur `n` times).

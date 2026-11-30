@@ -1,3 +1,7 @@
+## Intuition
+
+In a sorted array, one comparison with the middle element tells you which half cannot contain the target. Discarding half of the remaining range at every step finds the target – or proves it is absent – in `O(log n)` comparisons.
+
 ## Approach 1: Linear scan
 
 Look at every element until you find `target`. This ignores the order and needs up to `n` comparisons.
@@ -23,3 +27,9 @@ Compute the middle as `lo + (hi - lo) / 2` – in C and Rust `lo + hi` can overf
 
 - Time: `O(log n)` – about 17 comparisons for 10⁵ elements.
 - Space: `O(1)`
+
+## Common mistakes
+
+- An inconsistent range convention: decide whether `hi` is inclusive and update `lo` and `hi` to match, or the loop misses elements or never ends.
+- `mid = (lo + hi) / 2` can overflow in C for large indices; `lo + (hi − lo) / 2` cannot.
+- Stopping when `lo == hi` without checking that last element.

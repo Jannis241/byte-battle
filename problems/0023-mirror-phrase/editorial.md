@@ -1,3 +1,7 @@
+## Intuition
+
+A palindrome check compares the first and last character, then moves inward. Two pointers do exactly that on the original string: skip characters that are not letters or digits, compare the rest case-insensitively, and stop when the pointers meet – no cleaned copy is needed.
+
 ## Approach 1: Clean, then compare with the reverse
 
 Build a new string from the letters and digits of `s`, lowercased, and check whether it equals its own reverse.
@@ -24,3 +28,9 @@ In C, pass characters to `isalnum` and `tolower` as `unsigned char`; plain `char
 
 - Time: `O(n)` – every character is visited at most once.
 - Space: `O(1)`
+
+## Common mistakes
+
+- Comparing without normalising case.
+- Treating digits as removable – only characters that are neither letters nor digits are ignored.
+- Letting the skipping loops run past each other on strings without any letters.

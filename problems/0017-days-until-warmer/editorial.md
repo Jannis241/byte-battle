@@ -1,3 +1,7 @@
+## Intuition
+
+Every day waits for the **next** warmer day. The days that are still waiting form a stack whose temperatures never increase from bottom to top: a colder day cannot wait below a warmer one, because the warmer day answered it when it arrived. When a new day arrives, it answers every waiting day that is colder, from the top down. Each day is pushed and popped once, so the whole pass is linear – the classic **monotonic stack**.
+
 ## Approach 1: Look ahead from every day
 
 For each day scan the following days until one is warmer. On a long stretch of equal (or falling) temperatures every scan runs to the end of the array.
@@ -24,3 +28,9 @@ Every day is pushed once and popped at most once, so the total work is linear ev
 
 - Time: `O(n)`
 - Space: `O(n)` for the stack.
+
+## Common mistakes
+
+- Storing temperatures on the stack instead of indices – the answer is a distance in days.
+- Popping on `>=` instead of `>`: an equally warm day is not warmer.
+- Forgetting that days left on the stack at the end get 0.

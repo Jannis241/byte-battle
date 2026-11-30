@@ -1,3 +1,7 @@
+## Intuition
+
+Start with the widest pair: the two outer walls. The amount is limited by the **lower** wall. Moving the higher wall inwards can never help – the width shrinks and the height stays limited by the lower wall – so the lower wall can be discarded for good. Repeating this discards one wall per step, so `n − 1` steps examine every pair that could matter.
+
 ## Approach 1: All pairs
 
 Compute `min(walls[i], walls[j]) · (j − i)` for every pair `i < j` and keep the maximum.
@@ -26,3 +30,9 @@ The largest possible amount is `10⁴ · (10⁵ − 1) < 2³¹`, so 32-bit integ
 
 - Time: `O(n)`
 - Space: `O(1)`
+
+## Common mistakes
+
+- Moving the higher wall, which can skip the best pair.
+- Thinking the walls in between hold water back – here they do not matter.
+- Overflow when multiplying height and width in 32-bit arithmetic, if heights are large.

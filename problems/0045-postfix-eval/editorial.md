@@ -1,3 +1,7 @@
+## Intuition
+
+In postfix notation an operator always applies to the **two most recent** values. A stack keeps exactly those: push numbers, and for an operator pop two values, combine them and push the result. At the end the stack holds the value of the whole expression.
+
 ## Approach 1: Rewrite the list again and again
 
 Find the first operator, combine it with the two numbers right before it, and replace the three tokens by the result. Repeat until one number is left. Each rewrite moves the rest of the list.
@@ -24,3 +28,9 @@ A token like `"-3"` is a number, not an operator: check for the four operator st
 
 - Time: `O(n)`
 - Space: `O(n)`
+
+## Common mistakes
+
+- Swapping the operands of `-` and `/`: the value popped **first** is the right operand.
+- Python's `//` rounds towards minus infinity; the problem needs truncation towards zero – use `int(a / b)`.
+- Parsing negative numbers like `-3` as the operator `-`.

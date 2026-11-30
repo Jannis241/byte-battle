@@ -1,3 +1,7 @@
+## Intuition
+
+Keep four borders – `top`, `bottom`, `left`, `right` – around the part that has not been visited yet. One round walks the top row, the right column, the bottom row and the left column, moving each border inward after its side is done. The walk ends when the borders cross.
+
 ## Approach 1: Walk and turn
 
 Walk through the matrix in the current direction and remember visited cells in a second matrix. When the next cell is outside the matrix or already visited, turn clockwise (right → down → left → up). After `m · n` steps every cell has been visited.
@@ -22,3 +26,9 @@ Repeat while `top <= bottom` and `left <= right`. The checks in steps 3 and 4 ma
 
 - Time: `O(m · n)`
 - Space: `O(1)` besides the answer.
+
+## Common mistakes
+
+- Walking the bottom row or the left column again after the borders have crossed – single rows and columns are visited twice.
+- Assuming a square grid – `m` and `n` may differ.
+- Mixing up rows and columns in the index `grid[r][c]`.

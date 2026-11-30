@@ -1,3 +1,7 @@
+## Intuition
+
+It is not enough to compare each node with its two children: a value deep in the left subtree must also be smaller than every ancestor it lies to the left of. Pass the allowed range **down**: the root may be anything, its left child must be below the root, and so on – every node tightens the range for its subtree. Alternatively, an in-order traversal of a search tree yields strictly increasing values.
+
 ## Approach 1: Compare every node with its whole subtree
 
 For each node, collect all values of its left and right subtree and check that they lie on the correct side.
@@ -26,3 +30,9 @@ Two details:
 ## Approach 3: In-order traversal
 
 An in-order traversal (left subtree, node, right subtree) of a search tree produces its values in increasing order – and only a search tree does. Traverse with an explicit stack and check that every value is strictly larger than the previous one.
+
+## Common mistakes
+
+- Checking only parent and child – `[5, 1, 6, null, null, 3, 7]` passes that test but is not a search tree.
+- Using `<=` – equal values are not allowed here.
+- Initialising the bounds with the smallest/largest 32-bit values, which breaks for nodes holding exactly those values; use "no bound" instead.

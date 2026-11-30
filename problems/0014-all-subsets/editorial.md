@@ -1,3 +1,7 @@
+## Intuition
+
+Every element is either in a subset or not – two choices per element, `2ⁿ` subsets in total. Backtracking walks through these choices one element at a time; the "grow the list" approach takes all subsets found so far and adds a copy of each with the new element; bitmasks number the subsets `0 … 2ⁿ − 1` directly.
+
 A set with `n` elements has `2ⁿ` subsets: every element is independently in or out. Any correct method therefore produces `2ⁿ` lists with `n/2` elements on average.
 
 ## Approach 1: Backtracking
@@ -26,3 +30,9 @@ Each integer `mask` from `0` to `2ⁿ - 1` describes one subset: `nums[i]` belon
 
 - Time: `O(n · 2ⁿ)`
 - Space: `O(n · 2ⁿ)` for the output.
+
+## Common mistakes
+
+- Appending the current list itself instead of a **copy** – all entries end up as the same (finally empty) list.
+- Forgetting the empty subset.
+- Iterating over the result list while appending to it, which never terminates in some languages.

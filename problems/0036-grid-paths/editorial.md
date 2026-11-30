@@ -1,3 +1,7 @@
+## Intuition
+
+Every path into a cell arrives from above or from the left. So the number of paths to a cell is the sum of the paths to those two neighbours – and 0 for a blocked cell. Filling the grid row by row from the top-left counts all paths without following any of them.
+
 ## Approach 1: Follow every path
 
 Recursively move right and down from the start and count the times the goal is reached. The number of paths – and with it the running time – grows exponentially: an empty 20 × 20 grid already has 35 345 263 800 paths.
@@ -28,3 +32,9 @@ Taking the remainder after every addition keeps the values below 2 · 10⁹ + 14
 
 - Time: `O(m · n)`
 - Space: `O(n)`
+
+## Common mistakes
+
+- Not setting blocked cells to 0, so paths flow through them.
+- Forgetting that the start or the goal itself may be blocked.
+- Initialising the whole first row and column with 1 – a blocked cell cuts off everything behind it.

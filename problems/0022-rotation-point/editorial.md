@@ -1,3 +1,7 @@
+## Intuition
+
+The rotated array consists of two sorted runs, and every value of the first run is larger than every value of the second. Compare the middle with the **last** element: if it is larger, the middle lies in the first run and the minimum is to its right; otherwise the minimum is at the middle or to its left. One comparison halves the range, as in ordinary binary search.
+
 ## Approach 1: Look at every value
 
 The minimum of any array can be found in one pass. That is correct, but it reads all `n` values.
@@ -24,3 +28,9 @@ Comparing with the *first* element instead does not work as easily: for a non-ro
 
 - Time: `O(log n)`
 - Space: `O(1)`
+
+## Common mistakes
+
+- Comparing with the first element: for an array that is not rotated at all, that comparison points the wrong way.
+- Setting `hi = mid − 1` when the middle may itself be the minimum – use `hi = mid`.
+- Using the loop condition `lo <= hi` together with `hi = mid`, which can loop forever.

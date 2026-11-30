@@ -1,3 +1,7 @@
+## Intuition
+
+Two neighbouring windows share all but two elements. Instead of adding `k` numbers again for every window, take the previous sum, add the element that enters on the right and subtract the one that leaves on the left. Every window then costs `O(1)`.
+
 ## Approach 1: Sum every window
 
 For each start position `i` from `0` to `n - k`, add up `nums[i..i+k-1]` and keep the maximum.
@@ -23,3 +27,9 @@ Use a 64-bit integer for `sum`: a window can contain `10⁵` values of `10⁹` e
 
 - Time: `O(n)`
 - Space: `O(1)`
+
+## Common mistakes
+
+- Using 32-bit integers: `k` values up to 10⁹ add up to far more than 2³¹.
+- Starting `best` at 0 – all windows can be negative.
+- Off-by-one when sliding: the element that leaves is `nums[right − k]`.

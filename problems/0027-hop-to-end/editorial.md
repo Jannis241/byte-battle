@@ -1,3 +1,7 @@
+## Intuition
+
+You never need to know **how** you reach an index – only whether you can. Every index up to the farthest reachable one is reachable too (you can always hop shorter). So a single number describes everything: the frontier. Walk from left to right; if you ever stand beyond the frontier, you are stuck, otherwise extend it with `i + hops[i]`.
+
 ## Approach 1: Mark reachable indices
 
 Mark index 0 as reachable. Going from left to right, for every reachable index `i` mark `i + 1 … i + hops[i]` as reachable. The answer is whether the last index gets marked.
@@ -22,3 +26,9 @@ So one number is enough – the farthest reachable index `reach`:
 
 - Time: `O(n)`
 - Space: `O(1)`
+
+## Common mistakes
+
+- Checking only whether some hop lands exactly on the last index – any index at or beyond it counts.
+- Forgetting the stuck case: an index behind the frontier cannot extend it.
+- A DP that marks every target of every hop: correct, but quadratic with long hops.
