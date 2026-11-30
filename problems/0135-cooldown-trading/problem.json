@@ -1,0 +1,25 @@
+{
+  "id": 135,
+  "slug": "cooldown-trading",
+  "title": "Trading with Cooldown",
+  "difficulty": "medium",
+  "tags": ["array", "dynamic-programming"],
+  "function": {
+    "name": "maxTradingProfit",
+    "params": [{ "name": "prices", "type": "int[]" }],
+    "returns": "int"
+  },
+  "complexity": { "time": "O(n)", "space": "O(1)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    { "input": { "prices": [1, 2, 3, 0, 2] }, "explanation": "Buy at 1, sell at 2, rest a day, buy at 0, sell at 2: profit 3." },
+    { "input": { "prices": [5, 4, 3] }, "explanation": "Prices only fall, so never buying is best." },
+    { "input": { "prices": [1, 5, 2, 8] }, "explanation": "Selling at 5 would force a rest day on the 2. Holding from 1 to 8 earns 7." }
+  ],
+  "hints": [
+    "On each day you are in one of a few situations: holding a share, just sold it today, or free to buy. Which of them can follow which?",
+    "Keep the best profit for each situation at the end of day i: hold, sold (today) and rest (not holding, not sold today).",
+    "hold = max(hold, rest − price); sold = hold + price (using yesterday's hold); rest = max(rest, sold yesterday). The answer is max(sold, rest) after the last day."
+  ],
+  "validation": { "bruteMustTle": true }
+}

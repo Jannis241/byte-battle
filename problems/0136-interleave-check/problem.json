@@ -1,0 +1,29 @@
+{
+  "id": 136,
+  "slug": "interleave-check",
+  "title": "Interleaved Strings",
+  "difficulty": "medium",
+  "tags": ["string", "dynamic-programming"],
+  "function": {
+    "name": "isInterleaving",
+    "params": [
+      { "name": "a", "type": "string" },
+      { "name": "b", "type": "string" },
+      { "name": "mixed", "type": "string" }
+    ],
+    "returns": "bool"
+  },
+  "complexity": { "time": "O(n · m)", "space": "O(m)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    { "input": { "a": "aabcc", "b": "dbbca", "mixed": "aadbbcbcac" }, "explanation": "aa + dbbc + bc + a + c: the letters of a and of b keep their order." },
+    { "input": { "a": "aabcc", "b": "dbbca", "mixed": "aadbbbaccc" }, "explanation": "No way to split it while keeping both orders." },
+    { "input": { "a": "", "b": "", "mixed": "" } }
+  ],
+  "hints": [
+    "Greedily taking from a whenever possible fails when both strings offer the same letter. You need to remember both options.",
+    "A position in the process is fully described by how many letters of a and of b have been used: (i, j). The next letter of mixed is then mixed[i + j].",
+    "ok[i][j] = (ok[i−1][j] and a[i−1] == mixed[i+j−1]) or (ok[i][j−1] and b[j−1] == mixed[i+j−1]). One row of the table is enough."
+  ],
+  "validation": { "bruteMustTle": true }
+}

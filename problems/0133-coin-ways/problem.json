@@ -1,0 +1,28 @@
+{
+  "id": 133,
+  "slug": "coin-ways",
+  "title": "Coin Combinations",
+  "difficulty": "medium",
+  "tags": ["array", "dynamic-programming", "combinatorics"],
+  "function": {
+    "name": "coinWays",
+    "params": [
+      { "name": "amount", "type": "int" },
+      { "name": "coins", "type": "int[]" }
+    ],
+    "returns": "int"
+  },
+  "complexity": { "time": "O(n · amount)", "space": "O(amount)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    { "input": { "amount": 5, "coins": [1, 2, 5] }, "explanation": "5, 2+2+1, 2+1+1+1 and 1+1+1+1+1." },
+    { "input": { "amount": 3, "coins": [2] }, "explanation": "Only even amounts can be paid with 2s." },
+    { "input": { "amount": 0, "coins": [7] }, "explanation": "Paying nothing is one way: use no coins." }
+  ],
+  "hints": [
+    "Counting ordered sequences (as in a staircase problem) counts 1+2 and 2+1 separately. Here they are the same combination – how can you count each set of coins once?",
+    "Decide coin type by coin type: first how many 1s, then how many 2s, and so on. Let ways[a] be the number of ways to pay a with the coin types handled so far.",
+    "Loop over coins on the outside and amounts (increasing) inside: ways[a] += ways[a - coin]. Swapping the two loops counts orders instead of combinations."
+  ],
+  "validation": { "bruteMustTle": true }
+}

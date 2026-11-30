@@ -303,7 +303,15 @@
       "slugs": [
         "grid-paths",
         "common-thread",
-        "edit-cost"
+        "cooldown-trading",
+        "coin-ways",
+        "target-signs",
+        "interleave-check",
+        "edit-cost",
+        "climb-matrix",
+        "distinct-subseq",
+        "pop-balloons",
+        "pattern-match"
       ]
     },
     {

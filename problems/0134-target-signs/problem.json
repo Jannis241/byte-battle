@@ -1,0 +1,27 @@
+{
+  "id": 134,
+  "slug": "target-signs",
+  "title": "Signs to Target",
+  "difficulty": "medium",
+  "tags": ["array", "dynamic-programming", "backtracking"],
+  "function": {
+    "name": "signWays",
+    "params": [
+      { "name": "nums", "type": "int[]" },
+      { "name": "target", "type": "int" }
+    ],
+    "returns": "int"
+  },
+  "complexity": { "time": "O(n · S)", "space": "O(S)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    { "input": { "nums": [1, 1, 1, 1, 1], "target": 3 }, "explanation": "Exactly one of the five numbers gets a minus sign: 5 ways." },
+    { "input": { "nums": [2, 3], "target": 1 }, "explanation": "-2 + 3 = 1." },
+    { "input": { "nums": [0, 1], "target": 1 }, "explanation": "+0 + 1 and -0 + 1 count as two different ways." }
+  ],
+  "hints": [
+    "Trying all 2ⁿ sign patterns works for tiny n. Which information about a partial pattern actually matters for the rest?",
+    "Only the running sum matters, and it lies between −S and S where S is the total. Count, for each possible running sum, in how many ways it can be reached after the first i numbers.",
+    "Alternatively: if P is the sum of the numbers with a plus sign, then P − (S − P) = target, so P = (S + target) / 2. Count the subsets with that sum, like Equal Halves but counting."
+  ]
+}

@@ -2,7 +2,7 @@
 title: Dynamic Programming
 topic: dynamic-programming
 summary: Define what one entry of a table means, find how it follows from smaller entries, and fill the table in order.
-problems: broken-stairs, stair-costs, quiet-heist, circular-heist, decode-ways, word-break, max-product-run, equal-halves, fewest-coins, longest-palindrome, grid-paths, common-thread, edit-cost, longest-rising-subsequence
+problems: broken-stairs, stair-costs, quiet-heist, circular-heist, decode-ways, word-break, max-product-run, equal-halves, fewest-coins, longest-palindrome, palindrome-count, longest-rising-subsequence, grid-paths, common-thread, cooldown-trading, coin-ways, target-signs, interleave-check, edit-cost, climb-matrix, distinct-subseq, pop-balloons, pattern-match
 ---
 Dynamic programming solves a problem by combining the answers of **overlapping subproblems** – each one computed only once. It is recursion with a memory, written as a table.
 
@@ -50,9 +50,33 @@ For two strings `a` and `b`, `dp[i][j]` usually describes the prefixes `a[:i]` a
 - longest common subsequence: equal last characters extend the diagonal, otherwise take the better of dropping one character;
 - edit distance: the cheapest of insert (`dp[i][j-1]`), delete (`dp[i-1][j]`) and replace (`dp[i-1][j-1]`).
 
+More two-sequence problems follow the same pattern – only the question about the last characters changes:
+
+- **Interleaved Strings:** the last letter of the mixed string came from `a` or from `b` – the state `(i, j)` says how much of each is used.
+- **Hidden Copies:** the last letter of `s` is used for the last letter of `t`, or not used at all – and since the two cases never overlap, their counts add up.
+- **Pattern Match:** a unit `x*` matches nothing (skip it in the pattern) or one more letter (stay on it).
+
 ## Grids
 
 Paths that only go right and down: `dp[r][c] = dp[r-1][c] + dp[r][c-1]`, with blocked cells at 0.
+
+When moves can go in **all four** directions, there is no row-by-row order any more. A DP still works if the dependencies have no cycles: in Longest Climb every step goes to a larger value, so "the longest climb from here" can be memoized. The grid is a hidden **DAG**, and memoized DFS (or Kahn's algorithm) processes it in a valid order.
+
+## Counting instead of optimizing
+
+Replace `min`/`max` by `+` and the same tables count solutions – but be careful what counts as "different":
+
+- **Combinations vs. orders:** in Coin Combinations, looping over coin values **outside** and amounts inside counts each multiset of coins once; the other loop order counts sequences (like the staircase problems).
+- **Transform first:** in Signs to Target, the plus-numbers must sum to `(total + target) / 2`, which turns signs into a subset count.
+- **Overflow:** counts grow fast. Intermediate entries may overflow 32 bits even when the final answer fits – use 64-bit or wrapping arithmetic in Rust and C.
+
+## States as situations
+
+Sometimes the state is not a position but a **situation** you can be in. In Trading with Cooldown each day ends in one of three situations – holding a share, just sold, resting – and the rules say which situation can follow which. Draw the little state machine first; the recurrences are its arrows.
+
+## Intervals: think about the last action
+
+For problems on a range `[l, r]` that is split by some choice (Balloon Popping), try every split point `k` and combine `best(l, k)` and `best(k, r)`, filling ranges by increasing length – **O(n³)**. The key is choosing the split so that the two sides are independent. For Balloon Popping that means the balloon popped **last**, not first: it stays in place while everything else in the range disappears.
 
 ## Top-down or bottom-up?
 

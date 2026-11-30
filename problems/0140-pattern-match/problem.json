@@ -1,0 +1,28 @@
+{
+  "id": 140,
+  "slug": "pattern-match",
+  "title": "Pattern Match",
+  "difficulty": "hard",
+  "tags": ["string", "dynamic-programming", "recursion"],
+  "function": {
+    "name": "matchesPattern",
+    "params": [
+      { "name": "s", "type": "string" },
+      { "name": "p", "type": "string" }
+    ],
+    "returns": "bool"
+  },
+  "complexity": { "time": "O(n · m)", "space": "O(n · m)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    { "input": { "s": "aab", "p": "c*a*b" }, "explanation": "c* matches nothing, a* matches \"aa\", b matches \"b\"." },
+    { "input": { "s": "ab", "p": ".*" }, "explanation": "\".*\" matches any string." },
+    { "input": { "s": "aa", "p": "a" }, "explanation": "The pattern must match the whole string." }
+  ],
+  "hints": [
+    "Without '*' you would compare letter by letter. A '*' always belongs to the element **before** it – treat 'x*' as one unit.",
+    "For a unit 'x*' there are two choices: it matches nothing (skip the unit), or it matches one letter and stays available for more. Plain recursion over these choices can explode.",
+    "The state is just (position in s, position in p). Let match[i][j] say whether s[:i] matches p[:j], and fill the table: for 'x*', match[i][j−2] or (s[i−1] fits x and match[i−1][j])."
+  ],
+  "validation": { "bruteMustTle": true }
+}

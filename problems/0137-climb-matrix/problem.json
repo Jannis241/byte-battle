@@ -1,0 +1,25 @@
+{
+  "id": 137,
+  "slug": "climb-matrix",
+  "title": "Longest Climb in a Grid",
+  "difficulty": "hard",
+  "tags": ["matrix", "dynamic-programming", "dfs", "topological-sort", "graph"],
+  "function": {
+    "name": "longestClimb",
+    "params": [{ "name": "grid", "type": "int[][]" }],
+    "returns": "int"
+  },
+  "complexity": { "time": "O(m · n)", "space": "O(m · n)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    { "input": { "grid": [[9, 9, 4], [6, 6, 8], [2, 1, 1]] }, "explanation": "1 → 2 → 6 → 9 has length 4." },
+    { "input": { "grid": [[3, 4, 5], [3, 2, 6], [2, 2, 1]] }, "explanation": "3 → 4 → 5 → 6 has length 4; moving diagonally is not allowed." },
+    { "input": { "grid": [[7]] } }
+  ],
+  "hints": [
+    "Starting a fresh search from every cell repeats the same work: the longest climb starting at a cell does not depend on how you got there.",
+    "Let best(r, c) be the longest strictly increasing path starting at (r, c). It is 1 + the best of the larger neighbours. Why can this recursion never loop?",
+    "Memoize best(r, c) – each cell is computed once. Or avoid recursion: process cells from the highest value down (or peel cells with no larger neighbour layer by layer, like Kahn's algorithm)."
+  ],
+  "validation": { "bruteMustTle": true }
+}

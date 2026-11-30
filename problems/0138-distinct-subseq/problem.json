@@ -1,0 +1,28 @@
+{
+  "id": 138,
+  "slug": "distinct-subseq",
+  "title": "Hidden Copies",
+  "difficulty": "hard",
+  "tags": ["string", "dynamic-programming"],
+  "function": {
+    "name": "hiddenCopies",
+    "params": [
+      { "name": "s", "type": "string" },
+      { "name": "t", "type": "string" }
+    ],
+    "returns": "int"
+  },
+  "complexity": { "time": "O(n · m)", "space": "O(m)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    { "input": { "s": "rabbbit", "t": "rabbit" }, "explanation": "Any two of the three b's can be used: 3 ways." },
+    { "input": { "s": "babgbag", "t": "bag" }, "explanation": "5 different choices of positions spell \"bag\"." },
+    { "input": { "s": "abc", "t": "abcd" }, "explanation": "t is longer than s." }
+  ],
+  "hints": [
+    "Choosing positions for every letter of t independently overcounts or misses orders. Think about the **last** letter of s instead.",
+    "Let ways[i][j] be the number of ways to find t[:j] in s[:i]. The letter s[i−1] is either not used, or – if it equals t[j−1] – used for the last letter of t[:j].",
+    "ways[i][j] = ways[i−1][j] + (ways[i−1][j−1] if s[i−1] == t[j−1]). ways[i][0] = 1. With one row, update j from right to left."
+  ],
+  "validation": { "bruteMustTle": true }
+}
