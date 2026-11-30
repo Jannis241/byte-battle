@@ -517,6 +517,9 @@ int main(int argc, char **argv) {
 #ifdef _WIN32
     _setmode(_fileno(stdout), 0x8000); /* _O_BINARY: no "\n" -> "\r\n" translation */
 #endif
+#ifdef BB_DEBUG
+    setvbuf(stdout, NULL, _IONBF, 0); /* debugger: show printed output right away */
+#endif
     if (argc < 4) {
         fputs("usage: main <tests> <results> <nonce>\n", stderr);
         return 3;

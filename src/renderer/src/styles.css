@@ -272,3 +272,33 @@ body {
 .bb-peer-selection {
   background: rgba(249, 115, 22, 0.25);
 }
+
+/* debugger: breakpoints in the glyph margin and the paused line */
+.bb-breakpoint {
+  cursor: pointer;
+}
+.bb-breakpoint::before {
+  content: '';
+  display: block;
+  width: 10px;
+  height: 10px;
+  margin: 5px 0 0 5px;
+  border-radius: 50%;
+  background: var(--bad);
+}
+.monaco-editor .margin-view-overlays .cgmr:not(.bb-breakpoint):not(.bb-debug-arrow) {
+  cursor: pointer;
+}
+.bb-debug-line {
+  background: rgba(244, 182, 63, 0.18);
+}
+.bb-debug-arrow::after {
+  content: '';
+  display: block;
+  width: 0;
+  height: 0;
+  margin: 4px 0 0 4px;
+  border-top: 6px solid transparent;
+  border-bottom: 6px solid transparent;
+  border-left: 9px solid var(--warn);
+}

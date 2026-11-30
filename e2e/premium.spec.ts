@@ -10,11 +10,6 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { type ElectronApplication, type Page, _electron as electron, expect, test } from '@playwright/test';
 
-declare global {
-  interface Window {
-    __bbEditor?: { getValue(): string; setValue(code: string): void };
-  }
-}
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SHOTS = path.join(ROOT, 'test-results', 'screens');

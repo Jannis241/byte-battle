@@ -1,6 +1,7 @@
 /** Run (examples / custom cases) and Submit (all tests) for the app. */
 
-import { jsonEqual, type Json } from '../core/json';
+import { compareOutput } from '../core/compare';
+import { jsonEqual, type Json, parseJson } from '../core/json';
 import { LANGS, type Lang } from '../core/lang';
 import { timeLimitFor } from '../core/problem';
 import { type CaseResult, type JudgeCase, type RunResult, runSolution } from '../core/runner';
@@ -103,7 +104,22 @@ export class Judge {
       if (err) return { kind: 'invalid_input', index: i, message: err };
     }
 
-    // expected answers: known for the examples, computed by the reference solution otherwise
+    const expected = await this.expectedFor(slug, lang, inputs);
+    const cases: JudgeCase[] = inputs.map((input, i) => ({ input, expected: expected[i]! }));
+    const r = await this.execute(slug, lang, code, cases);
+    return {
+      kind: 'result',
+      verdict: r.verdict,
+      cases: r.cases.map((c, i) => caseView(problem.sig, inputs[i]!, c)),
+      ...(r.verdict === 'accepted' ? { runtimeMs: r.runtimeMs, memoryKb: r.memoryKb } : {}),
+      ...(r.compileOutput !== undefined ? { compileOutput: truncate(r.compileOutput) } : {}),
+      ...(r.message !== undefined ? { message: truncate(r.message) } : {}),
+    };
+  }
+
+  /** Expected answers: known for the examples, computed by the reference solution otherwise. */
+  async expectedFor(slug: string, lang: Lang, inputs: TestInput[]): Promise<Json[]> {
+    const { problem, toolchains } = await this.prepare(slug, lang);
     const examples = this.deps.problems.tests(slug).examples;
     const known: (Json | undefined)[] = inputs.map((inp) => examples.find((e) => jsonEqual(e.input as never, inp as never))?.expected);
     const missing = inputs.map((inp, i) => ({ inp, i })).filter((x) => known[x.i] === undefined);
@@ -115,17 +131,27 @@ export class Judge {
       );
       missing.forEach((m, k) => (known[m.i] = answers[k]!));
     }
+    return known as Json[];
+  }
 
-    const cases: JudgeCase[] = inputs.map((input, i) => ({ input, expected: known[i]! }));
-    const r = await this.execute(slug, lang, code, cases);
-    return {
-      kind: 'result',
-      verdict: r.verdict,
-      cases: r.cases.map((c, i) => caseView(problem.sig, inputs[i]!, c)),
-      ...(r.verdict === 'accepted' ? { runtimeMs: r.runtimeMs, memoryKb: r.memoryKb } : {}),
-      ...(r.compileOutput !== undefined ? { compileOutput: truncate(r.compileOutput) } : {}),
-      ...(r.message !== undefined ? { message: truncate(r.message) } : {}),
-    };
+  /** Why an input is not allowed for this problem, or null. */
+  async checkCase(slug: string, input: TestInput): Promise<string | null> {
+    const problem = this.deps.problems.get(slug);
+    const gen = await this.deps.problems.generator(slug);
+    return checkInput(problem.sig, input) ?? gen.validate(input);
+  }
+
+  /** Compares one output (JSON text from the harness) with the expected answer. */
+  async compareCase(slug: string, input: TestInput, outputText: string, expected: Json): Promise<{ ok: boolean; reason?: string }> {
+    const problem = this.deps.problems.get(slug);
+    const checker = await this.deps.problems.checker(slug);
+    let output: Json;
+    try {
+      output = parseJson(outputText);
+    } catch {
+      return { ok: false, reason: 'the output could not be read' };
+    }
+    return compareOutput(problem.sig, input, output, expected, problem.compare, checker);
   }
 
   /** Judges the code on all tests (examples first) and stores the submission. */

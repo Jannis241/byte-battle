@@ -11,6 +11,7 @@ import { createApi, parseLang, registerIpc } from './ipc';
 import { LspManager } from './lsp/manager';
 import { SessionManager } from './net/manager';
 import { Insights } from './insights';
+import { DebugManager } from './debug/manager';
 import { runProgram } from '../core/runner';
 import { missingToolchainMessage } from './judge';
 import type { ProgramRequest, ProgramResponse } from '../shared/api';
@@ -24,6 +25,8 @@ if (process.env.BB_USER_DATA) app.setPath('userData', path.resolve(process.env.B
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 let mainWindow: BrowserWindow | null = null;
+/** Set once the debugger exists; F11 must reach it before the default menu turns it into "full screen". */
+let debugKeys: ((event: Electron.Event, input: Electron.Input) => void) | null = null;
 
 function createWindow(): void {
   const win = new BrowserWindow({
@@ -52,6 +55,7 @@ function createWindow(): void {
     if (/^https?:\/\//.test(url)) void shell.openExternal(url);
     return { action: 'deny' };
   });
+  win.webContents.on('before-input-event', (event, input) => debugKeys?.(event, input));
   const devUrl = process.env.ELECTRON_RENDERER_URL;
   const indexFile = path.join(here, '../renderer/index.html');
   const ownUrl = devUrl ?? pathToFileURL(indexFile).href;
@@ -127,7 +131,22 @@ async function start(): Promise<void> {
       return r.canceled || r.filePaths.length === 0 ? null : r.filePaths[0]!;
     },
   };
-  registerIpc(createApi({ problems, store, judge, toolchains, setup, session, insights, runProgram: runProgramFor, backup }));
+  const debug = new DebugManager({
+    problems,
+    judge,
+    toolchains,
+    cacheDir: paths.cacheDir,
+    extraToolDirs: () => [llvmMingwBin(paths.toolsDir)],
+    emit: (event) => {
+      for (const w of BrowserWindow.getAllWindows()) w.webContents.send(EVENTS.debug, event);
+    },
+  });
+  registerIpc(createApi({ problems, store, judge, toolchains, setup, session, insights, runProgram: runProgramFor, backup, debug }));
+  debugKeys = (event, input) => {
+    if (input.type !== 'keyDown' || input.key !== 'F11' || !debug.active) return;
+    event.preventDefault();
+    void debug.command(input.shift ? 'stepOut' : 'stepIn');
+  };
 
   const lsp = new LspManager({
     root: paths.lspRoot,
@@ -145,6 +164,7 @@ async function start(): Promise<void> {
 
   void toolchains(); // warm up detection while the window loads
   app.on('before-quit', () => {
+    debug.stop();
     session.destroy();
     lsp.stopAll();
     store.close();

@@ -8,6 +8,8 @@ import { api, errorMessage, isMac } from '../api';
 import { BattleBar, formatClock, useHostClock, useNow } from '../collab/BattleBar';
 import { activeMockFor, useMock } from '../mock';
 import { ListMenu } from './problem/ListMenu';
+import { DebugPanel } from './problem/DebugPanel';
+import { breakpointLines, useDebug } from '../debug';
 import { NotesTab } from './problem/NotesTab';
 import { peerNameOf, roleOf, useCollab } from '../collab/store';
 import { CodeEditor } from '../components/CodeEditor';
@@ -87,12 +89,23 @@ export function ProblemPage({ slug }: { slug: string }) {
   const [consoleTab, setConsoleTab] = useState<ConsoleTab>('testcase');
   const [cases, setCases] = useState<string[][]>([]);
   const [runState, setRunState] = useState<RunState>({ status: 'idle' });
+  const [activeCase, setActiveCase] = useState(0);
   const [busy, setBusy] = useState<'run' | 'submit' | null>(null);
   const [submission, setSubmission] = useState<SubmissionDetail | null>(null);
   const [submissionsKey, setSubmissionsKey] = useState(0);
   const runCounter = useRef(0);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pendingSave = useRef<{ lang: Lang; code: string } | null>(null);
+
+  // debugger ------------------------------------------------------------------------
+  const debugStatus = useDebug((s) => s.status);
+  const debugTarget = useDebug((s) => s.target);
+  const debugFrames = useDebug((s) => s.frames);
+  const debugFrameIndex = useDebug((s) => s.frameIndex);
+  const debuggers = useDebug((s) => s.debuggers);
+  const debugHere = debugTarget !== null && debugTarget.slug === slug && debugStatus !== 'idle';
+  const debugLive = debugHere && (debugStatus === 'starting' || debugStatus === 'running' || debugStatus === 'paused');
+  const pausedLine = debugHere && debugTarget.lang === lang && debugStatus === 'paused' ? (debugFrames[debugFrameIndex]?.line ?? null) : null;
 
   // sessions with another person ---------------------------------------------------
   const session = useCollab((s) => s.session);
@@ -200,6 +213,50 @@ export function ProblemPage({ slug }: { slug: string }) {
   useEffect(() => {
     if (battleHere) collab().setBattleLang(lang);
   }, [battleHere, lang, collab]);
+
+  const startDebug = useCallback(() => {
+    if (!problem || !initialCode || busy || debugLive) return;
+    const parsed = parseCases(problem, cases);
+    if (!('inputs' in parsed)) {
+      setConsoleTab('result');
+      setRunState({ status: 'done', id: ++runCounter.current, response: { kind: 'invalid_input', ...parsed } });
+      return;
+    }
+    flushSave();
+    const caseIndex = Math.min(activeCase, parsed.inputs.length - 1);
+    const model = getModel(slug, lang, initialCode[lang]);
+    setConsoleTab('debug');
+    void useDebug.getState().start({ slug, lang, code: model.getValue(), input: parsed.inputs[caseIndex]!, breakpoints: breakpointLines(model), caseIndex });
+  }, [problem, initialCode, busy, debugLive, cases, flushSave, activeCase, slug, lang]);
+
+  // leaving the problem ends its debug session
+  useEffect(
+    () => () => {
+      const d = useDebug.getState();
+      if (d.target?.slug === slug) d.close();
+    },
+    [slug],
+  );
+
+  // debugger shortcuts (F11 / Shift+F11 also come from the main process, before the menu sees them)
+  useEffect(() => {
+    if (!debugHere) return;
+    const onKey = (e: KeyboardEvent) => {
+      const d = useDebug.getState();
+      const map: Record<string, () => void> = {
+        F5: () => (e.shiftKey ? d.stopSession() : d.command('continue')),
+        F10: () => d.command('next'),
+        F11: () => d.command(e.shiftKey ? 'stepOut' : 'stepIn'),
+      };
+      const action = map[e.key];
+      if (action) {
+        e.preventDefault();
+        action();
+      }
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [debugHere]);
 
   const changeLang = (l: Lang) => {
     flushSave();
@@ -385,11 +442,26 @@ export function ProblemPage({ slug }: { slug: string }) {
           </>
         )}
         <div className="ml-auto flex items-center gap-2">
-          <Button onClick={() => void run()} disabled={busy !== null || !!battleLock} title={`Run (${mod} + ')`} testId="run-button">
+          {(() => {
+            const info = debuggers.find((d) => d.lang === lang);
+            const unavailable = info && !info.available;
+            return (
+              <Button
+                onClick={startDebug}
+                disabled={busy !== null || !!battleLock || debugLive || unavailable}
+                title={unavailable ? `No debugger: ${info.hint ?? ''}` : 'Debug the selected test case – click left of a line number to set a breakpoint'}
+                testId="debug-button"
+              >
+                <span className="text-xs">●</span>
+                Debug
+              </Button>
+            );
+          })()}
+          <Button onClick={() => void run()} disabled={busy !== null || !!battleLock || debugLive} title={`Run (${mod} + ')`} testId="run-button">
             {busy === 'run' ? <IconSpinner /> : <IconPlay />}
             Run
           </Button>
-          <Button onClick={() => void submit()} variant="success" disabled={busy !== null || !!battleLock} title={`Submit (${mod} + Enter)`} testId="submit-button">
+          <Button onClick={() => void submit()} variant="success" disabled={busy !== null || !!battleLock || debugLive} title={`Submit (${mod} + Enter)`} testId="submit-button">
             {busy === 'submit' ? <IconSpinner /> : <IconUpload />}
             Submit
           </Button>
@@ -458,7 +530,9 @@ export function ProblemPage({ slug }: { slug: string }) {
                       onChange={onCodeChange}
                       onRun={() => void run()}
                       onSubmit={() => void submit()}
-                      readOnly={battleLock}
+                      readOnly={battleLock || (debugLive ? 'Stop the debugger to edit the code.' : false)}
+                      breakpoints
+                      pausedLine={pausedLine}
                       shared={pair && role ? { role, peerName, epoch: docEpoch, onDocReady: (key) => collab().docReady(key) } : undefined}
                     />
                   </div>
@@ -473,6 +547,9 @@ export function ProblemPage({ slug }: { slug: string }) {
                   tab={consoleTab}
                   onTabChange={setConsoleTab}
                   runState={runState}
+                  active={activeCase}
+                  onActiveChange={setActiveCase}
+                  debug={debugHere ? <DebugPanel onRestart={startDebug} /> : undefined}
                 />
               }
             />

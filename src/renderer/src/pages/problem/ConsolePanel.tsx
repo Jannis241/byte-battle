@@ -1,9 +1,9 @@
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import type { RunResponse } from '../../../../shared/api';
 import { IconPlus, IconReset, IconSpinner, IconX, Tabs, ValueBox, VerdictText, cx, formatRuntime } from '../../components/ui';
 import { CaseDetails } from './SubmissionView';
 
-export type ConsoleTab = 'testcase' | 'result';
+export type ConsoleTab = 'testcase' | 'result' | 'debug';
 
 export type RunState =
   | { status: 'idle' }
@@ -133,6 +133,9 @@ export function ConsolePanel({
   tab,
   onTabChange,
   runState,
+  active,
+  onActiveChange: setActive,
+  debug,
 }: {
   fieldNames: string[];
   cases: string[][];
@@ -141,8 +144,12 @@ export function ConsolePanel({
   tab: ConsoleTab;
   onTabChange: (t: ConsoleTab) => void;
   runState: RunState;
+  /** The selected test case (it is also the one the debugger runs). */
+  active: number;
+  onActiveChange: (i: number | ((prev: number) => number)) => void;
+  /** The debugger panel, when a session exists. */
+  debug?: ReactNode;
 }) {
-  const [active, setActive] = useState(0);
   const idx = Math.min(active, cases.length - 1);
 
   const setField = (field: number, text: string) => {
@@ -155,6 +162,7 @@ export function ConsolePanel({
         tabs={[
           { id: 'testcase', label: 'Testcase', testId: 'tab-testcase' },
           { id: 'result', label: 'Test Result', testId: 'tab-result' },
+          ...(debug ? [{ id: 'debug' as const, label: 'Debugger', testId: 'tab-debug' }] : []),
         ]}
         active={tab}
         onChange={onTabChange}
@@ -194,6 +202,8 @@ export function ConsolePanel({
               </label>
             ))}
           </div>
+        ) : tab === 'debug' && debug ? (
+          debug
         ) : (
           <ResultView key={runState.status === 'done' ? runState.id : runState.status} state={runState} />
         )}

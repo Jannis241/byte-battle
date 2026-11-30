@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { LANG_LABEL } from '../../../core/lang';
-import type { Lang, SetupActionId, SetupLanguage, SetupProgress, SetupResult, SetupStatus } from '../../../shared/api';
+import type { DebuggerInfo, Lang, SetupActionId, SetupLanguage, SetupProgress, SetupResult, SetupStatus } from '../../../shared/api';
 import { api, errorMessage } from '../api';
 import { Button, IconCheck, IconReset, IconSpinner, IconX, cx } from '../components/ui';
 import { restartLanguageServers } from '../lsp';
@@ -124,6 +124,32 @@ function LanguageCard({
   );
 }
 
+/** Which languages can be debugged here, and how to add a missing debugger. */
+function Debuggers() {
+  const [list, setList] = useState<DebuggerInfo[] | null>(null);
+  useEffect(() => {
+    void api.debuggers().then(setList);
+  }, []);
+  if (!list) return null;
+  return (
+    <div className="rounded-xl border border-line bg-panel p-5" data-testid="setup-debuggers">
+      <h2 className="text-base font-semibold">Debugger</h2>
+      <p className="mt-1 text-sm text-muted">Breakpoints, stepping and variables. Python is debugged by Byte Battle itself; Rust and C use LLDB (lldb-dap).</p>
+      <div className="mt-3 space-y-2">
+        {list.map((d) => (
+          <div key={d.lang} className="flex items-start gap-2 text-sm">
+            {d.available ? <IconCheck className="mt-0.5 h-4 w-4 text-ok" /> : <IconX className="mt-0.5 h-4 w-4 text-bad" />}
+            <span className="w-20 font-medium">{LANG_LABEL[d.lang]}</span>
+            <span className={cx('min-w-0 flex-1 break-all', d.available ? 'text-muted' : 'text-bad')}>
+              {d.available ? `${d.name}${d.path ? ` – ${d.path}` : ''}` : d.hint}
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function SetupPage() {
   const [status, setStatus] = useState<SetupStatus | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -193,6 +219,7 @@ export function SetupPage() {
             {status.languages.map((l) => (
               <LanguageCard key={l.lang} l={l} progress={progress} busy={busy} onAction={onAction} />
             ))}
+            <Debuggers />
           </div>
         )}
       </div>

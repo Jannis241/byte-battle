@@ -108,8 +108,10 @@ jobs:
           clang --version | head -1
           gcc --version | head -1
 
-      - name: clangd (C language server)
-        run: sudo apt-get update && sudo apt-get install -y clangd
+      - name: clangd (C language server) and LLDB (debugger)
+        run: |
+          sudo apt-get update && sudo apt-get install -y clangd lldb
+          ls /usr/bin/lldb-dap* /usr/bin/lldb-vscode* 2>/dev/null || true
 
       - run: npm ci
       - run: npm run build:native

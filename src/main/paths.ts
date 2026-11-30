@@ -26,7 +26,9 @@ export interface AppPaths {
 export function appPaths(): AppPaths {
   const userData = app.getPath('userData');
   const shared = {
-    cacheDir: path.join(userData, 'cache'),
+    // not "cache": Chromium keeps its HTTP cache in "Cache", and on case-insensitive file
+    // systems (macOS, Windows) both would be the same folder – with paths that differ in case
+    cacheDir: path.join(userData, 'judge-cache'),
     database: path.join(userData, 'byte-battle.db'),
     lspRoot: path.join(userData, 'lsp'),
     toolsDir: path.join(userData, 'tools'),

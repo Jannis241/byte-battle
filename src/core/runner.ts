@@ -39,6 +39,8 @@ export interface ExecuteOptions {
   outputLimitKb?: number;
   /** What each case reports: its time (default) or the extra heap memory of the call (function signatures only). */
   measure?: 'time' | 'memory';
+  /** Build without optimization and with debug information (debugger sessions). */
+  debugBuild?: boolean;
 }
 
 /** What bb-run reported. */
@@ -115,19 +117,24 @@ function exec(cmd: string, args: string[], cwd: string, timeoutMs: number, env?:
   });
 }
 
-function compileArgs(lang: Lang, tool: Tool, measure: 'time' | 'memory' = 'time'): string[] | null {
+/** time/memory: optimized builds for judging and analysis; debug: no optimization, full debug info. */
+type BuildVariant = 'time' | 'memory' | 'debug';
+
+function compileArgs(lang: Lang, tool: Tool, variant: BuildVariant = 'time'): string[] | null {
+  const debug = variant === 'debug';
   if (lang === 'rust') {
     return [
       ...tool.prefixArgs,
-      ...(measure === 'memory' ? ['--cfg', 'bb_measure_mem'] : []),
+      ...(variant === 'memory' ? ['--cfg', 'bb_measure_mem'] : []),
       '--edition',
       '2021',
       '-C',
-      'opt-level=2',
+      debug ? 'opt-level=0' : 'opt-level=2',
       '-C',
       'overflow-checks=on',
       '-C',
-      'debuginfo=0',
+      debug ? 'debuginfo=2' : 'debuginfo=0',
+      ...(debug && process.platform === 'darwin' ? ['-C', 'split-debuginfo=packed'] : []),
       '--color',
       'never',
       '-o',
@@ -137,7 +144,8 @@ function compileArgs(lang: Lang, tool: Tool, measure: 'time' | 'memory' = 'time'
   }
   if (lang === 'c') {
     const stack = process.platform === 'darwin' ? ['-Wl,-stack_size,0x10000000'] : isWin ? ['-Wl,--stack,268435456'] : [];
-    return [...tool.prefixArgs, ...(measure === 'memory' ? ['-DBB_MEASURE_MEM'] : []), '-std=gnu17', '-O2', '-o', EXE, 'main.c', '-lm', ...stack];
+    const opt = debug ? ['-g', '-O0', '-DBB_DEBUG'] : ['-O2'];
+    return [...tool.prefixArgs, ...(variant === 'memory' ? ['-DBB_MEASURE_MEM'] : []), '-std=gnu17', ...opt, '-o', EXE, 'main.c', '-lm', ...stack];
   }
   return null;
 }
@@ -150,14 +158,19 @@ async function build(
   tool: Tool,
 ): Promise<{ dir: string; cached: boolean; compileMs: number } | { compileError: string } | { internal: string }> {
   const h = harnessSource(opts.sig, opts.lang);
-  const args = compileArgs(opts.lang, tool, opts.measure);
+  const args = compileArgs(opts.lang, tool, opts.debugBuild ? 'debug' : opts.measure);
   const key = hash([opts.lang, tool.path, tool.version, h.content, opts.code, JSON.stringify(args)]);
   const dir = path.join(opts.cacheDir, 'build', `${opts.lang}-${key}`);
   const ready = path.join(dir, '.ready');
   if (fs.existsSync(ready)) return { dir, cached: true, compileMs: 0 };
 
-  const tmp = `${dir}.tmp-${crypto.randomBytes(6).toString('hex')}`;
+  // Debug builds are compiled where they stay: debug information records absolute paths
+  // (sources, and on macOS the object files), which a rename would invalidate.
+  const inPlace = !!opts.debugBuild;
+  const tmp = inPlace ? dir : `${dir}.tmp-${crypto.randomBytes(6).toString('hex')}`;
+  if (inPlace) removeDir(dir);
   fs.mkdirSync(tmp, { recursive: true });
+  let done = false;
   try {
     fs.writeFileSync(path.join(tmp, h.harnessFile), h.content);
     fs.writeFileSync(path.join(tmp, h.solutionFile), opts.code);
@@ -171,6 +184,10 @@ async function build(
     }
     const compileMs = performance.now() - t0;
     fs.writeFileSync(path.join(tmp, '.ready'), '');
+    if (inPlace) {
+      done = true;
+      return { dir, cached: false, compileMs };
+    }
     // On Windows a virus scanner often holds a freshly linked .exe for a moment,
     // which makes the rename fail with EPERM/EBUSY – retry for a while.
     for (let attempt = 0; ; attempt++) {
@@ -188,7 +205,7 @@ async function build(
     }
     return { dir, cached: false, compileMs };
   } finally {
-    removeDir(tmp);
+    if (!done) removeDir(tmp);
   }
 }
 
@@ -616,4 +633,59 @@ export async function runProgram(opts: ProgramOptions): Promise<ProgramResult> {
   } finally {
     if (!process.env.BB_KEEP_RUNS) removeDir(runDir);
   }
+}
+
+// ---------------------------------------------------------------------------
+// Debugging: build once with debug information and prepare one test case
+// ---------------------------------------------------------------------------
+
+export interface DebugRun {
+  /** Build directory with the harness, the solution and (for Rust/C) the executable. */
+  dir: string;
+  /** Run folder with the test input and the result file. */
+  runDir: string;
+  /** Program and arguments that run the harness on the prepared case. */
+  argv: string[];
+  solutionPath: string;
+  resultPath: string;
+  nonce: string;
+}
+
+export async function prepareDebugRun(
+  opts: Omit<ExecuteOptions, 'timeLimitMs' | 'memoryLimitMb' | 'measure' | 'debugBuild' | 'bbRun'>,
+): Promise<DebugRun | { compileError: string } | { internal: string }> {
+  const tool = opts.toolchains[opts.lang];
+  if (!tool) return { internal: `No ${opts.lang} toolchain installed.` };
+  const b = await build({ ...opts, timeLimitMs: 0, memoryLimitMb: 0, bbRun: '', debugBuild: true }, tool);
+  if ('compileError' in b || 'internal' in b) return b;
+  const h = harnessSource(opts.sig, opts.lang);
+  // debug information records real paths (macOS: /var is a link to /private/var); breakpoints must match them
+  const dir = fs.realpathSync(b.dir);
+  const runDir = path.join(fs.realpathSync(opts.cacheDir), 'runs', `debug-${crypto.randomBytes(8).toString('hex')}`);
+  fs.mkdirSync(runDir, { recursive: true });
+  const testsPath = path.join(runDir, 'tests.txt');
+  const resultPath = path.join(runDir, 'results.txt');
+  fs.writeFileSync(testsPath, h.input === 'json' ? encodeJsonLines(opts.sig, opts.inputs) : encodeTokens(opts.sig, opts.inputs));
+  fs.writeFileSync(resultPath, '');
+  const nonce = crypto.randomBytes(8).toString('hex');
+  return {
+    dir,
+    runDir,
+    argv: [...runArgv(opts.lang, tool, dir), testsPath, resultPath, nonce],
+    solutionPath: path.join(dir, h.solutionFile),
+    resultPath,
+    nonce,
+  };
+}
+
+/** The first case's outcome from a result file written by the harness. */
+export function readDebugResult(resultPath: string): { output: string } | { error: string } | null {
+  const line = readFileSafe(resultPath).split('\n')[0] ?? '';
+  if (line.startsWith('E ') || line.startsWith('C ')) return { error: String(parseJson(line.slice(2))) };
+  const sp = line.indexOf(' ');
+  return sp > 0 ? { output: line.slice(sp + 1) } : null;
+}
+
+export function removeDebugRun(run: DebugRun): void {
+  removeDir(run.runDir);
 }

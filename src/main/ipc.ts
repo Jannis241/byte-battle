@@ -13,6 +13,7 @@ import { type SetupDeps, runSelfTest, runSetupAction, setupStatus } from './setu
 import type { SessionManager } from './net/manager';
 import type { Insights } from './insights';
 import { readBackup, writeBackup } from './backup';
+import type { DebugManager } from './debug/manager';
 import { learnGuides, studyPlans } from './content';
 
 export interface Services {
@@ -23,6 +24,7 @@ export interface Services {
   setup: SetupDeps;
   session: SessionManager;
   insights: Insights;
+  debug: DebugManager;
   /** Runs a whole program (playground). */
   runProgram: (req: ProgramRequest) => Promise<ProgramResponse>;
   backup: {
@@ -307,6 +309,37 @@ export function createApi(s: Services): InvokeApi {
       const file = await s.backup.pickSave(`byte-battle-backup-${day}.json`);
       if (!file) return null;
       return { path: file, summary: writeBackup(s.store, file, s.backup.appVersion) };
+    },
+
+    async debuggers() {
+      return s.debug.debuggers();
+    },
+
+    async debugStart(req) {
+      if (!req || typeof req !== 'object') throw new Error('invalid debug request');
+      const code = str(req.code, 'code');
+      if (code.length > 200_000) throw new Error('The code is too long.');
+      if (!Array.isArray(req.breakpoints)) throw new Error('breakpoints must be a list');
+      if (typeof req.input !== 'object' || req.input === null) throw new Error('invalid test case');
+      return s.debug.start({ slug: s.problems.get(str(req.slug, 'slug')).slug, lang: lang(req.lang), code, input: req.input, breakpoints: req.breakpoints.map(Number) });
+    },
+
+    async debugCommand(cmd) {
+      if (cmd !== 'continue' && cmd !== 'next' && cmd !== 'stepIn' && cmd !== 'stepOut') throw new Error('unknown debug command');
+      await s.debug.command(cmd);
+    },
+
+    async debugVariables(ref) {
+      return s.debug.variables(int(ref, 'ref'));
+    },
+
+    async debugSetBreakpoints(lines) {
+      if (!Array.isArray(lines)) throw new Error('breakpoints must be a list');
+      await s.debug.setBreakpoints(lines.map(Number));
+    },
+
+    async debugStop() {
+      s.debug.stop();
     },
 
     async importBackup() {

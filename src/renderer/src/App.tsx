@@ -12,6 +12,7 @@ import { GuidePage, LearnPage, PlanPage } from './pages/LearnPage';
 import { MockPage } from './pages/MockPage';
 import { PlaygroundPage } from './pages/PlaygroundPage';
 import { useMock } from './mock';
+import { useDebug } from './debug';
 import { SetupPage } from './pages/SetupPage';
 import { useRoute } from './router';
 import { useApp } from './store';
@@ -26,6 +27,7 @@ export function App() {
     init()
       .then(() => {
         useCollab.getState().init();
+        useDebug.getState().init();
         void useMock.getState().load();
       })
       .catch((e: unknown) => setError(errorMessage(e)));

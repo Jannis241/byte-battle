@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Lang } from '../../../shared/api';
 import type { Role } from '../../../shared/collab';
 import { bindEditor, setPeerLabel } from '../collab/yjs';
+import { breakpointLines, toggleBreakpoint } from '../debug';
 import { ensureLanguageServer } from '../lsp';
 import { getModel, monaco, setTheme } from '../monaco';
 import { cx } from './ui';
@@ -23,16 +24,40 @@ interface Props {
   readOnly?: string | false;
   /** Pair programming: edit together with the partner. */
   shared?: { role: Role; peerName: string; epoch: number; onDocReady: (key: string) => void };
+  /** Breakpoints in the glyph margin (click to toggle). */
+  breakpoints?: boolean;
+  /** The debugger is paused on this line of the visible model. */
+  pausedLine?: number | null;
 }
 
 declare global {
   interface Window {
     /** Test hook: read and replace the code of the visible editor. */
-    __bbEditor?: { getValue(): string; setValue(code: string): void };
+    __bbEditor?: {
+      getValue(): string;
+      setValue(code: string): void;
+      toggleBreakpoint(line: number): void;
+      breakpoints(): number[];
+    };
   }
 }
 
-export function CodeEditor({ slug, lang, initial, fontSize, theme, vimMode, languageServer, onChange, onRun, onSubmit, readOnly, shared }: Props) {
+export function CodeEditor({
+  slug,
+  lang,
+  initial,
+  fontSize,
+  theme,
+  vimMode,
+  languageServer,
+  onChange,
+  onRun,
+  onSubmit,
+  readOnly,
+  shared,
+  breakpoints = false,
+  pausedLine = null,
+}: Props) {
   const host = useRef<HTMLDivElement>(null);
   const status = useRef<HTMLDivElement>(null);
   const editor = useRef<monaco.editor.IStandaloneCodeEditor | null>(null);
@@ -68,6 +93,14 @@ export function CodeEditor({ slug, lang, initial, fontSize, theme, vimMode, lang
     window.__bbEditor = {
       getValue: () => e.getValue(),
       setValue: (code: string) => e.getModel()?.setValue(code),
+      toggleBreakpoint: (line: number) => {
+        const m = e.getModel();
+        if (m) toggleBreakpoint(m, line);
+      },
+      breakpoints: () => {
+        const m = e.getModel();
+        return m ? breakpointLines(m) : [];
+      },
     };
     return () => {
       window.__bbEditor = undefined;
@@ -111,6 +144,37 @@ export function CodeEditor({ slug, lang, initial, fontSize, theme, vimMode, lang
     const reason = readOnly || (waiting ? 'Waiting for the shared code…' : '');
     editor.current?.updateOptions({ readOnly: !!reason, readOnlyMessage: reason ? { value: reason } : undefined });
   }, [readOnly, waiting]);
+
+  // breakpoints: click in the glyph margin
+  useEffect(() => {
+    const e = editor.current;
+    if (!e || !breakpoints) return;
+    e.updateOptions({ glyphMargin: true });
+    const sub = e.onMouseDown((ev) => {
+      if (ev.target.type !== monaco.editor.MouseTargetType.GUTTER_GLYPH_MARGIN) return;
+      const line = ev.target.position?.lineNumber;
+      const model = e.getModel();
+      if (line && model) toggleBreakpoint(model, line);
+    });
+    return () => {
+      sub.dispose();
+      e.updateOptions({ glyphMargin: false });
+    };
+  }, [breakpoints]);
+
+  // the line the debugger is paused on
+  useEffect(() => {
+    const e = editor.current;
+    if (!e || !pausedLine) return;
+    const collection = e.createDecorationsCollection([
+      {
+        range: new monaco.Range(pausedLine, 1, pausedLine, 1),
+        options: { isWholeLine: true, className: 'bb-debug-line', glyphMarginClassName: 'bb-debug-arrow' },
+      },
+    ]);
+    e.revealLineInCenterIfOutsideViewport(pausedLine);
+    return () => collection.clear();
+  }, [pausedLine, slug, lang]);
 
   useEffect(() => {
     editor.current?.updateOptions({ fontSize, lineHeight: Math.round(fontSize * 1.55) });

@@ -290,6 +290,54 @@ export interface BackupSummary {
   mocks: number;
 }
 
+export interface DebuggerInfo {
+  lang: Lang;
+  available: boolean;
+  /** e.g. "built in" or "lldb-dap" */
+  name?: string;
+  path?: string;
+  /** How to install it when it is missing. */
+  hint?: string;
+}
+
+export interface DebugFrame {
+  id: number;
+  name: string;
+  line: number;
+  /** Variables reference of the frame's local variables (0: none). */
+  locals: number;
+}
+
+export interface DebugVariable {
+  name: string;
+  value: string;
+  type: string;
+  /** > 0 when the value has children. */
+  ref: number;
+}
+
+export type DebugOutcome =
+  | { kind: 'result'; output: string; expected: string; passed: boolean; reason?: string }
+  | { kind: 'error'; message: string }
+  | { kind: 'stopped' };
+
+export type DebugEvent =
+  | { type: 'stopped'; reason: 'breakpoint' | 'step' | 'exception' | 'pause'; text?: string; frames: DebugFrame[] }
+  | { type: 'running' }
+  | { type: 'output'; text: string }
+  | { type: 'ended'; outcome: DebugOutcome };
+
+export interface DebugStartRequest {
+  slug: string;
+  lang: Lang;
+  code: string;
+  input: TestInput;
+  /** 1-based lines of the solution */
+  breakpoints: number[];
+}
+
+export type DebugCommand = 'continue' | 'next' | 'stepIn' | 'stepOut';
+
 export interface BattleRecord {
   id: number;
   opponent: string;
@@ -377,6 +425,13 @@ export interface BBApi {
   exportBackup(): Promise<{ path: string; summary: BackupSummary } | null>;
   /** Asks for a backup file and replaces all progress with it; null when cancelled. */
   importBackup(): Promise<BackupSummary | null>;
+  debuggers(): Promise<DebuggerInfo[]>;
+  /** Compiles with debug information and starts the solution on one test case. */
+  debugStart(req: DebugStartRequest): Promise<{ ok: true } | { ok: false; message: string; compileOutput?: string }>;
+  debugCommand(cmd: DebugCommand): Promise<void>;
+  debugVariables(ref: number): Promise<DebugVariable[]>;
+  debugSetBreakpoints(lines: number[]): Promise<void>;
+  debugStop(): Promise<void>;
 }
 
 /** Events pushed from the main process (not part of the request/response API). */
@@ -384,6 +439,7 @@ export interface BBEvents {
   onLspStatus(listener: (status: LspStatus) => void): () => void;
   onSetupProgress(listener: (progress: SetupProgress) => void): () => void;
   onSessionEvent(listener: (event: SessionEvent) => void): () => void;
+  onDebugEvent(listener: (event: DebugEvent) => void): () => void;
 }
 
 export const LSP_PORT_MESSAGE = 'bb-lsp-port';
@@ -470,6 +526,12 @@ export const IPC = {
   runProgram: 'playground:run',
   exportBackup: 'backup:export',
   importBackup: 'backup:import',
+  debuggers: 'debug:debuggers',
+  debugStart: 'debug:start',
+  debugCommand: 'debug:command',
+  debugVariables: 'debug:variables',
+  debugSetBreakpoints: 'debug:breakpoints',
+  debugStop: 'debug:stop',
 } as const satisfies Record<keyof BBApi, string>;
 
 export const EVENTS = {
@@ -477,4 +539,5 @@ export const EVENTS = {
   lspPort: 'lsp:port',
   setupProgress: 'setup:progress',
   session: 'session:event',
+  debug: 'debug:event',
 } as const;

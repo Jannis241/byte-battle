@@ -181,6 +181,8 @@ Am Ende jeder Phase gibt es eine lauffähige App, die du testen kannst. Nach jed
 
 Der Debugger kommt zuletzt, weil er das größte technische Risiko trägt, vor allem unter Windows.
 
+**Umsetzung Debugger (Phase 6):** Python wird über einen eigenen Tracer (sys.settrace, ein Skript, das die normale Harness ausführt und über einen lokalen Socket mit der App spricht) debuggt. Dafür braucht es kein debugpy und keine Downloads. Rust und C laufen über lldb-dap per Debug Adapter Protocol (Xcode CLT, Homebrew LLVM, Linux-Paket `lldb`, Windows LLVM). Debug-Builds werden ohne Optimierung mit vollen Debug-Infos direkt im Zielordner gebaut, weil die Debug-Infos absolute Pfade enthalten. Rust nutzt die lldb-Formatierer aus dem rustc-sysroot (Vec, HashMap, String). Bei C werden Zeiger mit passendem `…Size`-Parameter als Array angezeigt. Der Aufrufstapel zeigt nur Frames der eigenen Lösung. Am Ende kommt das Ergebnis des Testfalls mit Vergleich zur erwarteten Antwort.
+
 ---
 
 ## 6. Qualitätssicherung
