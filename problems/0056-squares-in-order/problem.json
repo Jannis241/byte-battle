@@ -1,0 +1,24 @@
+{
+  "id": 56,
+  "slug": "squares-in-order",
+  "title": "Squares in Order",
+  "difficulty": "easy",
+  "tags": ["array", "two-pointers", "sorting"],
+  "function": {
+    "name": "sortedSquares",
+    "params": [{ "name": "nums", "type": "int[]" }],
+    "returns": "int[]"
+  },
+  "complexity": { "time": "O(n)", "space": "O(1)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    { "input": { "nums": [-4, -1, 0, 3, 10] }, "explanation": "The squares are 16, 1, 0, 9, 100; sorted: 0, 1, 9, 16, 100." },
+    { "input": { "nums": [-7, -3, 2, 3, 11] } },
+    { "input": { "nums": [5] } }
+  ],
+  "hints": [
+    "Squaring everything and sorting again works in O(n log n). The input is already sorted – use that.",
+    "Where is the largest square? It comes from one of the two ends of the array.",
+    "Fill the answer from the back: compare the squares at the left and right end and take the larger one."
+  ]
+}

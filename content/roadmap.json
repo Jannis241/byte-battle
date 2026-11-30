@@ -29,7 +29,12 @@
       "guide": "two-pointers",
       "slugs": [
         "mirror-phrase",
+        "squares-in-order",
+        "move-zeros",
         "widest-reservoir",
+        "triple-zero",
+        "sorted-pair-sum",
+        "color-sort",
         "trapped-rainwater"
       ]
     },

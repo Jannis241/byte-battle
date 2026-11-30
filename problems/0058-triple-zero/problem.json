@@ -1,0 +1,29 @@
+{
+  "id": 58,
+  "slug": "triple-zero",
+  "title": "Triple Zero",
+  "difficulty": "medium",
+  "tags": ["array", "two-pointers", "sorting"],
+  "function": {
+    "name": "zeroTriples",
+    "params": [{ "name": "nums", "type": "int[]" }],
+    "returns": "int[][]"
+  },
+  "compare": { "mode": "unordered", "nested": true },
+  "complexity": { "time": "O(n²)", "space": "O(1)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    {
+      "input": { "nums": [-1, 0, 1, 2, -1, -4] },
+      "explanation": "Two different triples sum to 0: [-1, -1, 2] and [-1, 0, 1]. The second -1 does not create another [-1, 0, 1]."
+    },
+    { "input": { "nums": [0, 1, 1] }, "explanation": "No triple sums to 0." },
+    { "input": { "nums": [0, 0, 0, 0] }, "explanation": "Only one distinct triple: [0, 0, 0]." }
+  ],
+  "hints": [
+    "Three nested loops find every triple, but take O(n³) – and duplicates still have to be removed.",
+    "Fix the first value a. Then you need two values that sum to −a – that is the pair problem.",
+    "Sort first. For each a, run two pointers on the rest of the array; skip equal neighbours to avoid repeated triples."
+  ],
+  "validation": { "bruteMustTle": true }
+}

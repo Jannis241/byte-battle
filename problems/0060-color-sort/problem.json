@@ -1,0 +1,25 @@
+{
+  "id": 60,
+  "slug": "color-sort",
+  "title": "Color Sort",
+  "difficulty": "medium",
+  "tags": ["array", "two-pointers", "sorting"],
+  "function": {
+    "name": "sortColors",
+    "params": [{ "name": "colors", "type": "int[]" }],
+    "returns": "void",
+    "outputParam": "colors"
+  },
+  "complexity": { "time": "O(n)", "space": "O(1)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    { "input": { "colors": [2, 0, 2, 1, 1, 0] }, "explanation": "All 0s first, then the 1s, then the 2s." },
+    { "input": { "colors": [2, 1] } },
+    { "input": { "colors": [1] } }
+  ],
+  "hints": [
+    "Counting the 0s, 1s and 2s and writing them back works in two passes. Can you do it in one?",
+    "Keep three regions: 0s at the front, 2s at the back, the unknown part in between.",
+    "Walk with a pointer mid: a 0 is swapped to the front region, a 2 to the back region (and the swapped-in value still has to be looked at), a 1 just stays."
+  ]
+}

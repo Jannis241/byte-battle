@@ -1,0 +1,28 @@
+{
+  "id": 59,
+  "slug": "sorted-pair-sum",
+  "title": "Sorted Pair Sum",
+  "difficulty": "medium",
+  "tags": ["array", "two-pointers", "binary-search"],
+  "function": {
+    "name": "sortedPairSum",
+    "params": [
+      { "name": "nums", "type": "int[]" },
+      { "name": "target", "type": "int" }
+    ],
+    "returns": "int[]"
+  },
+  "complexity": { "time": "O(n)", "space": "O(1)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    { "input": { "nums": [1, 3, 4, 6, 9], "target": 13 }, "explanation": "1 + 9 = 10 is too small, and 9 is already the largest partner – so 1 cannot be part of the answer. 3 + 9 = 12 is still too small. 4 + 9 = 13: indices 2 and 4." },
+    { "input": { "nums": [-5, -1, 0, 8], "target": -6 } },
+    { "input": { "nums": [2, 2], "target": 4 } }
+  ],
+  "hints": [
+    "The hash map from Pair Sum works, but uses O(n) memory. This time the array is sorted.",
+    "Look at the smallest and the largest value. If their sum is too small, can the smallest value be part of the answer at all?",
+    "Two pointers from both ends: move the left one right when the sum is too small, the right one left when it is too large."
+  ],
+  "validation": { "bruteMustTle": true }
+}

@@ -1,0 +1,25 @@
+{
+  "id": 57,
+  "slug": "move-zeros",
+  "title": "Move Zeros",
+  "difficulty": "easy",
+  "tags": ["array", "two-pointers"],
+  "function": {
+    "name": "moveZeros",
+    "params": [{ "name": "nums", "type": "int[]" }],
+    "returns": "void",
+    "outputParam": "nums"
+  },
+  "complexity": { "time": "O(n)", "space": "O(1)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    { "input": { "nums": [0, 4, 0, 3, 12] }, "explanation": "The non-zero values keep their order 4, 3, 12; the zeros go to the end." },
+    { "input": { "nums": [0] } },
+    { "input": { "nums": [1, 0, 0, 2, 0] } }
+  ],
+  "hints": [
+    "Building a new array is easy – the task asks you to change nums itself without a second array.",
+    "Use a write position: it marks where the next non-zero value belongs.",
+    "Read every value once; copy non-zero values to the write position and advance it. Afterwards fill the rest with zeros – or swap instead of copying."
+  ]
+}
