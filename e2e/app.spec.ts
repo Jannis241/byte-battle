@@ -178,11 +178,33 @@ test('submit: accepted, listed and marked as solved', async () => {
   await expect(page.getByTestId('submission-runtime')).toContainText('ms');
   await shot('05-submit-accepted');
 
+  // runtime next to the reference solutions, then the complexity estimate
+  await expect(page.getByTestId('reference-ratio')).toContainText('the Python 3 reference solution', { timeout: 60_000 });
+  await expect(page.getByTestId('runtime-strip')).toBeVisible();
+  await page.getByTestId('analyze-button').click();
+  await expect(page.getByTestId('complexity-time-label')).toHaveText(/^O\(n( log n)?\)$/, { timeout: 120_000 });
+  await expect(page.getByTestId('complexity-memory-label')).toHaveText('O(n)');
+  // the reference's points may cover the user's: whichever is on top shows its tooltip
+  await page.getByTestId('complexity-time').locator('circle').nth(1).hover({ force: true });
+  await expect(page.getByTestId('chart-tooltip')).toContainText('n =');
+  await shot('05b-analysis');
+
   await page.getByTestId('tab-submissions').click();
   await expect(page.getByTestId('submission-row-0')).toContainText('Accepted');
 
   await page.getByTestId('nav-problems').click();
   await expect(page.getByTestId('progress')).toContainText('1');
+});
+
+test('statistics: solved count, streak and activity', async () => {
+  await page.getByTestId('nav-stats').click();
+  await expect(page.getByTestId('stats-solved')).toHaveText('1');
+  await expect(page.getByTestId('stats-streak')).toHaveText('1 day');
+  await expect(page.getByTestId('activity-heatmap').locator('rect')).toHaveCount(await page.getByTestId('activity-heatmap').locator('rect').count());
+  expect(await page.getByTestId('activity-heatmap').locator('rect').count()).toBeGreaterThanOrEqual(365);
+  await expect(page.getByTestId('stats-topics')).toContainText('Hash Table');
+  await expect(page.getByTestId('stats-recent')).toContainText('Pair Sum');
+  await shot('05c-stats');
 });
 
 test('submit: a too slow solution gets Time Limit Exceeded with the last executed case', async () => {

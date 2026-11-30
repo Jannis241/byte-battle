@@ -11,6 +11,7 @@ import type { Judge } from './judge';
 import type { ProblemStore } from './problems';
 import { type SetupDeps, runSelfTest, runSetupAction, setupStatus } from './setup';
 import type { SessionManager } from './net/manager';
+import type { Insights } from './insights';
 
 export interface Services {
   problems: ProblemStore;
@@ -19,6 +20,7 @@ export interface Services {
   toolchains: () => Promise<Toolchains>;
   setup: SetupDeps;
   session: SessionManager;
+  insights: Insights;
 }
 
 const SETUP_ACTIONS: readonly SetupActionId[] = ['install-rust-src', 'install-xcode-tools', 'download-llvm-mingw', 'download-clangd'];
@@ -29,6 +31,11 @@ function isLang(x: unknown): x is Lang {
 
 function str(x: unknown, what: string): string {
   if (typeof x !== 'string') throw new Error(`${what} must be a string`);
+  return x;
+}
+
+function int(x: unknown, what: string): number {
+  if (typeof x !== 'number' || !Number.isSafeInteger(x)) throw new Error(`${what} must be an integer`);
   return x;
 }
 
@@ -194,6 +201,22 @@ export function createApi(s: Services): InvokeApi {
 
     async listBattles() {
       return s.store.listBattles();
+    },
+
+    async submissionInsights(id) {
+      return s.insights.submissionInsights(int(id, 'id'));
+    },
+
+    async cachedAnalysis(id) {
+      return s.insights.cachedAnalysis(int(id, 'id'));
+    },
+
+    async analyzeSubmission(id) {
+      return s.insights.analyzeSubmission(int(id, 'id'));
+    },
+
+    async stats() {
+      return s.insights.stats();
     },
   };
 }

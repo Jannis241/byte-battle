@@ -172,6 +172,13 @@ export function TopBar() {
           <IconList />
           Problems
         </a>
+        <a
+          href={href({ name: 'stats' })}
+          className={cx('rounded-md px-2.5 py-1.5 text-sm', route.name === 'stats' ? 'text-fg' : 'text-muted hover:text-fg')}
+          data-testid="nav-stats"
+        >
+          Stats
+        </a>
         <TogetherLink active={route.name === 'session'} />
         <a
           href={href({ name: 'setup' })}

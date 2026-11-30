@@ -7,6 +7,7 @@ import { IconSpinner } from './components/ui';
 import { ProblemList } from './pages/ProblemList';
 import { ProblemPage } from './pages/ProblemPage';
 import { SessionPage } from './pages/SessionPage';
+import { StatsPage } from './pages/StatsPage';
 import { SetupPage } from './pages/SetupPage';
 import { useRoute } from './router';
 import { useApp } from './store';
@@ -39,6 +40,8 @@ export function App() {
           <SetupPage />
         ) : route.name === 'session' ? (
           <SessionPage />
+        ) : route.name === 'stats' ? (
+          <StatsPage />
         ) : (
           <ProblemList />
         )}

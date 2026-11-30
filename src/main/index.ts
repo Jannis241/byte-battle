@@ -10,6 +10,7 @@ import { EVENTS, IPC, type SetupProgress } from '../shared/api';
 import { createApi, parseLang, registerIpc } from './ipc';
 import { LspManager } from './lsp/manager';
 import { SessionManager } from './net/manager';
+import { Insights } from './insights';
 import { Judge } from './judge';
 import { appPaths } from './paths';
 import { ProblemStore } from './problems';
@@ -94,7 +95,8 @@ async function start(): Promise<void> {
       for (const w of BrowserWindow.getAllWindows()) w.webContents.send(EVENTS.session, event);
     },
   );
-  registerIpc(createApi({ problems, store, judge, toolchains, setup, session }));
+  const insights = new Insights({ problems, store, toolchains, cacheDir: paths.cacheDir, bbRun: paths.bbRun });
+  registerIpc(createApi({ problems, store, judge, toolchains, setup, session, insights }));
 
   const lsp = new LspManager({
     root: paths.lspRoot,

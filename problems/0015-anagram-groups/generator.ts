@@ -37,7 +37,8 @@ export default defineGenerator<Input>({
   },
 
   scale(g, n) {
-    return { words: words(g, Math.max(1, Math.min(MAX_WORDS, n)), Math.max(1, n >> 3), 10) };
+    const count = Math.max(1, Math.min(MAX_WORDS, n));
+    return { words: words(g, count, Math.max(1, count >> 3), 10) };
   },
 
   validate({ words: list }) {

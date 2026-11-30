@@ -98,6 +98,23 @@ __PRELUDE__'''
 _NODE_LIMIT = 2000000
 _EXIT = [0]
 
+# Memory analysis: report the extra memory of each call (bytes) instead of its time.
+_MEM = os.environ.get('BB_MEASURE') == 'memory'
+_MEM_BASE = [0]
+if _MEM:
+    import tracemalloc
+    tracemalloc.start()
+
+
+def _mem_begin():
+    if _MEM:
+        tracemalloc.reset_peak()
+        _MEM_BASE[0] = tracemalloc.get_traced_memory()[0]
+
+
+def _mem_result():
+    return max(0, tracemalloc.get_traced_memory()[1] - _MEM_BASE[0])
+
 
 class _UserError(Exception):
     pass
@@ -247,9 +264,12 @@ def _run_case(ns, data):
         params = sig['params']
         conv = _convert_args(params, data, ns)
         fn = getattr(ns['Solution'](), sig['name'])
+        _mem_begin()
         t0 = time.perf_counter_ns()
         res = fn(*conv)
         elapsed = time.perf_counter_ns() - t0
+        if _MEM:
+            elapsed = _mem_result()
         out_param = sig.get('outputParam')
         if out_param is not None:
             idx = [p['name'] for p in params].index(out_param)

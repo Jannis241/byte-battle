@@ -1,6 +1,7 @@
 import { LANG_LABEL } from '../../../../core/lang';
 import type { CaseView, SubmissionDetail } from '../../../../shared/api';
 import { ValueBox, VerdictText, formatMemory, formatRuntime, timeAgo } from '../../components/ui';
+import { SubmissionAnalysis } from './SubmissionAnalysis';
 
 export function CaseDetails({ c, testIdPrefix }: { c: CaseView; testIdPrefix: string }) {
   return (
@@ -19,7 +20,7 @@ export function CaseDetails({ c, testIdPrefix }: { c: CaseView; testIdPrefix: st
 }
 
 /** Result of one submission: verdict, statistics and the deciding case. */
-export function SubmissionView({ s }: { s: SubmissionDetail }) {
+export function SubmissionView({ s, analysis = true }: { s: SubmissionDetail; analysis?: boolean }) {
   const accepted = s.verdict === 'accepted';
   return (
     <div data-testid="submission-view">
@@ -47,6 +48,8 @@ export function SubmissionView({ s }: { s: SubmissionDetail }) {
           </div>
         </div>
       )}
+
+      {accepted && analysis && <SubmissionAnalysis s={s} />}
 
       {s.compileOutput && <ValueBox label="Compiler output" wrap={false} value={s.compileOutput} tone="bad" testId="submission-compile" />}
       {s.message && !s.compileOutput && <ValueBox label="Message" wrap={false} value={s.message} tone="bad" testId="submission-message" />}

@@ -164,6 +164,62 @@ const PRELUDE = String.raw`/* Byte Battle test harness for C. Generated - do not
 ${C_DEFINITIONS}
 #define BB__NODE_LIMIT 2000000LL
 
+#ifdef BB_MEASURE_MEM
+/* Memory analysis: count heap bytes so that a case can report the extra memory of the
+   call instead of its time. A 16-byte header in front of each block keeps the size. */
+static size_t bb__mem_cur, bb__mem_peak, bb__mem_base;
+typedef struct { size_t n; size_t pad; } bb__mh;
+static void *bb__m_malloc(size_t n) {
+    bb__mh *h = (bb__mh *)malloc(sizeof(bb__mh) + n);
+    if (!h) return NULL;
+    h->n = n;
+    bb__mem_cur += n;
+    if (bb__mem_cur > bb__mem_peak) bb__mem_peak = bb__mem_cur;
+    return h + 1;
+}
+static void *bb__m_calloc(size_t c, size_t s) {
+    if (s && c > (size_t)-1 / s) return NULL;
+    void *p = bb__m_malloc(c * s);
+    if (p) memset(p, 0, c * s);
+    return p;
+}
+static void bb__m_free(void *p) {
+    if (!p) return;
+    bb__mh *h = (bb__mh *)p - 1;
+    bb__mem_cur -= h->n;
+    free(h);
+}
+static void *bb__m_realloc(void *p, size_t n) {
+    if (!p) return bb__m_malloc(n);
+    bb__mh *h = (bb__mh *)p - 1;
+    size_t old = h->n;
+    bb__mh *q = (bb__mh *)realloc(h, sizeof(bb__mh) + n);
+    if (!q) return NULL;
+    q->n = n;
+    bb__mem_cur = bb__mem_cur - old + n;
+    if (bb__mem_cur > bb__mem_peak) bb__mem_peak = bb__mem_cur;
+    return q + 1;
+}
+static char *bb__m_strdup(const char *s) {
+    size_t n = strlen(s) + 1;
+    char *p = (char *)bb__m_malloc(n);
+    if (p) memcpy(p, s, n);
+    return p;
+}
+#define malloc(n) bb__m_malloc(n)
+#define calloc(c, s) bb__m_calloc(c, s)
+#define realloc(p, n) bb__m_realloc(p, n)
+#define free(p) bb__m_free(p)
+#define strdup(s) bb__m_strdup(s)
+static void bb__mem_begin(void) {
+    bb__mem_base = bb__mem_cur;
+    bb__mem_peak = bb__mem_cur;
+}
+static long long bb__mem_result(void) { return (long long)(bb__mem_peak - bb__mem_base); }
+#else
+#define bb__mem_begin() ((void)0)
+#endif
+
 static char *bb__in;
 static size_t bb__in_len;
 static size_t bb__in_pos;
@@ -437,6 +493,9 @@ static long long bb__now(void) {
     QueryPerformanceCounter(&c);
     return (long long)((double)c * (1e9 / (double)freq));
 }
+#elif defined(__APPLE__)
+/* CLOCK_MONOTONIC only has microsecond resolution on macOS */
+static long long bb__now(void) { return (long long)clock_gettime_nsec_np(CLOCK_UPTIME_RAW); }
 #else
 static long long bb__now(void) {
     struct timespec ts;
@@ -546,8 +605,10 @@ function writeValue(t: TypeExpr, v: string, n: string | null, cols: string | nul
  * Calls `callee`, measures the time into `timeVar` (declared or accumulated) and writes the result.
  */
 function callAndWrite(callee: string, args: string[], returns: TypeExpr, ind: string, accumulate: boolean): string {
-  const timeStmt = accumulate ? `bb__ns += bb__now() - bb__t0;` : `long long bb__ns = bb__now() - bb__t0;`;
-  let code = '';
+  // memory analysis is per function call; design classes only report time
+  const memResult = `\n#ifdef BB_MEASURE_MEM\n${ind}bb__ns = bb__mem_result();\n#endif`;
+  const timeStmt = accumulate ? `bb__ns += bb__now() - bb__t0;` : `long long bb__ns = bb__now() - bb__t0;${memResult}`;
+  let code = accumulate ? '' : `${ind}bb__mem_begin();\n`;
   if (returns.kind === 'void') {
     code += `${ind}long long bb__t0 = bb__now();\n`;
     code += `${ind}${callee}(${args.join(', ')});\n`;

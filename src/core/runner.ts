@@ -37,6 +37,8 @@ export interface ExecuteOptions {
   bbRun: string;
   /** Limit for stdout and stderr each (default 1 MB). */
   outputLimitKb?: number;
+  /** What each case reports: its time (default) or the extra heap memory of the call (function signatures only). */
+  measure?: 'time' | 'memory';
 }
 
 /** What bb-run reported. */
@@ -96,12 +98,12 @@ interface ExecResult {
   timedOut: boolean;
 }
 
-function exec(cmd: string, args: string[], cwd: string, timeoutMs: number): Promise<ExecResult> {
+function exec(cmd: string, args: string[], cwd: string, timeoutMs: number, env?: NodeJS.ProcessEnv): Promise<ExecResult> {
   return new Promise((resolve) => {
     execFile(
       cmd,
       args,
-      { cwd, timeout: timeoutMs, windowsHide: true, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 },
+      { cwd, timeout: timeoutMs, windowsHide: true, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, ...(env ? { env } : {}) },
       (err, stdout, stderr) => {
         const output = `${stdout ?? ''}${stderr ?? ''}`;
         if (err) {
@@ -113,10 +115,11 @@ function exec(cmd: string, args: string[], cwd: string, timeoutMs: number): Prom
   });
 }
 
-function compileArgs(lang: Lang, tool: Tool): string[] | null {
+function compileArgs(lang: Lang, tool: Tool, measure: 'time' | 'memory' = 'time'): string[] | null {
   if (lang === 'rust') {
     return [
       ...tool.prefixArgs,
+      ...(measure === 'memory' ? ['--cfg', 'bb_measure_mem'] : []),
       '--edition',
       '2021',
       '-C',
@@ -134,7 +137,7 @@ function compileArgs(lang: Lang, tool: Tool): string[] | null {
   }
   if (lang === 'c') {
     const stack = process.platform === 'darwin' ? ['-Wl,-stack_size,0x10000000'] : isWin ? ['-Wl,--stack,268435456'] : [];
-    return [...tool.prefixArgs, '-std=gnu17', '-O2', '-o', EXE, 'main.c', '-lm', ...stack];
+    return [...tool.prefixArgs, ...(measure === 'memory' ? ['-DBB_MEASURE_MEM'] : []), '-std=gnu17', '-O2', '-o', EXE, 'main.c', '-lm', ...stack];
   }
   return null;
 }
@@ -147,7 +150,7 @@ async function build(
   tool: Tool,
 ): Promise<{ dir: string; cached: boolean; compileMs: number } | { compileError: string } | { internal: string }> {
   const h = harnessSource(opts.sig, opts.lang);
-  const args = compileArgs(opts.lang, tool);
+  const args = compileArgs(opts.lang, tool, opts.measure);
   const key = hash([opts.lang, tool.path, tool.version, h.content, opts.code, JSON.stringify(args)]);
   const dir = path.join(opts.cacheDir, 'build', `${opts.lang}-${key}`);
   const ready = path.join(dir, '.ready');
@@ -304,7 +307,8 @@ export async function executeSolution(opts: ExecuteOptions): Promise<ExecuteResu
       resultPath,
       nonce,
     ];
-    const r = await exec(opts.bbRun, bbArgs, b.dir, opts.timeLimitMs + 30_000);
+    const env = opts.measure === 'memory' ? { ...process.env, BB_MEASURE: 'memory' } : undefined;
+    const r = await exec(opts.bbRun, bbArgs, b.dir, opts.timeLimitMs + 30_000, env);
     let report: ProcessReport;
     try {
       report = JSON.parse(r.output.trim().split('\n').pop() ?? '') as ProcessReport;

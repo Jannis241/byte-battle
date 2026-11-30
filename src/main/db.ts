@@ -43,7 +43,24 @@ const MIGRATIONS: string[] = [
      their_wins INTEGER NOT NULL,
      created_at INTEGER NOT NULL
    );`,
+  // measurements that are expensive to repeat (reference runs, complexity analyses)
+  `CREATE TABLE cache (
+     key TEXT PRIMARY KEY,
+     value TEXT NOT NULL,
+     created_at INTEGER NOT NULL
+   );`,
 ];
+
+/** One row per submission, for statistics. */
+export interface SubmissionFact {
+  id: number;
+  slug: string;
+  lang: Lang;
+  verdict: Verdict;
+  runtimeMs: number | null;
+  memoryKb: number | null;
+  createdAt: number;
+}
 
 interface SubmissionRow {
   id: number;
@@ -129,6 +146,32 @@ export class Store {
       )
       .all() as unknown as { slug: string; solved: number }[];
     return new Map(rows.map((r) => [r.slug, r.solved ? 'solved' : 'attempted']));
+  }
+
+  allSubmissionFacts(): SubmissionFact[] {
+    const rows = this.db
+      .prepare('SELECT id, problem_slug, lang, verdict, runtime_ms, memory_kb, created_at FROM submissions ORDER BY created_at, id')
+      .all() as unknown as SubmissionRow[];
+    return rows.map((r) => ({
+      id: r.id,
+      slug: r.problem_slug,
+      lang: r.lang as Lang,
+      verdict: r.verdict as Verdict,
+      runtimeMs: r.runtime_ms,
+      memoryKb: r.memory_kb,
+      createdAt: r.created_at,
+    }));
+  }
+
+  // cache ---------------------------------------------------------------------
+
+  cacheGet<T>(key: string): T | undefined {
+    const row = this.db.prepare('SELECT value FROM cache WHERE key = ?').get(key) as { value: string } | undefined;
+    return row ? (JSON.parse(row.value) as T) : undefined;
+  }
+
+  cacheSet(key: string, value: unknown): void {
+    this.db.prepare('INSERT OR REPLACE INTO cache (key, value, created_at) VALUES (?, ?, ?)').run(key, JSON.stringify(value), Date.now());
   }
 
   // battles -------------------------------------------------------------------

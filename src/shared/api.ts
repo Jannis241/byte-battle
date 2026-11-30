@@ -6,6 +6,7 @@
 import type { Lang } from '../core/lang';
 import type { Signature, TestInput } from '../core/signature';
 import type { BattleConfig, RoundOutcome } from './collab';
+import type { ComplexityClass } from '../core/complexity';
 
 export type { Lang } from '../core/lang';
 export type Difficulty = 'easy' | 'medium' | 'hard';
@@ -139,6 +140,55 @@ export type SessionState =
   | { status: 'hosting'; code: string; port: number; addresses: string[] }
   | { status: 'connected'; role: 'host' | 'guest'; peerName: string; code?: string; port?: number; addresses?: string[] };
 
+export interface ComplexityView {
+  label: ComplexityClass | null;
+  confidence: 'high' | 'medium' | 'low';
+  note?: string;
+  /** n → nanoseconds (time) or bytes (memory) */
+  samples: { n: number; value: number }[];
+  /** The chosen curve, for drawing. */
+  fit?: { label: ComplexityClass; a: number; b: number };
+}
+
+export interface ComplexityAnalysis {
+  lang: Lang;
+  time: ComplexityView;
+  /** null for design problems */
+  memory: ComplexityView | null;
+  notes: string[];
+  /** The reference solution in the same language, measured the same way on this computer. */
+  reference: { time: ComplexityView; memory: ComplexityView | null } | null;
+  measuredAt: number;
+}
+
+export interface ReferenceRun {
+  lang: Lang;
+  runtimeMs: number | null;
+  memoryKb: number | null;
+  verdict: Verdict;
+}
+
+export interface SubmissionInsights {
+  /** The reference solutions on all tests, measured on this computer. */
+  references: ReferenceRun[];
+  /** Accepted submissions of this problem (all languages), oldest first. */
+  history: { id: number; lang: Lang; runtimeMs: number; memoryKb: number | null; createdAt: number }[];
+}
+
+export interface Stats {
+  totalProblems: number;
+  solved: Record<Difficulty, { solved: number; total: number }>;
+  attempted: number;
+  submissions: number;
+  accepted: number;
+  languages: { lang: Lang; submissions: number; solved: number }[];
+  topics: { tag: string; label: string; solved: number; attempted: number; total: number }[];
+  /** One entry per day for the last 53 weeks (local dates, oldest first). */
+  activity: { day: string; submissions: number; accepted: number }[];
+  streak: { current: number; longest: number; activeDays: number };
+  recent: { slug: string; title: string; difficulty: Difficulty; lang: Lang; createdAt: number }[];
+}
+
 export interface BattleRecord {
   id: number;
   opponent: string;
@@ -199,6 +249,13 @@ export interface BBApi {
   sessionDiscover(on: boolean): Promise<void>;
   saveBattle(record: Omit<BattleRecord, 'id' | 'createdAt'>): Promise<BattleRecord>;
   listBattles(): Promise<BattleRecord[]>;
+  /** Runtime and memory of a submission next to the reference solutions. */
+  submissionInsights(id: number): Promise<SubmissionInsights>;
+  /** The stored complexity analysis of a submission, if there is one. */
+  cachedAnalysis(id: number): Promise<ComplexityAnalysis | null>;
+  /** Measures the submission at growing input sizes (takes several seconds). */
+  analyzeSubmission(id: number): Promise<ComplexityAnalysis>;
+  stats(): Promise<Stats>;
 }
 
 /** Events pushed from the main process (not part of the request/response API). */
@@ -271,6 +328,10 @@ export const IPC = {
   sessionDiscover: 'session:discover',
   saveBattle: 'battles:save',
   listBattles: 'battles:list',
+  submissionInsights: 'insights:submission',
+  cachedAnalysis: 'insights:cached-analysis',
+  analyzeSubmission: 'insights:analyze',
+  stats: 'insights:stats',
 } as const satisfies Record<keyof BBApi, string>;
 
 export const EVENTS = {

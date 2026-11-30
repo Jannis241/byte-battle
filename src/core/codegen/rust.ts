@@ -108,8 +108,81 @@ const PRELUDE = String.raw`// Byte Battle test harness for Rust. Generated - do 
 ${RUST_DEFINITIONS}
 include!("solution.rs");
 
+#[cfg(bb_measure_mem)]
+#[global_allocator]
+static __BB_ALLOC: __bb::mem::Counting = __bb::mem::Counting;
+
 mod __bb {
     use super::{ListNode, TreeNode};
+
+    /// Memory analysis (built with --cfg bb_measure_mem): counts heap bytes so that a
+    /// case can report the extra memory of the call instead of its time.
+    #[cfg(bb_measure_mem)]
+    pub mod mem {
+        use std::alloc::{GlobalAlloc, Layout, System};
+        use std::sync::atomic::{AtomicUsize, Ordering::Relaxed};
+
+        pub struct Counting;
+        static CUR: AtomicUsize = AtomicUsize::new(0);
+        static PEAK: AtomicUsize = AtomicUsize::new(0);
+        static BASE: AtomicUsize = AtomicUsize::new(0);
+
+        fn grow(n: usize) {
+            let c = CUR.fetch_add(n, Relaxed) + n;
+            PEAK.fetch_max(c, Relaxed);
+        }
+
+        unsafe impl GlobalAlloc for Counting {
+            unsafe fn alloc(&self, l: Layout) -> *mut u8 {
+                let p = System.alloc(l);
+                if !p.is_null() {
+                    grow(l.size());
+                }
+                p
+            }
+            unsafe fn alloc_zeroed(&self, l: Layout) -> *mut u8 {
+                let p = System.alloc_zeroed(l);
+                if !p.is_null() {
+                    grow(l.size());
+                }
+                p
+            }
+            unsafe fn dealloc(&self, p: *mut u8, l: Layout) {
+                System.dealloc(p, l);
+                CUR.fetch_sub(l.size(), Relaxed);
+            }
+            unsafe fn realloc(&self, p: *mut u8, l: Layout, n: usize) -> *mut u8 {
+                let q = System.realloc(p, l, n);
+                if !q.is_null() {
+                    if n > l.size() {
+                        grow(n - l.size());
+                    } else {
+                        CUR.fetch_sub(l.size() - n, Relaxed);
+                    }
+                }
+                q
+            }
+        }
+
+        pub fn begin() {
+            let c = CUR.load(Relaxed);
+            BASE.store(c, Relaxed);
+            PEAK.store(c, Relaxed);
+        }
+
+        pub fn result() -> u128 {
+            PEAK.load(Relaxed).saturating_sub(BASE.load(Relaxed)) as u128
+        }
+    }
+
+    #[cfg(not(bb_measure_mem))]
+    pub mod mem {
+        pub fn begin() {}
+        pub fn result() -> u128 {
+            0
+        }
+    }
+
     use std::cell::RefCell;
     use std::collections::VecDeque;
     use std::rc::Rc;
@@ -433,9 +506,11 @@ function functionCase(sig: FunctionSignature): string {
   let s = 'fn __bb_case(__bb_rd: &mut __bb::Rd, __bb_o: &mut String) -> u128 {\n';
   sig.params.forEach((p, i) => (s += readArg(p, i, p.name === sig.outputParam)));
   const args = sig.params.map((p, i) => (p.name === sig.outputParam ? `&mut __bb_a${i}` : `__bb_a${i}`)).join(', ');
+  s += '    __bb::mem::begin();\n';
   s += '    let __bb_t0 = std::time::Instant::now();\n';
   s += `    let __bb_r = Solution::${toSnakeCase(sig.name)}(${args});\n`;
   s += '    let __bb_ns = __bb_t0.elapsed().as_nanos();\n';
+  s += '    let __bb_ns = if cfg!(bb_measure_mem) { __bb::mem::result() } else { __bb_ns };\n';
   if (sig.outputParam !== undefined) {
     const idx = sig.params.findIndex((p) => p.name === sig.outputParam);
     s += `    __bb::Output::write(&__bb_a${idx}, __bb_o);\n`;

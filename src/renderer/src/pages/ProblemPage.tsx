@@ -387,7 +387,8 @@ export function ProblemPage({ slug }: { slug: string }) {
                 {activeTab === 'submissions' && <SubmissionsTab slug={slug} refreshKey={submissionsKey} onLoadCode={loadCode} />}
                 {activeTab === 'result' && submission && (
                   <div className="px-5 py-4">
-                    <SubmissionView s={submission} />
+                    {/* no measurements during a battle: they would slow down the judge */}
+                    <SubmissionView s={submission} analysis={!battleHere} />
                   </div>
                 )}
               </div>
