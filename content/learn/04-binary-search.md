@@ -2,7 +2,7 @@
 title: Binary Search
 topic: binary-search
 summary: Halve the search space with every step – on sorted arrays and on any yes/no question that flips only once.
-problems: sorted-search, rotation-point, longest-rising-subsequence
+problems: sorted-search, insert-position, matrix-search, rotation-point, steady-pace, mountain-peak, time-store, split-median, longest-rising-subsequence
 ---
 Binary search finds a position in a **sorted** range of `n` elements in **O(log n)** steps: compare with the middle and throw away the half that cannot contain the answer.
 

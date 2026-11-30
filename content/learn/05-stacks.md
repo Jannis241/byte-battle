@@ -2,7 +2,7 @@
 title: Stacks and Monotonic Stacks
 topic: stack
 summary: Last in, first out – for matching brackets, evaluating expressions and finding the next greater element.
-problems: balanced-brackets, min-stack, postfix-eval, days-until-warmer, trapped-rainwater
+problems: balanced-brackets, min-stack, postfix-eval, days-until-warmer, price-span, convoys, histogram-rectangle, trapped-rainwater
 ---
 A stack only lets you touch its top: `push`, `pop`, `peek`, all in **O(1)**. That fits every problem where the most recent open thing has to be closed first.
 

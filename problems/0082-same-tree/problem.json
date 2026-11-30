@@ -1,0 +1,27 @@
+{
+  "id": 82,
+  "slug": "same-tree",
+  "title": "Same Tree",
+  "difficulty": "easy",
+  "tags": ["tree", "binary-tree", "dfs", "bfs"],
+  "function": {
+    "name": "sameTree",
+    "params": [
+      { "name": "a", "type": "TreeNode" },
+      { "name": "b", "type": "TreeNode" }
+    ],
+    "returns": "bool"
+  },
+  "complexity": { "time": "O(n)", "space": "O(h)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    { "input": { "a": [1, 2, 3], "b": [1, 2, 3] } },
+    { "input": { "a": [1, 2], "b": [1, null, 2] }, "explanation": "Same values, but 2 is a left child in one tree and a right child in the other." },
+    { "input": { "a": [1, 2, 1], "b": [1, 1, 2] } }
+  ],
+  "hints": [
+    "Two trees are the same if their roots match and their left subtrees and right subtrees are the same.",
+    "Handle the empty cases first: two empty trees are equal, one empty tree is not equal to a non-empty one.",
+    "Iteratively: push pairs of nodes onto a stack and compare them pair by pair."
+  ]
+}

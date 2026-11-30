@@ -2,7 +2,7 @@
 title: Two Pointers
 topic: two-pointers
 summary: Two indices that move towards each other or in the same direction replace a nested loop.
-problems: mirror-phrase, widest-reservoir, trapped-rainwater, list-middle, drop-from-end, pair-sum
+problems: mirror-phrase, sorted-pair-sum, triple-zero, widest-reservoir, color-sort, trapped-rainwater, list-middle, drop-from-end
 ---
 Many problems on arrays and lists only need two positions at a time. If you can decide after each comparison which of the two positions is **finished**, you can move it and never look back – one pass instead of all pairs.
 

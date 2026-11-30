@@ -125,10 +125,20 @@
       ],
       "guide": "trees",
       "slugs": [
+        "mirror-tree",
         "tree-height",
+        "same-tree",
+        "tree-diameter",
+        "balanced-check",
+        "subtree-check",
+        "common-ancestor",
         "tree-levels",
+        "right-side-view",
+        "good-nodes",
         "valid-search-tree",
-        "common-ancestor"
+        "kth-smallest-bst",
+        "build-from-orders",
+        "max-path-sum"
       ]
     },
     {

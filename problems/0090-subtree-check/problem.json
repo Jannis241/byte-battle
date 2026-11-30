@@ -1,0 +1,27 @@
+{
+  "id": 90,
+  "slug": "subtree-check",
+  "title": "Subtree Check",
+  "difficulty": "easy",
+  "tags": ["tree", "binary-tree", "dfs", "string-matching"],
+  "function": {
+    "name": "isSubtree",
+    "params": [
+      { "name": "root", "type": "TreeNode" },
+      { "name": "sub", "type": "TreeNode" }
+    ],
+    "returns": "bool"
+  },
+  "complexity": { "time": "O(m · n)", "space": "O(h)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    { "input": { "root": [3, 4, 5, 1, 2], "sub": [4, 1, 2] }, "explanation": "The node 4 with its children 1 and 2 is exactly sub." },
+    { "input": { "root": [3, 4, 5, 1, 2, null, null, null, null, 0], "sub": [4, 1, 2] }, "explanation": "Below 4 there is an extra node 0 – a subtree includes everything below its root." },
+    { "input": { "root": [1, 1], "sub": [1] } }
+  ],
+  "hints": [
+    "You already know how to check whether two trees are identical (Same Tree).",
+    "sub is a subtree of root if it is identical to the subtree starting at some node of root – try every node.",
+    "For a linear-time solution: serialize both trees in pre-order with markers for missing children and look for one string inside the other."
+  ]
+}

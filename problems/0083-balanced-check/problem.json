@@ -1,0 +1,24 @@
+{
+  "id": 83,
+  "slug": "balanced-check",
+  "title": "Balanced Check",
+  "difficulty": "easy",
+  "tags": ["tree", "binary-tree", "dfs", "recursion"],
+  "function": {
+    "name": "isBalanced",
+    "params": [{ "name": "root", "type": "TreeNode" }],
+    "returns": "bool"
+  },
+  "complexity": { "time": "O(n)", "space": "O(h)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    { "input": { "root": [3, 9, 20, null, null, 15, 7] }, "explanation": "At the root the subtrees have heights 1 and 2 – a difference of 1 is fine." },
+    { "input": { "root": [1, 2, 2, 3, 3, null, null, 4, 4] }, "explanation": "At the root: left height 3, right height 1." },
+    { "input": { "root": [] } }
+  ],
+  "hints": [
+    "Computing the height of both subtrees at every node separately is O(n²) for a chain-like tree.",
+    "Compute heights bottom-up: a node's height is 1 + the larger height of its children – and at the same moment you can check the balance at that node.",
+    "Return a special value (like −1) for \"unbalanced\" and pass it up immediately."
+  ]
+}

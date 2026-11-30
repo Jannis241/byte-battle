@@ -1,0 +1,24 @@
+{
+  "id": 84,
+  "slug": "tree-diameter",
+  "title": "Tree Diameter",
+  "difficulty": "easy",
+  "tags": ["tree", "binary-tree", "dfs"],
+  "function": {
+    "name": "diameter",
+    "params": [{ "name": "root", "type": "TreeNode" }],
+    "returns": "int"
+  },
+  "complexity": { "time": "O(n)", "space": "O(h)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    { "input": { "root": [1, 2, 3, 4, 5] }, "explanation": "The path 4 → 2 → 1 → 3 has 3 edges." },
+    { "input": { "root": [1, 2] } },
+    { "input": { "root": [1] }, "explanation": "A single node: no edges." }
+  ],
+  "hints": [
+    "The longest path bends at some node: it goes down into its left subtree and down into its right subtree.",
+    "At that node, the path length is the depth of the left subtree plus the depth of the right subtree.",
+    "Compute depths bottom-up and update a global maximum at every node – the path need not pass through the root."
+  ]
+}

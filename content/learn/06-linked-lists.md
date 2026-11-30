@@ -2,7 +2,7 @@
 title: Linked Lists
 topic: linked-list
 summary: Rewire next pointers in place, use a dummy head and let two pointers find positions for you.
-problems: reverse-list, list-middle, drop-from-end, merge-sorted-lists, lru-cache
+problems: reverse-list, list-middle, merge-two-lists, drop-from-end, reorder-list, add-digit-lists, find-duplicate, merge-sorted-lists, reverse-groups, lru-cache
 ---
 A singly linked list is a chain of nodes, each with a value and a `next` reference. There is no index access: reaching the k-th node takes k steps. In exchange, inserting or removing a node you already hold is **O(1)**.
 
@@ -27,6 +27,14 @@ When the head itself might change (removing the first node, merging lists), star
 
 - **Middle:** `slow` moves one node, `fast` two. When `fast` runs out, `slow` is in the middle.
 - **n-th from the end:** move `fast` n nodes ahead first, then move both together.
+
+## Cycles: Floyd's tortoise and hare
+
+If a list has a cycle, a pointer moving two steps catches up with one moving one step. To find where the cycle **starts**, move one pointer back to the head after they meet and advance both one step at a time – they meet at the entrance. The same idea finds a duplicate in an array whose values are indices (Find the Duplicate): `i → nums[i]` is a list with a cycle.
+
+## Combining the basic moves
+
+Harder list problems are usually the basic moves in sequence. Reorder List = find the middle, reverse the second half, merge the halves alternately. Reverse in Groups = count `k` nodes, reverse them, reconnect them to the node before and after. Draw the pointers before and after each step; most bugs are a lost `next` pointer.
 
 ## Merging
 

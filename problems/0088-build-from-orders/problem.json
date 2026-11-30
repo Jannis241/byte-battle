@@ -1,0 +1,30 @@
+{
+  "id": 88,
+  "slug": "build-from-orders",
+  "title": "Build from Orders",
+  "difficulty": "medium",
+  "tags": ["tree", "binary-tree", "array", "hash-table", "divide-and-conquer"],
+  "function": {
+    "name": "buildTree",
+    "params": [
+      { "name": "preorder", "type": "int[]" },
+      { "name": "inorder", "type": "int[]" }
+    ],
+    "returns": "TreeNode"
+  },
+  "complexity": { "time": "O(n)", "space": "O(n)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    {
+      "input": { "preorder": [3, 9, 20, 15, 7], "inorder": [9, 3, 15, 20, 7] },
+      "explanation": "3 comes first in pre-order, so it is the root. In in-order, 9 is left of 3 (left subtree) and 15, 20, 7 are right of it (right subtree)."
+    },
+    { "input": { "preorder": [-1], "inorder": [-1] } },
+    { "input": { "preorder": [1, 2, 3], "inorder": [3, 2, 1] }, "explanation": "Every node is the left child of the one before." }
+  ],
+  "hints": [
+    "The first value of the pre-order is the root.",
+    "Find the root in the in-order: everything left of it is the left subtree, everything right of it the right subtree – and now you know the sizes of both subtrees.",
+    "Recurse on both parts. A hash map from value to in-order position avoids searching for the root every time."
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "id": 85,
+  "slug": "right-side-view",
+  "title": "Right Side View",
+  "difficulty": "medium",
+  "tags": ["tree", "binary-tree", "bfs", "dfs"],
+  "function": {
+    "name": "rightSideView",
+    "params": [{ "name": "root", "type": "TreeNode" }],
+    "returns": "int[]"
+  },
+  "complexity": { "time": "O(n)", "space": "O(w)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    { "input": { "root": [1, 2, 3, null, 5, null, 4] }, "explanation": "Level by level, the rightmost nodes are 1, 3 and 4." },
+    { "input": { "root": [1, 2, 3, 4] }, "explanation": "On the third level the only node, 4, is a left child – but nothing hides it, so you see it." },
+    { "input": { "root": [] } }
+  ],
+  "hints": [
+    "\"Visible from the right\" means: the last node of every level.",
+    "A level-order traversal (BFS) handles one level at a time – record the last node of each.",
+    "Alternatively, a DFS that visits right children first sees each depth for the first time at its rightmost node."
+  ]
+}

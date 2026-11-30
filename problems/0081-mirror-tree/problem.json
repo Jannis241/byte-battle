@@ -1,0 +1,24 @@
+{
+  "id": 81,
+  "slug": "mirror-tree",
+  "title": "Mirror Tree",
+  "difficulty": "easy",
+  "tags": ["tree", "binary-tree", "dfs", "bfs", "recursion"],
+  "function": {
+    "name": "mirror",
+    "params": [{ "name": "root", "type": "TreeNode" }],
+    "returns": "TreeNode"
+  },
+  "complexity": { "time": "O(n)", "space": "O(h)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    { "input": { "root": [4, 2, 7, 1, 3, 6, 9] }, "explanation": "Every left and right child swap places: 4, 7, 2, 9, 6, 3, 1." },
+    { "input": { "root": [2, 1] } },
+    { "input": { "root": [] } }
+  ],
+  "hints": [
+    "Mirroring a tree means mirroring both subtrees and then swapping them.",
+    "Any traversal works: visit every node once and swap its two children.",
+    "For very deep trees, an explicit stack or queue avoids deep recursion."
+  ]
+}
