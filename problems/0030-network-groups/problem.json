@@ -1,0 +1,33 @@
+{
+  "id": 30,
+  "slug": "network-groups",
+  "title": "Network Groups",
+  "difficulty": "medium",
+  "tags": ["graph", "union-find", "dfs", "bfs"],
+  "function": {
+    "name": "countGroups",
+    "params": [
+      { "name": "n", "type": "int" },
+      { "name": "links", "type": "int[][]" }
+    ],
+    "returns": "int"
+  },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    {
+      "input": { "n": 6, "links": [[0, 1], [1, 2], [3, 4]] },
+      "explanation": "Computers 0, 1 and 2 form one group, 3 and 4 another, and computer 5 is alone."
+    },
+    {
+      "input": { "n": 3, "links": [] },
+      "explanation": "Without links every computer is its own group."
+    },
+    { "input": { "n": 4, "links": [[0, 1], [2, 3], [1, 2], [3, 0]] } }
+  ],
+  "hints": [
+    "Two computers are in the same group if a chain of links connects them.",
+    "Start a search (DFS or BFS) from every computer that has not been reached yet – each start finds one new group.",
+    "Union-Find needs no adjacency list: start with n groups and subtract one whenever a link connects two different groups."
+  ],
+  "validation": { "bruteMustTle": true }
+}

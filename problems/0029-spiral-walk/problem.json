@@ -1,0 +1,31 @@
+{
+  "id": 29,
+  "slug": "spiral-walk",
+  "title": "Spiral Walk",
+  "difficulty": "medium",
+  "tags": ["array", "matrix", "simulation"],
+  "function": {
+    "name": "spiralWalk",
+    "params": [{ "name": "grid", "type": "int[][]" }],
+    "returns": "int[]"
+  },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    {
+      "input": { "grid": [[1, 2, 3], [4, 5, 6], [7, 8, 9]] },
+      "explanation": "Right along the top row, down the right column, left along the bottom row, up the left column – then the centre."
+    },
+    {
+      "input": { "grid": [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12]] }
+    },
+    {
+      "input": { "grid": [[3], [1], [2]] },
+      "explanation": "A single column is walked from top to bottom."
+    }
+  ],
+  "hints": [
+    "Walk the outermost ring, then the ring inside it, and so on.",
+    "Keep four borders – top, bottom, left, right – and shrink one of them after each side of the ring.",
+    "Stop as soon as top > bottom or left > right; a ring with a single row or column must not be walked twice."
+  ]
+}

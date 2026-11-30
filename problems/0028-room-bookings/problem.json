@@ -1,0 +1,33 @@
+{
+  "id": 28,
+  "slug": "room-bookings",
+  "title": "Room Bookings",
+  "difficulty": "medium",
+  "tags": ["array", "intervals", "sorting", "heap", "greedy"],
+  "function": {
+    "name": "minRooms",
+    "params": [{ "name": "meetings", "type": "int[][]" }],
+    "returns": "int"
+  },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    {
+      "input": { "meetings": [[9, 12], [10, 11], [11, 13], [12, 14]] },
+      "explanation": "From 10 to 11 the first two meetings run at the same time; at 11 the second one ends and the third starts in its room. Two rooms are enough."
+    },
+    {
+      "input": { "meetings": [[1, 5], [2, 6], [3, 7]] },
+      "explanation": "All three overlap between 3 and 5."
+    },
+    {
+      "input": { "meetings": [[4, 8], [8, 9]] },
+      "explanation": "A meeting may start in a room at the moment the previous one ends."
+    }
+  ],
+  "hints": [
+    "The answer is the largest number of meetings running at the same moment.",
+    "Sort the meetings by start time. When a meeting starts, which rooms are free again?",
+    "Keep the end times of the meetings in use in a min-heap: free every room whose meeting ended by the new start, then take a room. Or sort all starts and all ends and sweep."
+  ],
+  "validation": { "bruteMustTle": true }
+}

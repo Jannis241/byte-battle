@@ -1,0 +1,29 @@
+{
+  "id": 22,
+  "slug": "rotation-point",
+  "title": "Rotation Point",
+  "difficulty": "medium",
+  "tags": ["array", "binary-search"],
+  "function": {
+    "name": "findMinimum",
+    "params": [{ "name": "nums", "type": "int[]" }],
+    "returns": "int"
+  },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    {
+      "input": { "nums": [14, 19, 23, 2, 5, 9] },
+      "explanation": "The sorted array [2, 5, 9, 14, 19, 23] was rotated so that 14 comes first. The smallest value is 2."
+    },
+    {
+      "input": { "nums": [1, 4, 8] },
+      "explanation": "Rotated by 0 positions: the array is still sorted."
+    },
+    { "input": { "nums": [6, -3] } }
+  ],
+  "hints": [
+    "Scanning for the smallest value is correct but does not use the structure.",
+    "Compare the middle element with the last element. If it is larger, where must the drop be?",
+    "Keep the minimum inside [lo, hi]: move lo past mid when nums[mid] > nums[hi], otherwise move hi to mid."
+  ]
+}

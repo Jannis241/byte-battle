@@ -1,0 +1,30 @@
+{
+  "id": 24,
+  "slug": "widest-reservoir",
+  "title": "Widest Reservoir",
+  "difficulty": "medium",
+  "tags": ["array", "two-pointers", "greedy"],
+  "function": {
+    "name": "maxReservoir",
+    "params": [{ "name": "walls", "type": "int[]" }],
+    "returns": "int"
+  },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    {
+      "input": { "walls": [3, 9, 4, 7, 2, 8] },
+      "explanation": "The walls at positions 1 (height 9) and 5 (height 8) hold min(9, 8) · (5 − 1) = 32 units."
+    },
+    {
+      "input": { "walls": [5, 5] },
+      "explanation": "Two walls of height 5 at distance 1 hold 5 units."
+    },
+    { "input": { "walls": [0, 4, 0] } }
+  ],
+  "hints": [
+    "Trying every pair of walls is O(n²) – too slow for 10⁵ walls.",
+    "Start with the two outermost walls: the widest possible reservoir. Which wall can you move inwards without losing the best answer?",
+    "The shorter wall limits every reservoir that uses it with a wall further inside – so that wall is finished. Move it."
+  ],
+  "validation": { "bruteMustTle": true }
+}

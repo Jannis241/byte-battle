@@ -1,0 +1,32 @@
+{
+  "id": 26,
+  "slug": "unique-run",
+  "title": "Longest Unique Run",
+  "difficulty": "medium",
+  "tags": ["string", "hash-table", "sliding-window"],
+  "function": {
+    "name": "longestUniqueRun",
+    "params": [{ "name": "s", "type": "string" }],
+    "returns": "int"
+  },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    {
+      "input": { "s": "abcabcbb" },
+      "explanation": "\"abc\" is the longest run without a repeated character; every longer run contains some character twice."
+    },
+    {
+      "input": { "s": "tmmzuxt" },
+      "explanation": "\"mzuxt\" has five different characters."
+    },
+    {
+      "input": { "s": "  " },
+      "explanation": "Spaces are characters too: the two spaces repeat, so the longest run has length 1."
+    }
+  ],
+  "hints": [
+    "Checking every substring takes at least O(n²).",
+    "Keep a window [left, right] without repeats and move right one character at a time. What has to happen to left when the new character is already inside the window?",
+    "Remember the last position of every character. When the new character was last seen inside the window, move left just past that position."
+  ]
+}

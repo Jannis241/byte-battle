@@ -1,0 +1,33 @@
+{
+  "id": 25,
+  "slug": "target-sum-ranges",
+  "title": "Target Sum Ranges",
+  "difficulty": "medium",
+  "tags": ["array", "hash-table", "prefix-sum"],
+  "function": {
+    "name": "countRanges",
+    "params": [
+      { "name": "nums", "type": "int[]" },
+      { "name": "k", "type": "int" }
+    ],
+    "returns": "long"
+  },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    {
+      "input": { "nums": [2, -1, 3, 1, -3, 2], "k": 3 },
+      "explanation": "Three ranges add up to 3: [-1, 3, 1] (indices 1–3), [3] (index 2) and [3, 1, -3, 2] (indices 2–5)."
+    },
+    {
+      "input": { "nums": [0, 0, 0], "k": 0 },
+      "explanation": "Every one of the 6 ranges sums to 0."
+    },
+    { "input": { "nums": [5], "k": 4 } }
+  ],
+  "hints": [
+    "Adding up every range separately is O(n²) or worse.",
+    "With prefix sums p, the range l..r sums to p[r + 1] − p[l]. What does it mean for that difference to be k?",
+    "Walk once from left to right and count how many earlier prefix sums equal the current prefix sum minus k. A hash map holds the counts."
+  ],
+  "validation": { "bruteMustTle": true }
+}

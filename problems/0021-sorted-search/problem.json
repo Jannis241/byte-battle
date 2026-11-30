@@ -1,0 +1,32 @@
+{
+  "id": 21,
+  "slug": "sorted-search",
+  "title": "Sorted Search",
+  "difficulty": "easy",
+  "tags": ["array", "binary-search"],
+  "function": {
+    "name": "sortedSearch",
+    "params": [
+      { "name": "nums", "type": "int[]" },
+      { "name": "target", "type": "int" }
+    ],
+    "returns": "int"
+  },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    {
+      "input": { "nums": [-7, -2, 0, 5, 11, 18], "target": 5 },
+      "explanation": "5 is at index 3."
+    },
+    {
+      "input": { "nums": [-7, -2, 0, 5, 11, 18], "target": 6 },
+      "explanation": "6 would sit between 5 and 11, but it is not in the array."
+    },
+    { "input": { "nums": [42], "target": 42 } }
+  ],
+  "hints": [
+    "Reading the array from the left works, but it ignores that the array is sorted.",
+    "Compare the target with the middle element. Which half can you throw away?",
+    "Keep a range [lo, hi] that must contain the target if it exists, and halve it until it is empty."
+  ]
+}

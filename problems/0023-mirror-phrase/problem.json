@@ -1,0 +1,32 @@
+{
+  "id": 23,
+  "slug": "mirror-phrase",
+  "title": "Mirror Phrase",
+  "difficulty": "easy",
+  "tags": ["string", "two-pointers"],
+  "function": {
+    "name": "isMirrorPhrase",
+    "params": [{ "name": "s", "type": "string" }],
+    "returns": "bool"
+  },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    {
+      "input": { "s": "Step on no pets!" },
+      "explanation": "Keeping only letters and digits and ignoring case gives \"steponnopets\", which reads the same backwards."
+    },
+    {
+      "input": { "s": "Race 2 car" },
+      "explanation": "\"race2car\" backwards is \"rac2ecar\"."
+    },
+    {
+      "input": { "s": " ?! " },
+      "explanation": "No letters or digits remain – an empty phrase reads the same in both directions."
+    }
+  ],
+  "hints": [
+    "Build a cleaned copy (letters and digits, lowercase) and compare it with its reverse – that is fine, but uses extra memory.",
+    "Use two indices, one from each end, and skip characters that are neither letters nor digits.",
+    "Compare the two characters case-insensitively; stop as soon as they differ."
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "id": 27,
+  "slug": "hop-to-end",
+  "title": "Hop to the End",
+  "difficulty": "medium",
+  "tags": ["array", "greedy", "dynamic-programming"],
+  "function": {
+    "name": "canReachEnd",
+    "params": [{ "name": "hops", "type": "int[]" }],
+    "returns": "bool"
+  },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    {
+      "input": { "hops": [2, 3, 1, 0, 4] },
+      "explanation": "Hop 1 step to index 1, then 3 steps to index 4 – the last index."
+    },
+    {
+      "input": { "hops": [3, 2, 1, 0, 4] },
+      "explanation": "Every route lands on index 3, where the hop length is 0."
+    },
+    { "input": { "hops": [0] } }
+  ],
+  "hints": [
+    "Marking every index reachable from every reachable index works, but large hop lengths make it quadratic.",
+    "You never need to know how you reach an index – only the farthest index you can reach so far.",
+    "Walk from left to right. If the current index is beyond the farthest reachable index, you are stuck; otherwise extend the frontier with i + hops[i]."
+  ],
+  "validation": { "bruteMustTle": true }
+}
