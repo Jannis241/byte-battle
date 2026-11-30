@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "examples": [
+    {"input":{"board":[["A","B","C","E"],["S","F","C","S"],["A","D","E","E"]],"word":"ABCCED"},"expected":true},
+    {"input":{"board":[["A","B","C","E"],["S","F","C","S"],["A","D","E","E"]],"word":"SEE"},"expected":true},
+    {"input":{"board":[["A","B","C","E"],["S","F","C","S"],["A","D","E","E"]],"word":"ABCB"},"expected":false}
+  ],
+  "tests": [
+    {"input":{"board":[["a"]],"word":"a"},"expected":true},
+    {"input":{"board":[["a"]],"word":"aa"},"expected":false},
+    {"input":{"board":[["a","b"]],"word":"ba"},"expected":true},
+    {"input":{"board":[["a","b"],["c","d"]],"word":"abdc"},"expected":true},
+    {"input":{"board":[["a","b"],["c","d"]],"word":"abcd"},"expected":false},
+    {"input":{"board":[["a","A"]],"word":"aa"},"expected":false},
+    {"input":{"board":[["C","A","A"],["A","A","A"],["B","C","D"]],"word":"AAB"},"expected":true},
+    {"input":{"board":[["b","a"]],"word":"a"},"expected":true},
+    {"input":{"board":[["a","b","b"],["b","b","a"]],"word":"bbba"},"expected":true},
+    {"input":{"board":[["a","a","a","b"]],"word":"bb"},"expected":false},
+    {"input":{"board":[["a"]],"word":"a"},"expected":true},
+    {"input":{"board":[["b","b","a","a"],["a","a","a","b"]],"word":"baabba"},"expected":true},
+    {"input":{"board":[["a","b"]],"word":"a"},"expected":true},
+    {"input":{"board":[["a","b","b","a"]],"word":"a"},"expected":true},
+    {"input":{"board":[["b","b","b","b"],["a","a","b","b"],["a","b","a","b"]],"word":"bbbbabab"},"expected":true},
+    {"input":{"board":[["b","a","a","a"],["b","a","a","a"],["b","b","b","a"],["a","b","a","b"]],"word":"babbab"},"expected":true},
+    {"input":{"board":[["a","a","a","b"],["a","a","a","b"]],"word":"aaaabba"},"expected":true},
+    {"input":{"board":[["a","i","m","f","v","c"],["y","k","x","t","o","k"],["g","c","e","t","s","w"],["v","v","k","h","t","j"],["j","r","z","h","n","d"],["l","e","b","g","n","j"]],"word":"zbghnpjtswkcvot"},"expected":false},
+    {"input":{"board":[["a","b","a","a","a","b"],["c","a","a","b","b","a"],["a","a","b","c","c","a"],["b","a","a","b","c","a"],["c","c","c","b","c","c"],["b","c","c","a","a","b"]],"word":"aaacabaabccaaba"},"expected":true},
+    {"input":{"board":[["D","F","F","D","F","F"],["C","F","F","E","B","C"],["F","A","A","F","A","B"],["C","C","F","A","D","A"],["F","E","D","B","D","F"],["D","E","A","D","B","E"]],"word":"ECB"},"expected":false},
+    {"input":{"board":[["C","A","D","C","D","F"],["F","C","D","E","F","B"],["E","D","E","A","A","E"],["F","D","C","A","A","E"],["B","D","A","A","F","F"],["E","D","A","A","C","B"]],"word":"CFEDDCEAEFDF"},"expected":true},
+    {"input":{"board":[["g","u","a","c","e","h"],["z","y","i","g","b","b"],["t","i","n","u","d","x"],["j","s","u","w","f","m"],["y","p","z","v","k","j"],["n","y","r","b","q","w"]],"word":"zpynyrbvk"},"expected":true},
+    {"input":{"board":[["D","D","A","B","D","C"],["E","C","B","B","D","C"],["A","D","E","C","B","D"],["A","A","B","F","A","E"],["A","E","A","B","F","E"],["C","A","F","D","A","F"]],"word":"BA"},"expected":true},
+    {"input":{"board":[["A","A","A","A","A","A"],["A","A","A","A","A","A"],["A","A","A","A","A","A"],["A","A","A","A","A","A"],["A","A","A","A","A","A"],["A","A","A","A","A","A"]],"word":"AAAAAAAAAAAAAAA"},"expected":true},
+    {"input":{"board":[["A","A","A","A","A","A"],["A","A","A","A","A","A"],["A","A","A","A","A","A"],["A","A","A","A","A","A"],["A","A","A","A","A","A"],["A","A","A","A","A","A"]],"word":"AAAAAAAAAAAAAB"},"expected":false},
+    {"input":{"board":[["A","A","A","A","A","A"],["A","A","A","A","A","A"],["A","A","A","A","A","A"],["A","A","A","A","A","A"],["A","A","A","A","A","A"],["A","A","A","A","A","B"]],"word":"BAAAAAAAAAAAAAA"},"expected":true}
+  ]
+}

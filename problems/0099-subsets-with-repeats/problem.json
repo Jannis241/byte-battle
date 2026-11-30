@@ -1,0 +1,25 @@
+{
+  "id": 99,
+  "slug": "subsets-with-repeats",
+  "title": "Subsets with Repeats",
+  "difficulty": "medium",
+  "tags": ["array", "backtracking", "bit-manipulation", "sorting"],
+  "function": {
+    "name": "subsetsWithDup",
+    "params": [{ "name": "nums", "type": "int[]" }],
+    "returns": "int[][]"
+  },
+  "compare": { "mode": "unordered", "nested": true },
+  "complexity": { "time": "O(n · 2ⁿ)", "space": "O(n)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    { "input": { "nums": [1, 2, 2] }, "explanation": "[], [1], [2], [1,2], [2,2], [1,2,2] – taking \"the first 2\" or \"the second 2\" gives the same subset, so [2] and [1,2] appear once." },
+    { "input": { "nums": [0] } },
+    { "input": { "nums": [4, 4, 4] } }
+  ],
+  "hints": [
+    "Generating all 2ⁿ subsets and removing duplicates with a set works, but wastes work. Can you avoid creating duplicates at all?",
+    "Sort the numbers so that equal values are next to each other.",
+    "In the backtracking loop that chooses the next element, skip nums[i] if it equals nums[i − 1] and i is not the first index of this loop: choosing the second 2 first would only repeat what choosing the first 2 already produced."
+  ]
+}

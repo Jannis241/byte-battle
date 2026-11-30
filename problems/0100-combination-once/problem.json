@@ -1,0 +1,28 @@
+{
+  "id": 100,
+  "slug": "combination-once",
+  "title": "Single-Use Combinations",
+  "difficulty": "medium",
+  "tags": ["array", "backtracking", "sorting"],
+  "function": {
+    "name": "combinationSum2",
+    "params": [
+      { "name": "candidates", "type": "int[]" },
+      { "name": "target", "type": "int" }
+    ],
+    "returns": "int[][]"
+  },
+  "compare": { "mode": "unordered", "nested": true },
+  "complexity": { "time": "O(n · 2ⁿ)", "space": "O(n)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    { "input": { "candidates": [10, 1, 2, 7, 6, 1, 5], "target": 8 }, "explanation": "[1,1,6], [1,2,5], [1,7] and [2,6]. The two 1s may be used together, but [1,7] is listed only once." },
+    { "input": { "candidates": [2, 5, 2, 1, 2], "target": 5 }, "explanation": "[1,2,2] and [5]." },
+    { "input": { "candidates": [3], "target": 2 } }
+  ],
+  "hints": [
+    "Like Combination Target, but every element can be used at most once – recurse with i + 1 instead of i.",
+    "The input has repeated values, so the same combination could be built from different copies. Sort first.",
+    "Use the rule from Subsets with Repeats: at one level of the search, skip a value equal to the one just tried (i > start and candidates[i] == candidates[i − 1])."
+  ]
+}

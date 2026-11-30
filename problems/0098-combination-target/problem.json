@@ -1,0 +1,28 @@
+{
+  "id": 98,
+  "slug": "combination-target",
+  "title": "Combination Target",
+  "difficulty": "medium",
+  "tags": ["array", "backtracking"],
+  "function": {
+    "name": "combinationSum",
+    "params": [
+      { "name": "candidates", "type": "int[]" },
+      { "name": "target", "type": "int" }
+    ],
+    "returns": "int[][]"
+  },
+  "compare": { "mode": "unordered", "nested": true },
+  "complexity": { "time": "O(2ᵗ)", "space": "O(t)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    { "input": { "candidates": [2, 3, 6, 7], "target": 7 }, "explanation": "2 + 2 + 3 = 7 and 7 = 7. [2,3,2] is the same combination as [2,2,3] and is not listed again." },
+    { "input": { "candidates": [2, 3, 5], "target": 8 }, "explanation": "[2,2,2,2], [2,3,3] and [3,5]." },
+    { "input": { "candidates": [2], "target": 1 } }
+  ],
+  "hints": [
+    "Decide for each candidate how many times it is used – or think of the search as: pick the next number, then solve the smaller target.",
+    "To avoid listing [2,3] and [3,2] both, only allow picking candidates at the same or a later index than the previous pick.",
+    "Sort the candidates: once a candidate is larger than the remaining target, all later ones are too – stop the loop."
+  ]
+}

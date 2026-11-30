@@ -1,0 +1,25 @@
+{
+  "id": 97,
+  "slug": "phone-letters",
+  "title": "Phone Letters",
+  "difficulty": "medium",
+  "tags": ["string", "hash-table", "backtracking"],
+  "function": {
+    "name": "letterCombinations",
+    "params": [{ "name": "digits", "type": "string" }],
+    "returns": "string[]"
+  },
+  "compare": { "mode": "unordered" },
+  "complexity": { "time": "O(4ⁿ · n)", "space": "O(n)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    { "input": { "digits": "23" }, "explanation": "2 is abc and 3 is def: ad, ae, af, bd, be, bf, cd, ce, cf (in any order)." },
+    { "input": { "digits": "" }, "explanation": "No digits, no words." },
+    { "input": { "digits": "7" } }
+  ],
+  "hints": [
+    "For every digit you choose one of its letters – the answer is every combination of these choices.",
+    "Backtracking: a recursive function gets the position i and the letters chosen so far, tries every letter of digits[i], and goes on to i + 1.",
+    "Alternatively build the answer digit by digit: start with [\"\"] and extend every partial word by each letter of the next digit."
+  ]
+}

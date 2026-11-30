@@ -1,0 +1,30 @@
+{
+  "id": 101,
+  "slug": "word-in-grid",
+  "title": "Word in a Grid",
+  "difficulty": "medium",
+  "tags": ["array", "string", "backtracking", "matrix", "dfs"],
+  "function": {
+    "name": "exist",
+    "params": [
+      { "name": "board", "type": "char[][]" },
+      { "name": "word", "type": "string" }
+    ],
+    "returns": "bool"
+  },
+  "complexity": { "time": "O(m · n · 3ᴸ)", "space": "O(L)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    {
+      "input": { "board": [["A", "B", "C", "E"], ["S", "F", "C", "S"], ["A", "D", "E", "E"]], "word": "ABCCED" },
+      "explanation": "A → B → C along the top row, down to C, down to E, left to D."
+    },
+    { "input": { "board": [["A", "B", "C", "E"], ["S", "F", "C", "S"], ["A", "D", "E", "E"]], "word": "SEE" } },
+    { "input": { "board": [["A", "B", "C", "E"], ["S", "F", "C", "S"], ["A", "D", "E", "E"]], "word": "ABCB" }, "explanation": "The second B would need the first B's cell again." }
+  ],
+  "hints": [
+    "Try every cell as the start of the word.",
+    "From a cell that matches word[i], continue to a neighbour that matches word[i + 1]. Mark the current cell as used while you explore from it, and unmark it when you come back.",
+    "Pruning: if the board does not contain enough of some letter, the answer is false immediately. Starting from the rarer end of the word (reverse it if needed) also cuts the search a lot."
+  ]
+}

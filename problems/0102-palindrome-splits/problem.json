@@ -1,0 +1,25 @@
+{
+  "id": 102,
+  "slug": "palindrome-splits",
+  "title": "Palindrome Splits",
+  "difficulty": "medium",
+  "tags": ["string", "backtracking", "dynamic-programming"],
+  "function": {
+    "name": "partition",
+    "params": [{ "name": "s", "type": "string" }],
+    "returns": "string[][]"
+  },
+  "compare": { "mode": "unordered" },
+  "complexity": { "time": "O(n · 2ⁿ)", "space": "O(n²)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    { "input": { "s": "aab" }, "explanation": "[\"a\",\"a\",\"b\"] and [\"aa\",\"b\"] – \"aab\" itself and \"ab\" are not palindromes." },
+    { "input": { "s": "a" } },
+    { "input": { "s": "racecar" } }
+  ],
+  "hints": [
+    "Decide where the first piece ends: it must be a palindrome. Then split the rest the same way.",
+    "Backtracking: build(start) tries every end position e with s[start..e] a palindrome, appends that piece, and continues with build(e + 1).",
+    "The same substrings are checked again and again. Precompute isPal[i][j] for all i <= j: s[i..j] is a palindrome if s[i] == s[j] and s[i+1..j−1] is one."
+  ]
+}

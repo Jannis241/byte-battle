@@ -182,7 +182,13 @@
       "guide": "backtracking",
       "slugs": [
         "all-subsets",
+        "phone-letters",
+        "combination-target",
         "all-orderings",
+        "subsets-with-repeats",
+        "combination-once",
+        "word-in-grid",
+        "palindrome-splits",
         "queen-placements"
       ]
     },
