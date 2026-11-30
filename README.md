@@ -38,7 +38,7 @@ Environment overrides: `BB_PYTHON`, `BB_RUSTC`, `BB_CC` force specific tools (e.
 ## CI
 
 - **CI** (every push): type check, unit tests, problem validation and end-to-end tests on Windows and Linux.
-- **Build installers** (manual or tag `v*`): dmg (macOS arm64 + x64), NSIS installer (Windows), AppImage and deb (Linux); the end-to-end tests run against each packaged app.
+- **Build installers** (manual or tag `v*`): dmg (macOS arm64 + x64), NSIS installer (Windows), AppImage, deb and pacman (Linux, pacman for Arch); the end-to-end tests run against each packaged app.
 
 ## Layout
 
