@@ -9,6 +9,7 @@
     "params": [{ "name": "intervals", "type": "int[][]" }],
     "returns": "int[][]"
   },
+  "complexity": { "time": "O(n log n)", "space": "O(n)" },
   "limits": { "timeMs": 1000 },
   "examples": [
     {

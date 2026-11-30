@@ -12,6 +12,7 @@
     ],
     "returns": "int"
   },
+  "complexity": { "time": "O(n + m)", "space": "O(n)" },
   "limits": { "timeMs": 1000 },
   "examples": [
     {

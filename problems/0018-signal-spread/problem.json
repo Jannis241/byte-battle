@@ -13,6 +13,7 @@
     ],
     "returns": "int"
   },
+  "complexity": { "time": "O((n + m) log n)", "space": "O(n + m)" },
   "limits": { "timeMs": 1000 },
   "examples": [
     {

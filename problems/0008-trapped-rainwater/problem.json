@@ -9,6 +9,7 @@
     "params": [{ "name": "heights", "type": "int[]" }],
     "returns": "long"
   },
+  "complexity": { "time": "O(n)", "space": "O(1)" },
   "limits": { "timeMs": 1000 },
   "examples": [
     {

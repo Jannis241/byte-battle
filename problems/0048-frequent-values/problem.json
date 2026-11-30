@@ -13,6 +13,7 @@
     "returns": "int[]"
   },
   "compare": { "mode": "unordered" },
+  "complexity": { "time": "O(n)", "space": "O(n)" },
   "limits": { "timeMs": 1000 },
   "examples": [
     {

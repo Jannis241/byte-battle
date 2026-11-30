@@ -9,6 +9,7 @@
     "params": [{ "name": "root", "type": "TreeNode" }],
     "returns": "int[][]"
   },
+  "complexity": { "time": "O(n)", "space": "O(w)" },
   "limits": { "timeMs": 1000 },
   "examples": [
     {

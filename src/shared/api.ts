@@ -32,6 +32,8 @@ export interface ProblemDetail extends ProblemSummary {
   description: string;
   editorial: string;
   hints: string[];
+  /** Target complexity of a good solution. */
+  complexity?: { time: string; space: string };
   examples: ExampleView[];
   /** Raw example inputs, used to pre-fill the test case editor. */
   exampleInputs: TestInput[];

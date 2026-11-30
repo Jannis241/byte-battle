@@ -56,6 +56,8 @@ export const ProblemJsonSchema = z
         floatTolerance: z.number().positive().optional(),
       })
       .optional(),
+    /** What a good solution reaches; shown on request and when a submission is too slow. */
+    complexity: z.strictObject({ time: z.string().min(1), space: z.string().min(1) }).optional(),
     limits: z.strictObject({
       timeMs: z.number().int().positive(),
       pythonTimeMs: z.number().int().positive().optional(),
@@ -100,6 +102,8 @@ export interface Problem {
   limits: Limits;
   examples: Example[];
   hints: string[];
+  /** Target complexity of a good solution, if given. */
+  complexity?: { time: string; space: string };
   validation: { stressCases: number; bruteMustTle: boolean };
   description: string;
   editorial: string;
@@ -164,6 +168,7 @@ export function loadProblem(dir: string): Problem {
     },
     examples: p.examples.map((e) => ({ input: e.input as TestInput, ...(e.explanation ? { explanation: e.explanation } : {}) })),
     hints: p.hints ?? [],
+    ...(p.complexity ? { complexity: p.complexity } : {}),
     validation: {
       stressCases: p.validation?.stressCases ?? DEFAULT_STRESS_CASES,
       bruteMustTle: p.validation?.bruteMustTle ?? false,

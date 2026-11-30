@@ -9,6 +9,7 @@
     "params": [{ "name": "grid", "type": "int[][]" }],
     "returns": "int"
   },
+  "complexity": { "time": "O(m · n)", "space": "O(n)" },
   "limits": { "timeMs": 1000 },
   "examples": [
     {

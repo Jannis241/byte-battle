@@ -9,6 +9,7 @@
     "params": [{ "name": "temps", "type": "int[]" }],
     "returns": "int[]"
   },
+  "complexity": { "time": "O(n)", "space": "O(n)" },
   "limits": { "timeMs": 1000 },
   "examples": [
     {

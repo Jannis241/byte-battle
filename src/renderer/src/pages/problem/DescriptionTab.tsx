@@ -56,6 +56,25 @@ function Hint({ index, text, access }: { index: number; text: string; access: Hi
   );
 }
 
+/** The complexity a good solution reaches – hidden until asked for, like a hint. */
+function TargetComplexity({ c }: { c: { time: string; space: string } }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="mt-6 rounded-lg border border-line px-3 py-2 text-sm">
+      <button type="button" onClick={() => setOpen((o) => !o)} className="flex w-full items-center gap-2 text-left text-muted hover:text-fg" data-testid="target-complexity">
+        <span className="text-warn">⏱</span> Target complexity
+        <span className={cx('ml-auto text-xs transition', open && 'rotate-90')}>›</span>
+      </button>
+      {open && (
+        <div className="mt-1.5 text-muted" data-testid="target-complexity-value">
+          A good solution runs in <span className="font-mono text-fg">{c.time}</span> time and uses <span className="font-mono text-fg">{c.space}</span> extra
+          space.
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function DescriptionTab({ problem, hints = { kind: 'all' } }: { problem: ProblemDetail; hints?: HintAccess }) {
   const [statement, constraints] = splitConstraints(problem.description);
   return (
@@ -105,6 +124,8 @@ export function DescriptionTab({ problem, hints = { kind: 'all' } }: { problem: 
         Time limit: {(['python', 'rust', 'c'] as const).map((l) => `${LANG_LABEL[l]} ${problem.limits.timeMs[l]} ms`).join(' · ')} · Memory:{' '}
         {problem.limits.memoryMb} MB
       </div>
+
+      {problem.complexity && hints.kind !== 'hidden' && hints.kind !== 'candidate' && <TargetComplexity c={problem.complexity} />}
 
       {problem.hints.length > 0 && hints.kind !== 'hidden' && (
         <div className="mt-6 border-b border-line">

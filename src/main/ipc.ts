@@ -85,6 +85,7 @@ export function createApi(s: Services): InvokeApi {
         status,
         description: p.description,
         editorial: p.editorial,
+        ...(p.complexity ? { complexity: p.complexity } : {}),
         hints: p.hints,
         examples: tests.examples.map((e, i) => ({
           input: formatInput(p.sig, e.input),

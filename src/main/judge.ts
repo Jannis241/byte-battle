@@ -107,6 +107,9 @@ export class Judge {
     const expected = await this.expectedFor(slug, lang, inputs);
     const cases: JudgeCase[] = inputs.map((input, i) => ({ input, expected: expected[i]! }));
     const r = await this.execute(slug, lang, code, cases);
+    if (r.verdict === 'time_limit_exceeded' && problem.complexity) {
+      r.message = `${r.message ?? 'Time limit exceeded.'}\n\nA good solution runs in ${problem.complexity.time} time – the hints show the idea.`;
+    }
     return {
       kind: 'result',
       verdict: r.verdict,
@@ -160,6 +163,9 @@ export class Judge {
     const tests = this.deps.problems.tests(slug);
     const cases: JudgeCase[] = [...tests.examples, ...tests.tests];
     const r = await this.execute(slug, lang, code, cases);
+    if (r.verdict === 'time_limit_exceeded' && problem.complexity) {
+      r.message = `${r.message ?? 'Time limit exceeded.'}\n\nYour solution works, but it is too slow for the largest inputs. A good solution runs in ${problem.complexity.time} time – the hints show the idea.`;
+    }
     const failed = r.failedIndex !== undefined ? caseView(problem.sig, cases[r.failedIndex]!.input, r.cases[r.failedIndex]!) : undefined;
     const accepted = r.verdict === 'accepted';
     return this.deps.store.addSubmission({

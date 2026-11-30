@@ -12,6 +12,7 @@
     ],
     "returns": "int"
   },
+  "complexity": { "time": "O(amount · k)", "space": "O(amount)" },
   "limits": { "timeMs": 1000 },
   "examples": [
     {

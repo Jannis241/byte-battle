@@ -10,6 +10,7 @@
     "returns": "int[][]"
   },
   "compare": { "mode": "unordered", "nested": true },
+  "complexity": { "time": "O(n · 2ⁿ)", "space": "O(n)" },
   "limits": { "timeMs": 1000 },
   "examples": [
     {

@@ -13,6 +13,7 @@
     "returns": "int[]"
   },
   "compare": { "mode": "checker" },
+  "complexity": { "time": "O(n + m)", "space": "O(n + m)" },
   "limits": { "timeMs": 1000 },
   "examples": [
     {

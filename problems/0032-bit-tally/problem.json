@@ -9,6 +9,7 @@
     "params": [{ "name": "n", "type": "int" }],
     "returns": "int[]"
   },
+  "complexity": { "time": "O(n)", "space": "O(1)" },
   "limits": { "timeMs": 1000 },
   "examples": [
     {

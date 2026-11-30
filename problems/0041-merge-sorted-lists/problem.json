@@ -9,6 +9,7 @@
     "params": [{ "name": "lists", "type": "ListNode[]" }],
     "returns": "ListNode"
   },
+  "complexity": { "time": "O(N log k)", "space": "O(k)" },
   "limits": { "timeMs": 1000 },
   "examples": [
     {

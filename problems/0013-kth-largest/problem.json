@@ -12,6 +12,7 @@
     ],
     "returns": "int"
   },
+  "complexity": { "time": "O(n log k)", "space": "O(k)" },
   "limits": { "timeMs": 1000 },
   "examples": [
     {

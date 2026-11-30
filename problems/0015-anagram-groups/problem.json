@@ -10,6 +10,7 @@
     "returns": "string[][]"
   },
   "compare": { "mode": "unordered", "nested": true },
+  "complexity": { "time": "O(n · L log L)", "space": "O(n · L)" },
   "limits": { "timeMs": 1000 },
   "examples": [
     {

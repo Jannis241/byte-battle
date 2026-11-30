@@ -13,6 +13,7 @@
     ]
   },
   "compare": { "mode": "exact", "floatTolerance": 1e-5 },
+  "complexity": { "time": "O(log n) per call", "space": "O(n)" },
   "limits": { "timeMs": 1000 },
   "examples": [
     {

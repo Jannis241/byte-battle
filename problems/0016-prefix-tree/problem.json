@@ -13,6 +13,7 @@
       { "name": "hasPrefix", "params": [{ "name": "prefix", "type": "string" }], "returns": "bool" }
     ]
   },
+  "complexity": { "time": "O(L) per call", "space": "O(total letters)" },
   "limits": { "timeMs": 1000 },
   "examples": [
     {

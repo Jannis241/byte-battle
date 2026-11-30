@@ -13,6 +13,7 @@
     ],
     "returns": "int"
   },
+  "complexity": { "time": "O(N · L²)", "space": "O(N · L²)" },
   "limits": { "timeMs": 1000 },
   "examples": [
     {

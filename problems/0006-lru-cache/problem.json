@@ -19,6 +19,7 @@
       }
     ]
   },
+  "complexity": { "time": "O(1) per call", "space": "O(capacity)" },
   "limits": { "timeMs": 1000 },
   "examples": [
     {
