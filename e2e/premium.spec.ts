@@ -155,12 +155,29 @@ test('solving earns badges', async () => {
   await setCode(PAIR_SUM_PY);
   await page.getByTestId('submit-button').click();
   await expect(page.getByTestId('submission-view')).toContainText('Accepted', { timeout: 60_000 });
+  // the next problem of the same roadmap topic is suggested right away
+  await expect(page.getByTestId('next-in-topic')).toContainText('Next in Arrays & Hashing');
+  await expect(page.getByTestId('topic-chip')).toHaveText('Arrays & Hashing · 1/5');
   await page.getByTestId('nav-stats').click();
   await expect(page.getByTestId('badge-first-solve')).toHaveAttribute('data-earned', 'true');
   await expect(page.getByTestId('badge-first-try')).toHaveAttribute('data-earned', 'true');
   await expect(page.getByTestId('badge-solved-10')).toHaveAttribute('data-earned', 'false');
   await expect(page.getByTestId('daily-calendar')).toBeVisible();
   await shot('premium-04-stats');
+});
+
+test('roadmap: topics with progress, the next step and a topic page', async () => {
+  await page.getByTestId('nav-roadmap').click();
+  await expect(page.getByTestId('roadmap-graph')).toBeVisible();
+  await expect(page.getByTestId('roadmap-topic-arrays-hashing')).toHaveAttribute('data-status', 'active');
+  await expect(page.getByTestId('roadmap-topic-two-pointers')).toHaveAttribute('data-status', 'locked');
+  await expect(page.getByTestId('roadmap-next')).toContainText('Arrays & Hashing');
+  await page.screenshot({ path: path.join(SHOTS, 'premium-05-roadmap.png') }).catch(() => {});
+  await page.getByTestId('roadmap-topic-arrays-hashing').click();
+  await expect(page.getByTestId('topic-progress')).toContainText('1 / 5 solved');
+  await expect(page.getByTestId('topic-problem-pair-sum')).toBeVisible();
+  await page.getByTestId('topic-guide').click();
+  await expect(page.getByTestId('guide-page')).toContainText('Hash Maps and Sets');
 });
 
 test('backup: export, change something, import restores it', async () => {

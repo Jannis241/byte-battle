@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { DailyInfo } from '../../../shared/api';
 import { api } from '../api';
 import { IconStar } from './problem/ListMenu';
+import { nextStep } from '../roadmap';
 import { TAGS, type TagId } from '../../../core/tags';
 import type { Difficulty, ProblemStatus, ProblemSummary } from '../../../shared/api';
 import { DifficultyText, IconSearch, IconShuffle, Select, StatusIcon, TagChip, cx } from '../components/ui';
@@ -109,6 +110,32 @@ function DailyCard() {
   );
 }
 
+function RoadmapCard() {
+  const topics = useApp((s) => s.roadmap);
+  const problems = useApp((s) => s.problems);
+  const next = nextStep(topics, problems);
+  if (!next) return null;
+  const p = problems.find((x) => x.slug === next.slug);
+  if (!p) return null;
+  return (
+    <div className="mb-4 flex items-center gap-4 rounded-xl border border-line bg-panel px-5 py-3" data-testid="roadmap-card">
+      <div className="min-w-0 flex-1 text-sm">
+        <span className="text-muted">Roadmap · </span>
+        <a href={href({ name: 'topic', id: next.topic.id })} className="text-muted hover:text-fg">
+          {next.topic.title}
+        </a>
+        <span className="text-muted"> · next: </span>
+        <a href={href({ name: 'problem', slug: p.slug })} className="font-medium hover:underline">
+          {p.id}. {p.title}
+        </a>
+      </div>
+      <a href={href({ name: 'roadmap' })} className="text-xs text-accent hover:underline">
+        Open the roadmap →
+      </a>
+    </div>
+  );
+}
+
 function SetupHint() {
   // select the stable array from the store; a selector that builds a new array would re-render forever
   const toolchains = useApp((s) => s.toolchains);
@@ -163,6 +190,7 @@ export function ProblemList() {
         <h1 className="mb-5 text-2xl font-semibold tracking-tight">Problems</h1>
         <SetupHint />
         <DailyCard />
+        <RoadmapCard />
         <Progress problems={problems} />
 
         <div className="mb-3 flex flex-wrap items-center gap-2">

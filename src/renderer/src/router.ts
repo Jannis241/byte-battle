@@ -8,17 +8,21 @@ export type Route =
   | { name: 'learn' }
   | { name: 'guide'; id: string }
   | { name: 'plan'; id: string }
+  | { name: 'roadmap' }
+  | { name: 'topic'; id: string }
   | { name: 'mock' }
   | { name: 'playground' }
   | { name: 'problem'; slug: string };
 
-const SIMPLE = ['setup', 'session', 'stats', 'learn', 'mock', 'playground'] as const;
+const SIMPLE = ['setup', 'session', 'stats', 'learn', 'mock', 'playground', 'roadmap'] as const;
 
 function parse(hash: string): Route {
   const m = /^#\/problems\/([a-z0-9-]+)$/.exec(hash);
   if (m) return { name: 'problem', slug: m[1]! };
   const g = /^#\/learn\/(guide|plan)\/([a-z0-9-]+)$/.exec(hash);
   if (g) return g[1] === 'guide' ? { name: 'guide', id: g[2]! } : { name: 'plan', id: g[2]! };
+  const t = /^#\/roadmap\/([a-z0-9-]+)$/.exec(hash);
+  if (t) return { name: 'topic', id: t[1]! };
   for (const name of SIMPLE) if (hash === `#/${name}`) return { name };
   return { name: 'list' };
 }
@@ -45,6 +49,8 @@ export function href(route: Route): string {
       return `#/learn/guide/${route.id}`;
     case 'plan':
       return `#/learn/plan/${route.id}`;
+    case 'topic':
+      return `#/roadmap/${route.id}`;
     case 'list':
       return '#/';
     default:

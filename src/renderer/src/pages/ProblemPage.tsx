@@ -10,6 +10,7 @@ import { activeMockFor, useMock } from '../mock';
 import { ListMenu } from './problem/ListMenu';
 import { DebugPanel } from './problem/DebugPanel';
 import { breakpointLines, useDebug } from '../debug';
+import { nextStep, topicOf } from '../roadmap';
 import { NotesTab } from './problem/NotesTab';
 import { peerNameOf, roleOf, useCollab } from '../collab/store';
 import { CodeEditor } from '../components/CodeEditor';
@@ -24,6 +25,53 @@ import { DescriptionTab, type HintAccess } from './problem/DescriptionTab';
 import { EditorialTab } from './problem/EditorialTab';
 import { SubmissionView } from './problem/SubmissionView';
 import { SubmissionsTab } from './problem/SubmissionsTab';
+
+/** Where this problem sits in the roadmap. */
+function TopicChip({ slug }: { slug: string }) {
+  const topics = useApp((s) => s.roadmap);
+  const problems = useApp((s) => s.problems);
+  const topic = topicOf(topics, slug);
+  if (!topic) return null;
+  const solved = topic.slugs.filter((s) => problems.find((p) => p.slug === s)?.status === 'solved').length;
+  return (
+    <a
+      href={href({ name: 'topic', id: topic.id })}
+      className="ml-1 rounded-full border border-line px-2.5 py-0.5 text-xs text-muted hover:border-accent/60 hover:text-fg"
+      title="This problem's topic in the roadmap"
+      data-testid="topic-chip"
+    >
+      {topic.title} · {solved}/{topic.slugs.length}
+    </a>
+  );
+}
+
+/** After an accepted submission: the next unsolved problem of the same topic (or the roadmap's next step). */
+function NextInTopic({ slug }: { slug: string }) {
+  const topics = useApp((s) => s.roadmap);
+  const problems = useApp((s) => s.problems);
+  const topic = topicOf(topics, slug);
+  const unsolved = (s: string) => s !== slug && problems.find((p) => p.slug === s)?.status !== 'solved';
+  const sameTopic = topic?.slugs.find(unsolved);
+  const step = sameTopic ? { slug: sameTopic, label: `Next in ${topic!.title}` } : (() => {
+    const n = nextStep(topics, problems);
+    return n && n.slug !== slug ? { slug: n.slug, label: `Next on the roadmap · ${n.topic.title}` } : null;
+  })();
+  if (!step) return null;
+  const p = problems.find((x) => x.slug === step.slug);
+  if (!p) return null;
+  return (
+    <a
+      href={href({ name: 'problem', slug: step.slug })}
+      className="mb-4 flex items-center justify-between rounded-lg border border-accent/40 bg-accent-soft px-4 py-2.5 text-sm hover:brightness-110"
+      data-testid="next-in-topic"
+    >
+      <span>
+        <span className="text-accent">{step.label}:</span> <span className="font-medium">{p.id}. {p.title}</span>
+      </span>
+      <span className="text-accent">→</span>
+    </a>
+  );
+}
 
 type LeftTab = 'description' | 'editorial' | 'submissions' | 'notes' | 'result';
 
@@ -433,6 +481,7 @@ export function ProblemPage({ slug }: { slug: string }) {
           <IconChevronRight />
         </button>
         <ListMenu slug={slug} />
+        <TopicChip slug={slug} />
         {pair && (
           <span className="ml-2 inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-2.5 py-0.5 text-xs text-accent" data-testid="pair-badge">
             <span className="h-1.5 w-1.5 rounded-full bg-accent" />
@@ -484,6 +533,7 @@ export function ProblemPage({ slug }: { slug: string }) {
                 {activeTab === 'notes' && <NotesTab slug={slug} />}
                 {activeTab === 'result' && submission && (
                   <div className="px-5 py-4">
+                    {submission.verdict === 'accepted' && !timed && <NextInTopic slug={slug} />}
                     {/* no measurements during a battle: they would slow down the judge */}
                     <SubmissionView s={submission} analysis={!timed} />
                   </div>

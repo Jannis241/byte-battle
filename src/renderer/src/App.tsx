@@ -10,6 +10,7 @@ import { SessionPage } from './pages/SessionPage';
 import { StatsPage } from './pages/StatsPage';
 import { GuidePage, LearnPage, PlanPage } from './pages/LearnPage';
 import { MockPage } from './pages/MockPage';
+import { RoadmapPage, TopicPage } from './pages/RoadmapPage';
 import { PlaygroundPage } from './pages/PlaygroundPage';
 import { useMock } from './mock';
 import { useDebug } from './debug';
@@ -51,6 +52,10 @@ export function App() {
           <SessionPage />
         ) : route.name === 'stats' ? (
           <StatsPage />
+        ) : route.name === 'roadmap' ? (
+          <RoadmapPage />
+        ) : route.name === 'topic' ? (
+          <TopicPage id={route.id} />
         ) : route.name === 'learn' ? (
           <LearnPage />
         ) : route.name === 'plan' ? (

@@ -3,7 +3,8 @@
  * small header). Both are compiled into the main bundle.
  */
 
-import type { LearnGuide, StudyPlan } from '../shared/api';
+import type { LearnGuide, RoadmapTopic, StudyPlan } from '../shared/api';
+import roadmapFile from '../../content/roadmap.json';
 import { TAGS } from '../core/tags';
 
 const planFiles = import.meta.glob<StudyPlan>('../../content/plans/*.json', { eager: true, import: 'default' });
@@ -53,4 +54,25 @@ export function learnGuides(): LearnGuide[] {
   return Object.keys(guideFiles)
     .sort((a, b) => order(a).localeCompare(order(b)))
     .map((f) => parseGuide(order(f).replace(/^\d+-/, '').replace(/\.md$/, ''), guideFiles[f]!));
+}
+
+/** Roadmap topics with their level (rows of the drawing); checks that the prerequisites form a DAG. */
+export function roadmap(): RoadmapTopic[] {
+  const topics = (roadmapFile as { topics: Omit<RoadmapTopic, 'level'>[] }).topics;
+  const byId = new Map(topics.map((t) => [t.id, t]));
+  const level = new Map<string, number>();
+  const visiting = new Set<string>();
+  const depth = (id: string): number => {
+    const known = level.get(id);
+    if (known !== undefined) return known;
+    if (visiting.has(id)) throw new Error(`roadmap: cycle through ${id}`);
+    const t = byId.get(id);
+    if (!t) throw new Error(`roadmap: unknown topic ${id}`);
+    visiting.add(id);
+    const d = t.prerequisites.length === 0 ? 0 : 1 + Math.max(...t.prerequisites.map(depth));
+    visiting.delete(id);
+    level.set(id, d);
+    return d;
+  };
+  return topics.map((t) => ({ ...t, level: depth(t.id) }));
 }

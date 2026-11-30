@@ -1,5 +1,14 @@
 import { create } from 'zustand';
-import { DEFAULT_SETTINGS, type Lang, type LspStatus, type ProblemListInfo, type ProblemSummary, type Settings, type ToolchainInfo } from '../../shared/api';
+import {
+  DEFAULT_SETTINGS,
+  type Lang,
+  type LspStatus,
+  type ProblemListInfo,
+  type ProblemSummary,
+  type RoadmapTopic,
+  type Settings,
+  type ToolchainInfo,
+} from '../../shared/api';
 import { api } from './api';
 import { onLanguageServerStatus } from './lsp';
 
@@ -11,6 +20,8 @@ interface AppState {
   lsp: Partial<Record<Lang, LspStatus>>;
   /** Favorites and the person's own problem lists. */
   lists: ProblemListInfo[];
+  /** The learning roadmap (topics with their problems). */
+  roadmap: RoadmapTopic[];
   init(): Promise<void>;
   refreshProblems(): Promise<void>;
   refreshLists(): Promise<void>;
@@ -30,12 +41,13 @@ export const useApp = create<AppState>((set) => ({
   problems: [],
   lsp: {},
   lists: [],
+  roadmap: [],
 
   async init() {
     onLanguageServerStatus((status) => set((st) => ({ lsp: { ...st.lsp, [status.lang]: status } })));
-    const [settings, problems, lists] = await Promise.all([api.getSettings(), api.listProblems(), api.lists()]);
+    const [settings, problems, lists, roadmap] = await Promise.all([api.getSettings(), api.listProblems(), api.lists(), api.roadmap()]);
     applyTheme(settings.theme);
-    set({ settings, problems, lists, ready: true });
+    set({ settings, problems, lists, roadmap, ready: true });
     // toolchain detection can take a moment; the UI does not wait for it
     void api.toolchains().then((toolchains) => set({ toolchains }));
   },

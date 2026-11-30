@@ -222,6 +222,7 @@ export function TopBar() {
         </a>
         {(
           [
+            ['roadmap', 'Roadmap'],
             ['learn', 'Learn'],
             ['mock', 'Mock'],
             ['playground', 'Playground'],
@@ -232,7 +233,9 @@ export function TopBar() {
             href={href({ name })}
             className={cx(
               'rounded-md px-2.5 py-1.5 text-sm',
-              route.name === name || (name === 'learn' && (route.name === 'guide' || route.name === 'plan')) ? 'text-fg' : 'text-muted hover:text-fg',
+              route.name === name || (name === 'learn' && (route.name === 'guide' || route.name === 'plan')) || (name === 'roadmap' && route.name === 'topic')
+                ? 'text-fg'
+                : 'text-muted hover:text-fg',
             )}
             data-testid={`nav-${name}`}
           >

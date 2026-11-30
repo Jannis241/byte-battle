@@ -264,6 +264,19 @@ export interface LearnGuide {
   slugs: string[];
 }
 
+export interface RoadmapTopic {
+  id: string;
+  title: string;
+  summary: string;
+  prerequisites: string[];
+  /** id of the topic guide */
+  guide?: string;
+  /** Problems from easy to hard */
+  slugs: string[];
+  /** Row in the roadmap: the length of the longest prerequisite chain. */
+  level: number;
+}
+
 export interface ProgramRequest {
   lang: Lang;
   code: string;
@@ -415,6 +428,7 @@ export interface BBApi {
   daily(): Promise<DailyInfo>;
   badges(): Promise<Badge[]>;
   studyPlans(): Promise<StudyPlan[]>;
+  roadmap(): Promise<RoadmapTopic[]>;
   learnGuides(): Promise<LearnGuide[]>;
   startMock(config: MockConfig): Promise<MockSession>;
   /** Finishes a mock interview (also when its time ran out) and evaluates it. */
@@ -519,6 +533,7 @@ export const IPC = {
   daily: 'daily:get',
   badges: 'badges:get',
   studyPlans: 'content:plans',
+  roadmap: 'content:roadmap',
   learnGuides: 'content:learn',
   startMock: 'mock:start',
   finishMock: 'mock:finish',

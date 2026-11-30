@@ -14,7 +14,7 @@ import type { SessionManager } from './net/manager';
 import type { Insights } from './insights';
 import { readBackup, writeBackup } from './backup';
 import type { DebugManager } from './debug/manager';
-import { learnGuides, studyPlans } from './content';
+import { learnGuides, roadmap, studyPlans } from './content';
 
 export interface Services {
   problems: ProblemStore;
@@ -272,6 +272,11 @@ export function createApi(s: Services): InvokeApi {
     async studyPlans() {
       const known = new Set(s.problems.all().map((p) => p.slug));
       return studyPlans().map((p) => ({ ...p, sections: p.sections.map((sec) => ({ ...sec, slugs: sec.slugs.filter((x) => known.has(x)) })) }));
+    },
+
+    async roadmap() {
+      const known = new Set(s.problems.all().map((p) => p.slug));
+      return roadmap().map((t) => ({ ...t, slugs: t.slugs.filter((x) => known.has(x)) }));
     },
 
     async learnGuides() {
