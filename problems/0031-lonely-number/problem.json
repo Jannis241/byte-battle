@@ -1,0 +1,27 @@
+{
+  "id": 31,
+  "slug": "lonely-number",
+  "title": "Lonely Number",
+  "difficulty": "easy",
+  "tags": ["array", "bit-manipulation"],
+  "function": {
+    "name": "lonelyNumber",
+    "params": [{ "name": "nums", "type": "int[]" }],
+    "returns": "int"
+  },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    {
+      "input": { "nums": [4, 7, 2, 7, 4] },
+      "explanation": "4 and 7 appear twice; 2 is alone."
+    },
+    { "input": { "nums": [-9] } },
+    { "input": { "nums": [0, 5, 5] } }
+  ],
+  "hints": [
+    "Counting with a hash map works in linear time but needs memory for every value.",
+    "What is x XOR x? And x XOR 0?",
+    "XOR all numbers together: the pairs cancel each other, whatever their order."
+  ],
+  "validation": { "bruteMustTle": true }
+}

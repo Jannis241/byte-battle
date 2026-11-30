@@ -1,0 +1,33 @@
+{
+  "id": 34,
+  "slug": "common-thread",
+  "title": "Common Thread",
+  "difficulty": "medium",
+  "tags": ["string", "dynamic-programming"],
+  "function": {
+    "name": "commonThread",
+    "params": [
+      { "name": "a", "type": "string" },
+      { "name": "b", "type": "string" }
+    ],
+    "returns": "int"
+  },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    {
+      "input": { "a": "marble", "b": "tumble" },
+      "explanation": "\"mble\" can be read in both strings by skipping letters (m-a-r-b-l-e and t-u-m-b-l-e). No common subsequence is longer."
+    },
+    {
+      "input": { "a": "abc", "b": "xyz" },
+      "explanation": "The strings share no letter."
+    },
+    { "input": { "a": "same", "b": "same" } }
+  ],
+  "hints": [
+    "A subsequence keeps the order but may skip characters. Trying all subsequences of one string is exponential.",
+    "Let best[i][j] be the answer for the first i characters of a and the first j characters of b.",
+    "If a[i-1] == b[j-1] the pair extends best[i-1][j-1]; otherwise one of the two last characters is not used: best[i][j] = max(best[i-1][j], best[i][j-1])."
+  ],
+  "validation": { "bruteMustTle": true }
+}

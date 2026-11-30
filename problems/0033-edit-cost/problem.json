@@ -1,0 +1,36 @@
+{
+  "id": 33,
+  "slug": "edit-cost",
+  "title": "Edit Cost",
+  "difficulty": "hard",
+  "tags": ["string", "dynamic-programming"],
+  "function": {
+    "name": "editCost",
+    "params": [
+      { "name": "source", "type": "string" },
+      { "name": "target", "type": "string" }
+    ],
+    "returns": "int"
+  },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    {
+      "input": { "source": "garden", "target": "danger" },
+      "explanation": "Replace g → d, r → n, d → g and n → r: four replacements. No sequence of three edits works."
+    },
+    {
+      "input": { "source": "spark", "target": "park" },
+      "explanation": "Delete the s."
+    },
+    {
+      "input": { "source": "", "target": "abc" },
+      "explanation": "Insert all three characters."
+    }
+  ],
+  "hints": [
+    "Trying all edit sequences explodes. Think about the last characters of both strings.",
+    "Let cost[i][j] be the fewest edits that turn the first i characters of source into the first j characters of target.",
+    "If source[i-1] == target[j-1] the last characters match for free; otherwise take 1 + the cheapest of insert (cost[i][j-1]), delete (cost[i-1][j]) and replace (cost[i-1][j-1])."
+  ],
+  "validation": { "bruteMustTle": true }
+}

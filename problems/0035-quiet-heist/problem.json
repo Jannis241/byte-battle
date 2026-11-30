@@ -1,0 +1,30 @@
+{
+  "id": 35,
+  "slug": "quiet-heist",
+  "title": "Quiet Heist",
+  "difficulty": "medium",
+  "tags": ["array", "dynamic-programming"],
+  "function": {
+    "name": "quietHeist",
+    "params": [{ "name": "loot", "type": "int[]" }],
+    "returns": "int"
+  },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    {
+      "input": { "loot": [6, 1, 2, 9, 4] },
+      "explanation": "Take houses 0 and 3: 6 + 9 = 15. Taking 0, 2 and 4 gives only 12."
+    },
+    {
+      "input": { "loot": [5, 5] },
+      "explanation": "The two houses are neighbours – only one of them."
+    },
+    { "input": { "loot": [0, 3, 0, 0, 3] } }
+  ],
+  "hints": [
+    "Trying every allowed set of houses is exponential.",
+    "Look at the last house: either it is taken – then its neighbour is not – or it is not taken.",
+    "best[i] = max(best[i-1], best[i-2] + loot[i]). Only the last two values are needed."
+  ],
+  "validation": { "bruteMustTle": true }
+}

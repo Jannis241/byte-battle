@@ -1,0 +1,26 @@
+{
+  "id": 32,
+  "slug": "bit-tally",
+  "title": "Bit Tally",
+  "difficulty": "easy",
+  "tags": ["bit-manipulation", "dynamic-programming"],
+  "function": {
+    "name": "bitTally",
+    "params": [{ "name": "n", "type": "int" }],
+    "returns": "int[]"
+  },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    {
+      "input": { "n": 5 },
+      "explanation": "In binary: 0 = 0, 1 = 1, 2 = 10, 3 = 11, 4 = 100, 5 = 101."
+    },
+    { "input": { "n": 0 } },
+    { "input": { "n": 8 } }
+  ],
+  "hints": [
+    "Counting the bits of every number on its own is fine – but there is a neat shortcut.",
+    "How does the binary form of x relate to the binary form of x / 2?",
+    "x has the same bits as x >> 1, plus its lowest bit: tally[x] = tally[x >> 1] + (x & 1)."
+  ]
+}
