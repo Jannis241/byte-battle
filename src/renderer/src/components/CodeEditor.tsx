@@ -1,6 +1,8 @@
 import { initVimMode } from 'monaco-vim';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Lang } from '../../../shared/api';
+import type { Role } from '../../../shared/collab';
+import { bindEditor, setPeerLabel } from '../collab/yjs';
 import { ensureLanguageServer } from '../lsp';
 import { getModel, monaco, setTheme } from '../monaco';
 import { cx } from './ui';
@@ -17,6 +19,10 @@ interface Props {
   onChange: (code: string) => void;
   onRun: () => void;
   onSubmit: () => void;
+  /** Blocks typing, with the reason shown when someone tries. */
+  readOnly?: string | false;
+  /** Pair programming: edit together with the partner. */
+  shared?: { role: Role; peerName: string; epoch: number; onDocReady: (key: string) => void };
 }
 
 declare global {
@@ -26,13 +32,14 @@ declare global {
   }
 }
 
-export function CodeEditor({ slug, lang, initial, fontSize, theme, vimMode, languageServer, onChange, onRun, onSubmit }: Props) {
+export function CodeEditor({ slug, lang, initial, fontSize, theme, vimMode, languageServer, onChange, onRun, onSubmit, readOnly, shared }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const status = useRef<HTMLDivElement>(null);
   const editor = useRef<monaco.editor.IStandaloneCodeEditor | null>(null);
   const viewStates = useRef(new Map<string, monaco.editor.ICodeEditorViewState | null>());
-  const callbacks = useRef({ onChange, onRun, onSubmit });
-  callbacks.current = { onChange, onRun, onSubmit };
+  const callbacks = useRef({ onChange, onRun, onSubmit, onDocReady: shared?.onDocReady });
+  callbacks.current = { onChange, onRun, onSubmit, onDocReady: shared?.onDocReady };
+  const [waiting, setWaiting] = useState(false);
 
   useEffect(() => {
     const e = monaco.editor.create(host.current!, {
@@ -84,6 +91,26 @@ export function CodeEditor({ slug, lang, initial, fontSize, theme, vimMode, lang
     }
     e.focus();
   }, [slug, lang, initial]);
+
+  // pair programming: bind the visible model to the shared document
+  const sharedRole = shared?.role;
+  const sharedEpoch = shared?.epoch;
+  useEffect(() => {
+    const e = editor.current;
+    if (!e || !sharedRole) return;
+    const key = `${slug}/${lang}`;
+    const binding = bindEditor(e, getModel(slug, lang, initial), key, sharedRole, () => callbacks.current.onDocReady?.(key), setWaiting);
+    return () => binding.dispose();
+  }, [slug, lang, initial, sharedRole, sharedEpoch]);
+
+  useEffect(() => {
+    if (shared?.peerName) setPeerLabel(shared.peerName);
+  }, [shared?.peerName]);
+
+  useEffect(() => {
+    const reason = readOnly || (waiting ? 'Waiting for the shared code…' : '');
+    editor.current?.updateOptions({ readOnly: !!reason, readOnlyMessage: reason ? { value: reason } : undefined });
+  }, [readOnly, waiting]);
 
   useEffect(() => {
     editor.current?.updateOptions({ fontSize, lineHeight: Math.round(fontSize * 1.55) });

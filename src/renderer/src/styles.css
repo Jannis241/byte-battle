@@ -220,3 +220,28 @@ body {
     font: inherit;
   }
 }
+
+/* pair programming: the partner's cursor and selection (the name comes from a generated rule) */
+.bb-peer-caret {
+  position: relative;
+  border-left: 2px solid #f97316;
+  margin-left: -1px;
+}
+.bb-peer-caret::after {
+  position: absolute;
+  bottom: 100%;
+  left: -2px;
+  z-index: 20;
+  padding: 0 4px;
+  border-radius: 3px 3px 3px 0;
+  background: #f97316;
+  color: #fff;
+  font-family: var(--font-sans);
+  font-size: 10px;
+  line-height: 1.5;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.bb-peer-selection {
+  background: rgba(249, 115, 22, 0.25);
+}

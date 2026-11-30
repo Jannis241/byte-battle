@@ -32,7 +32,11 @@ export default defineConfig({
     build: {
       // bundle everything (zod, core, problem generators) so the packaged app needs no node_modules
       externalizeDeps: false,
-      rolldownOptions: { input: { index: resolve('src/main/index.ts') } },
+      rolldownOptions: {
+        input: { index: resolve('src/main/index.ts') },
+        // optional native speed-ups of ws; it falls back to JavaScript when they are missing
+        external: ['bufferutil', 'utf-8-validate'],
+      },
     },
   },
   preload: {

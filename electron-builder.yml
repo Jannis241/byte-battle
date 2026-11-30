@@ -38,6 +38,11 @@ mac:
   identity: '-'
   # the hardened runtime is only needed for notarization and breaks ad-hoc signed apps
   hardenedRuntime: false
+  # macOS asks for permission before an app may use the local network (finding and joining sessions)
+  extendInfo:
+    NSLocalNetworkUsageDescription: Byte Battle finds and connects to sessions of other players in your local network.
+    NSBonjourServices:
+      - _bytebattle._tcp
 
 dmg:
   artifactName: Byte-Battle-${version}-mac-${arch}.${ext}

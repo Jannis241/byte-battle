@@ -100,9 +100,11 @@ export function Button({
   title,
   className,
   testId,
+  type = 'button',
 }: {
   children: ReactNode;
   onClick?: () => void;
+  type?: 'button' | 'submit';
   variant?: 'default' | 'primary' | 'ghost' | 'success';
   disabled?: boolean;
   title?: string;
@@ -117,7 +119,7 @@ export function Button({
   }[variant];
   return (
     <button
-      type="button"
+      type={type}
       onClick={onClick}
       disabled={disabled}
       title={title}

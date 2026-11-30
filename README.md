@@ -4,7 +4,11 @@ Coding practice and battle app for macOS, Windows and Linux – Python, Rust and
 
 ## Status
 
-Phase 2: desktop app with problem list, problem page, Monaco editor (Vim mode, IntelliSense via Pyright / rust-analyzer / clangd), run and submit, submissions, drafts, settings and a setup assistant; 20 original problems. Next: phase 3 (pair programming and battles over the LAN).
+Phase 3: desktop app with problem list, problem page, Monaco editor (Vim mode, IntelliSense via Pyright / rust-analyzer / clangd), run and submit, submissions, drafts, settings and a setup assistant; 20 original problems. **Together** (LAN): host/join with a 6-digit code (sessions are found automatically via Bonjour/mDNS or joined by address), encrypted connection, chat, a shared editor with the partner's cursor, shared run results, interview mode, and battles (countdown, time limit, rounds, penalties, live progress, both solutions afterwards, history). Next: phase 4 (analysis).
+
+### Trying "Together" on one computer
+
+Start two instances with separate data folders, e.g. `BB_USER_DATA=/tmp/bb-a npm start` and `BB_USER_DATA=/tmp/bb-b npm start` (after `npm run build`). Host in one, then join in the other with address `127.0.0.1`, the port shown under the code and the code.
 
 ## Requirements (development)
 
@@ -43,8 +47,12 @@ native/bb-run/      Rust helper: runs a program with time/memory/output limits, 
 src/core/           problem format, type system, code generators, encoders, runner, judging
   codegen/          starter code and test harness per language
 src/main/           Electron main process: problem store, judge, SQLite store, IPC
+  lsp/              language server bridge
+  net/              LAN sessions: encrypted WebSocket transport, mDNS discovery
+  setup/            setup assistant (downloads, self-test)
 src/preload/        bridge between main process and UI
 src/renderer/       React UI (problem list, problem page, Monaco editor)
+  src/collab/       session state, shared editor (Yjs), chat, battle bar
 src/shared/         types and helpers shared by main process and UI
 tools/              gen-tests, validate, stage-native, make-icon
 tests/              vitest suites

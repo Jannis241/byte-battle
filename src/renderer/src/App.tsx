@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react';
 import { errorMessage } from './api';
+import { ChatDock, Toaster } from './collab/Chat';
+import { useCollab } from './collab/store';
 import { TopBar } from './components/TopBar';
 import { IconSpinner } from './components/ui';
 import { ProblemList } from './pages/ProblemList';
 import { ProblemPage } from './pages/ProblemPage';
+import { SessionPage } from './pages/SessionPage';
 import { SetupPage } from './pages/SetupPage';
 import { useRoute } from './router';
 import { useApp } from './store';
@@ -15,7 +18,9 @@ export function App() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    init().catch((e: unknown) => setError(errorMessage(e)));
+    init()
+      .then(() => useCollab.getState().init())
+      .catch((e: unknown) => setError(errorMessage(e)));
   }, [init]);
 
   return (
@@ -32,10 +37,18 @@ export function App() {
           <ProblemPage key={route.slug} slug={route.slug} />
         ) : route.name === 'setup' ? (
           <SetupPage />
+        ) : route.name === 'session' ? (
+          <SessionPage />
         ) : (
           <ProblemList />
         )}
       </main>
+      {ready && (
+        <>
+          <ChatDock />
+          <Toaster />
+        </>
+      )}
     </div>
   );
 }

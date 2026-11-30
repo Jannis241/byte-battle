@@ -61,6 +61,7 @@ Pyright und rust-analyzer werden mit der App ausgeliefert. clangd ist pro System
 - Gemeinsame Aufgabe und Sprache, Chat, beide sehen die Run/Submit-Ergebnisse.
 - **Interview-Modus:** Eine Person ist Interviewer, sieht Lösung und Hinweise und kann Hinweise freigeben.
 - **Sicherheit:** Code läuft **nur auf dem Rechner, auf dem jemand „Run“ klickt**. Die andere Person kann nie Code auf deinem Rechner starten. Die Verbindung wird mit einem Schlüssel verschlüsselt, der aus dem Join-Code abgeleitet wird.
+- **Umsetzung (Phase 3):** WebSocket-Server im Main-Prozess (zufälliger Port), Bonjour-Dienst `_bytebattle._tcp`. Der Schlüssel entsteht per scrypt aus Code und Salt, jede Nachricht ist mit AES-256-GCM verschlüsselt und authentifiziert. Nach 5 falschen Codes wird eine Minute lang niemand angenommen. Es gibt höchstens einen Gast. Der Host besitzt das gemeinsame Dokument (ein Y.Text pro Aufgabe und Sprache). Der Gast bearbeitet den Code des Hosts und speichert dabei keine eigenen Entwürfe.
 
 ### 2.6 Battle-Modus: gegeneinander auf Zeit (LAN)
 - **Battle erstellen:** Der Host wählt eine Aufgabe (oder zufällig nach Schwierigkeit/Thema), das Zeitlimit (z. B. 10 / 20 / 30 / 45 min) und die Rundenzahl (1, Best of 3, Best of 5). Jeder Spieler wählt seine Programmiersprache selbst.
@@ -71,6 +72,7 @@ Pyright und rust-analyzer werden mit der App ausgeliefert. clangd ist pro System
 - **Nach dem Battle:** beide Lösungen nebeneinander mit Laufzeit, Speicher und Komplexität, Revanche-Button
 - **Bilanz:** Battle-Historie, Siege/Niederlagen pro Gegner
 - **Fairness:** Jede App meldet ihre eigenen Ergebnisse. Das ist für Freunde gedacht und kein Schutz gegen absichtliche Manipulation.
+- **Umsetzung (Phase 3):** Der Host ist Schiedsrichter, und alle Zeiten laufen auf seiner Uhr (der Gast gleicht seine Uhr per Ping/Pong ab). Eine Einsendung zählt ab dem Moment, in dem sie gestartet wurde. So verliert ein langsamerer Rechner beim Bewerten keine Zeit. Eine Runde ist entschieden, sobald der Gegner das Ergebnis nicht mehr schlagen kann. Gestartete Einsendungen werden dabei abgewartet. Battle-Runden beginnen mit dem Startcode und lassen die Entwürfe unangetastet. Die Komplexität im Vergleich folgt mit Phase 4.
 
 ### 2.7 Nicht enthalten
 | Was | Warum |

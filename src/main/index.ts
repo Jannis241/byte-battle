@@ -9,6 +9,7 @@ import { Store } from './db';
 import { EVENTS, IPC, type SetupProgress } from '../shared/api';
 import { createApi, parseLang, registerIpc } from './ipc';
 import { LspManager } from './lsp/manager';
+import { SessionManager } from './net/manager';
 import { Judge } from './judge';
 import { appPaths } from './paths';
 import { ProblemStore } from './problems';
@@ -87,7 +88,13 @@ async function start(): Promise<void> {
       for (const w of BrowserWindow.getAllWindows()) w.webContents.send(EVENTS.setupProgress, p);
     },
   };
-  registerIpc(createApi({ problems, store, judge, toolchains, setup }));
+  const session = new SessionManager(
+    () => store.getSettings().displayName,
+    (event) => {
+      for (const w of BrowserWindow.getAllWindows()) w.webContents.send(EVENTS.session, event);
+    },
+  );
+  registerIpc(createApi({ problems, store, judge, toolchains, setup, session }));
 
   const lsp = new LspManager({
     root: paths.lspRoot,
@@ -105,6 +112,7 @@ async function start(): Promise<void> {
 
   void toolchains(); // warm up detection while the window loads
   app.on('before-quit', () => {
+    session.destroy();
     lsp.stopAll();
     store.close();
   });

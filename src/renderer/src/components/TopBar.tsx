@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { LANG_LABEL } from '../../../core/lang';
 import type { Lang } from '../../../shared/api';
+import { useCollab } from '../collab/store';
 import { href, useRoute } from '../router';
 import { useApp } from '../store';
 import { IconList, IconMinus, IconMoon, IconPlus, IconSun, Logo, Select, cx } from './ui';
@@ -126,6 +127,31 @@ function SettingsMenu() {
   );
 }
 
+function TogetherLink({ active }: { active: boolean }) {
+  const session = useCollab((s) => s.session);
+  const battle = useCollab((s) => s.battle);
+  const label =
+    session.status === 'connected'
+      ? battle && (battle.phase === 'playing' || battle.phase === 'countdown')
+        ? `Battle vs ${session.peerName}`
+        : `With ${session.peerName}`
+      : session.status === 'hosting'
+        ? 'Waiting…'
+        : 'Together';
+  return (
+    <a
+      href={href({ name: 'session' })}
+      className={cx('inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm', active ? 'text-fg' : 'text-muted hover:text-fg')}
+      data-testid="nav-together"
+    >
+      {session.status !== 'idle' && (
+        <span className={cx('h-1.5 w-1.5 rounded-full', session.status === 'connected' ? 'bg-ok' : 'animate-pulse bg-warn')} />
+      )}
+      {label}
+    </a>
+  );
+}
+
 export function TopBar() {
   const route = useRoute();
   return (
@@ -146,6 +172,7 @@ export function TopBar() {
           <IconList />
           Problems
         </a>
+        <TogetherLink active={route.name === 'session'} />
         <a
           href={href({ name: 'setup' })}
           className={cx('rounded-md px-2.5 py-1.5 text-sm', route.name === 'setup' ? 'text-fg' : 'text-muted hover:text-fg')}

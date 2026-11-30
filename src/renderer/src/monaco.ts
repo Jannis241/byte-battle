@@ -46,9 +46,27 @@ export function getModel(slug: string, lang: Lang, initial: string): monaco.edit
   if (!m || m.isDisposed()) {
     m = monaco.editor.createModel(initial, MONACO_LANG[lang], monaco.Uri.parse(`inmemory://bb/${slug}/solution.${EXT[lang]}`));
     m.updateOptions({ tabSize: 4, insertSpaces: true });
+    // shared editing exchanges character offsets: both sides must use the same line ends
+    m.setEOL(monaco.editor.EndOfLineSequence.LF);
     models.set(key, m);
   }
   return m;
+}
+
+/** The current text of a model, if it exists. */
+export function peekModel(slug: string, lang: Lang): string | undefined {
+  const m = models.get(`${slug}/${lang}`);
+  return m && !m.isDisposed() ? m.getValue() : undefined;
+}
+
+/** Drops the models of a problem; the next getModel starts from its `initial` text again. */
+export function disposeModels(slug: string): void {
+  for (const [key, m] of models) {
+    if (key.startsWith(`${slug}/`)) {
+      models.delete(key);
+      if (!m.isDisposed()) m.dispose();
+    }
+  }
 }
 
 export function setTheme(theme: 'dark' | 'light'): void {

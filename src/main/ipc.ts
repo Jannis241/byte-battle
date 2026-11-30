@@ -10,6 +10,7 @@ import type { Store } from './db';
 import type { Judge } from './judge';
 import type { ProblemStore } from './problems';
 import { type SetupDeps, runSelfTest, runSetupAction, setupStatus } from './setup';
+import type { SessionManager } from './net/manager';
 
 export interface Services {
   problems: ProblemStore;
@@ -17,6 +18,7 @@ export interface Services {
   judge: Judge;
   toolchains: () => Promise<Toolchains>;
   setup: SetupDeps;
+  session: SessionManager;
 }
 
 const SETUP_ACTIONS: readonly SetupActionId[] = ['install-rust-src', 'install-xcode-tools', 'download-llvm-mingw', 'download-clangd'];
@@ -143,6 +145,55 @@ export function createApi(s: Services): InvokeApi {
 
     async setupTest(l) {
       return runSelfTest(lang(l), s.setup);
+    },
+
+    async sessionState() {
+      return s.session.getState();
+    },
+
+    async sessionHost() {
+      return s.session.host();
+    },
+
+    async sessionJoin(target) {
+      const address = str(target?.address, 'address').trim();
+      const port = Number(target?.port);
+      const code = str(target?.code, 'code').replace(/\s+/g, '');
+      if (!/^[0-9a-fA-F.:]+$/.test(address) && !/^[a-zA-Z0-9.-]+$/.test(address)) throw new Error('Invalid address.');
+      if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('Invalid port.');
+      if (!/^\d{6}$/.test(code)) throw new Error('The code has 6 digits.');
+      return s.session.join(address, port, code);
+    },
+
+    async sessionLeave() {
+      s.session.leave();
+    },
+
+    async sessionSend(data) {
+      return s.session.send(data);
+    },
+
+    async sessionDiscover(on) {
+      s.session.discover(on === true);
+    },
+
+    async saveBattle(record) {
+      if (!record || typeof record !== 'object') throw new Error('invalid battle');
+      const result = record.result;
+      if (result !== 'win' && result !== 'loss' && result !== 'draw') throw new Error('invalid battle result');
+      return s.store.addBattle({
+        opponent: str(record.opponent, 'opponent').slice(0, 40),
+        role: record.role === 'host' ? 'host' : 'guest',
+        config: record.config,
+        rounds: Array.isArray(record.rounds) ? record.rounds : [],
+        result,
+        myWins: Number(record.myWins) || 0,
+        theirWins: Number(record.theirWins) || 0,
+      });
+    },
+
+    async listBattles() {
+      return s.store.listBattles();
     },
   };
 }

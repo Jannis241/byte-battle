@@ -1,9 +1,10 @@
 /** Local data: submissions, code drafts and settings (SQLite, built into Node). */
 
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { DEFAULT_SETTINGS, type Lang, type Settings, type SubmissionDetail, type SubmissionSummary, type Verdict } from '../shared/api';
+import { type BattleRecord, DEFAULT_SETTINGS, type Lang, type Settings, type SubmissionDetail, type SubmissionSummary, type Verdict } from '../shared/api';
 
 const MIGRATIONS: string[] = [
   `CREATE TABLE submissions (
@@ -31,6 +32,17 @@ const MIGRATIONS: string[] = [
      key TEXT PRIMARY KEY,
      value TEXT NOT NULL
    );`,
+  `CREATE TABLE battles (
+     id INTEGER PRIMARY KEY AUTOINCREMENT,
+     opponent TEXT NOT NULL,
+     role TEXT NOT NULL,
+     config TEXT NOT NULL,
+     rounds TEXT NOT NULL,
+     result TEXT NOT NULL,
+     my_wins INTEGER NOT NULL,
+     their_wins INTEGER NOT NULL,
+     created_at INTEGER NOT NULL
+   );`,
 ];
 
 interface SubmissionRow {
@@ -48,6 +60,7 @@ interface SubmissionRow {
 }
 
 export type NewSubmission = Omit<SubmissionDetail, 'id' | 'createdAt'>;
+export type NewBattle = Omit<BattleRecord, 'id' | 'createdAt'>;
 
 export class Store {
   private readonly db: DatabaseSync;
@@ -118,6 +131,44 @@ export class Store {
     return new Map(rows.map((r) => [r.slug, r.solved ? 'solved' : 'attempted']));
   }
 
+  // battles -------------------------------------------------------------------
+
+  addBattle(b: NewBattle): BattleRecord {
+    const createdAt = Date.now();
+    const r = this.db
+      .prepare(
+        `INSERT INTO battles (opponent, role, config, rounds, result, my_wins, their_wins, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      )
+      .run(b.opponent, b.role, JSON.stringify(b.config), JSON.stringify(b.rounds), b.result, b.myWins, b.theirWins, createdAt);
+    return { ...b, id: Number(r.lastInsertRowid), createdAt };
+  }
+
+  listBattles(): BattleRecord[] {
+    const rows = this.db.prepare('SELECT * FROM battles ORDER BY created_at DESC, id DESC').all() as unknown as {
+      id: number;
+      opponent: string;
+      role: string;
+      config: string;
+      rounds: string;
+      result: string;
+      my_wins: number;
+      their_wins: number;
+      created_at: number;
+    }[];
+    return rows.map((r) => ({
+      id: r.id,
+      opponent: r.opponent,
+      role: r.role as BattleRecord['role'],
+      config: JSON.parse(r.config) as BattleRecord['config'],
+      rounds: JSON.parse(r.rounds) as BattleRecord['rounds'],
+      result: r.result as BattleRecord['result'],
+      myWins: r.my_wins,
+      theirWins: r.their_wins,
+      createdAt: r.created_at,
+    }));
+  }
+
   // drafts -------------------------------------------------------------------
 
   loadDraft(slug: string, lang: Lang): string | null {
@@ -171,7 +222,19 @@ function sanitizeSettings(s: Record<string, unknown>): Settings {
   const defaultLang = s.defaultLang === 'rust' || s.defaultLang === 'c' ? s.defaultLang : 'python';
   const vimMode = s.vimMode === true;
   const languageServers = s.languageServers !== false;
-  return { theme, fontSize, defaultLang, vimMode, languageServers };
+  const name = typeof s.displayName === 'string' ? s.displayName.trim().slice(0, 32) : '';
+  const displayName = name || defaultDisplayName();
+  return { theme, fontSize, defaultLang, vimMode, languageServers, displayName };
+}
+
+function defaultDisplayName(): string {
+  try {
+    const user = os.userInfo().username;
+    if (user) return user.charAt(0).toUpperCase() + user.slice(1);
+  } catch {
+    // no user name available
+  }
+  return os.hostname().split('.')[0] || DEFAULT_SETTINGS.displayName;
 }
 
 function toSummary(r: SubmissionRow): SubmissionSummary {

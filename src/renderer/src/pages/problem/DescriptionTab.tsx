@@ -10,26 +10,53 @@ function splitConstraints(md: string): [string, string] {
   return i < 0 ? [md, ''] : [md.slice(0, i), md.slice(i)];
 }
 
-function Hint({ index, text }: { index: number; text: string }) {
+/**
+ * Who may see which hints: everyone (alone), nobody (battle), or – in interview mode –
+ * the candidate only those the interviewer revealed.
+ */
+export type HintAccess =
+  | { kind: 'all' }
+  | { kind: 'hidden' }
+  | { kind: 'candidate'; revealed: number[] }
+  | { kind: 'interviewer'; revealed: number[]; onReveal: (index: number) => void };
+
+function Hint({ index, text, access }: { index: number; text: string; access: HintAccess }) {
   const [open, setOpen] = useState(false);
+  const locked = access.kind === 'candidate' && !access.revealed.includes(index);
+  const revealed = access.kind === 'interviewer' && access.revealed.includes(index);
   return (
     <div className="border-t border-line">
-      <button
-        type="button"
-        onClick={() => setOpen((o) => !o)}
-        className="flex w-full items-center gap-2 py-2.5 text-left text-sm text-muted hover:text-fg"
-        data-testid={`hint-${index + 1}`}
-      >
-        <IconBulb className="text-warn" />
-        Hint {index + 1}
-        <span className={cx('ml-auto text-xs transition', open && 'rotate-90')}>›</span>
-      </button>
-      {open && <Markdown text={text} className="pb-3 text-sm" />}
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          onClick={() => !locked && setOpen((o) => !o)}
+          disabled={locked}
+          className="flex flex-1 items-center gap-2 py-2.5 text-left text-sm text-muted hover:text-fg disabled:cursor-not-allowed disabled:hover:text-muted"
+          data-testid={`hint-${index + 1}`}
+        >
+          <IconBulb className={locked ? 'text-faint' : 'text-warn'} />
+          Hint {index + 1}
+          {locked && <span className="text-xs text-faint">· the interviewer can reveal it</span>}
+          {!locked && <span className={cx('ml-auto text-xs transition', open && 'rotate-90')}>›</span>}
+        </button>
+        {access.kind === 'interviewer' && (
+          <button
+            type="button"
+            disabled={revealed}
+            onClick={() => access.onReveal(index)}
+            className="rounded-md px-2 py-1 text-xs text-accent hover:bg-accent-soft disabled:text-faint disabled:hover:bg-transparent"
+            data-testid={`reveal-hint-${index + 1}`}
+          >
+            {revealed ? 'Revealed' : 'Reveal to candidate'}
+          </button>
+        )}
+      </div>
+      {open && !locked && <Markdown text={text} className="pb-3 text-sm" />}
     </div>
   );
 }
 
-export function DescriptionTab({ problem }: { problem: ProblemDetail }) {
+export function DescriptionTab({ problem, hints = { kind: 'all' } }: { problem: ProblemDetail; hints?: HintAccess }) {
   const [statement, constraints] = splitConstraints(problem.description);
   return (
     <div className="px-5 py-4" data-testid="description">
@@ -79,10 +106,10 @@ export function DescriptionTab({ problem }: { problem: ProblemDetail }) {
         {problem.limits.memoryMb} MB
       </div>
 
-      {problem.hints.length > 0 && (
+      {problem.hints.length > 0 && hints.kind !== 'hidden' && (
         <div className="mt-6 border-b border-line">
           {problem.hints.map((h, i) => (
-            <Hint key={i} index={i} text={h} />
+            <Hint key={i} index={i} text={h} access={hints} />
           ))}
         </div>
       )}
