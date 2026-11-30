@@ -1,0 +1,27 @@
+{
+  "id": 65,
+  "slug": "insert-position",
+  "title": "Insert Position",
+  "difficulty": "easy",
+  "tags": ["array", "binary-search"],
+  "function": {
+    "name": "insertPosition",
+    "params": [
+      { "name": "nums", "type": "int[]" },
+      { "name": "target", "type": "int" }
+    ],
+    "returns": "int"
+  },
+  "complexity": { "time": "O(log n)", "space": "O(1)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    { "input": { "nums": [1, 3, 5, 6], "target": 5 }, "explanation": "5 is at index 2." },
+    { "input": { "nums": [1, 3, 5, 6], "target": 2 }, "explanation": "2 belongs between 1 and 3: index 1." },
+    { "input": { "nums": [1, 3, 5, 6], "target": 7 }, "explanation": "7 goes after everything: index 4." }
+  ],
+  "hints": [
+    "You are looking for the first position whose value is at least target.",
+    "That question is monotone: false, false, …, false, true, …, true. Binary search finds where it flips.",
+    "Search in the half-open range [0, n]; the answer can be n when target is larger than every value."
+  ]
+}

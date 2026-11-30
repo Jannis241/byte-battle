@@ -1,0 +1,24 @@
+{
+  "id": 68,
+  "slug": "mountain-peak",
+  "title": "Mountain Peak",
+  "difficulty": "medium",
+  "tags": ["array", "binary-search"],
+  "function": {
+    "name": "peakIndex",
+    "params": [{ "name": "heights", "type": "int[]" }],
+    "returns": "int"
+  },
+  "complexity": { "time": "O(log n)", "space": "O(1)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    { "input": { "heights": [1, 4, 9, 7, 2] }, "explanation": "The values rise up to 9 at index 2 and fall afterwards." },
+    { "input": { "heights": [0, 10, 5] } },
+    { "input": { "heights": [-3, -1, 2, 6, 8, 3] } }
+  ],
+  "hints": [
+    "The peak is the largest value – but finding it by scanning is O(n).",
+    "Compare heights[mid] with heights[mid + 1]. On which side of the peak is mid if the next value is larger?",
+    "If heights[mid] < heights[mid + 1] you are on the way up and the peak is to the right; otherwise mid is the peak or to its right. Halve the range accordingly."
+  ]
+}

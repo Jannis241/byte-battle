@@ -67,7 +67,13 @@
       "guide": "binary-search",
       "slugs": [
         "sorted-search",
-        "rotation-point"
+        "insert-position",
+        "rotation-point",
+        "matrix-search",
+        "steady-pace",
+        "mountain-peak",
+        "time-store",
+        "split-median"
       ]
     },
     {

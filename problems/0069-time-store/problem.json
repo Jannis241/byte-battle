@@ -1,0 +1,47 @@
+{
+  "id": 69,
+  "slug": "time-store",
+  "title": "Time Store",
+  "difficulty": "medium",
+  "tags": ["hash-table", "string", "binary-search", "design"],
+  "design": {
+    "className": "TimeStore",
+    "init": { "params": [] },
+    "methods": [
+      {
+        "name": "set",
+        "params": [
+          { "name": "key", "type": "string" },
+          { "name": "value", "type": "string" },
+          { "name": "timestamp", "type": "int" }
+        ],
+        "returns": "void"
+      },
+      {
+        "name": "get",
+        "params": [
+          { "name": "key", "type": "string" },
+          { "name": "timestamp", "type": "int" }
+        ],
+        "returns": "string"
+      }
+    ]
+  },
+  "complexity": { "time": "O(log n) per get, O(1) per set", "space": "O(n)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    {
+      "input": {
+        "ops": ["TimeStore", "set", "get", "get", "set", "get", "get", "get"],
+        "args": [[], ["color", "red", 1], ["color", 1], ["color", 3], ["color", "blue", 4], ["color", 4], ["color", 5], ["size", 9]]
+      },
+      "explanation": "At time 3 the latest value of color is still red (set at 1). From time 4 on it is blue. size was never set: \"\"."
+    }
+  ],
+  "hints": [
+    "Keep, for every key, the list of (timestamp, value) pairs in the order they were set.",
+    "Timestamps only grow, so every key's list is sorted by timestamp automatically.",
+    "get(key, t) needs the last entry with timestamp <= t: binary search for the first timestamp > t and step one back."
+  ],
+  "validation": { "bruteMustTle": true }
+}

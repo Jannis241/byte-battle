@@ -1,0 +1,31 @@
+{
+  "id": 67,
+  "slug": "steady-pace",
+  "title": "Steady Pace",
+  "difficulty": "medium",
+  "tags": ["array", "binary-search"],
+  "function": {
+    "name": "minPace",
+    "params": [
+      { "name": "piles", "type": "int[]" },
+      { "name": "hours", "type": "int" }
+    ],
+    "returns": "int"
+  },
+  "complexity": { "time": "O(n log m)", "space": "O(1)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    {
+      "input": { "piles": [3, 6, 7, 11], "hours": 8 },
+      "explanation": "At pace 4 the piles take 1 + 2 + 2 + 3 = 8 hours. At pace 3 they would take 1 + 2 + 3 + 4 = 10 hours – too long."
+    },
+    { "input": { "piles": [30, 11, 23, 4, 20], "hours": 5 }, "explanation": "One pile per hour: the pace must be at least the largest pile, 30." },
+    { "input": { "piles": [30, 11, 23, 4, 20], "hours": 6 } }
+  ],
+  "hints": [
+    "For a given pace you can compute the total time in O(n). Trying every pace from 1 upwards is too slow – the answer can be 10⁹.",
+    "If a pace is fast enough, every faster pace is fast enough too. That monotonic yes/no question is perfect for binary search.",
+    "Search the smallest pace in [1, max(piles)] whose total time is at most hours. The time for one pile is ceil(pile / pace) = (pile + pace − 1) / pace."
+  ],
+  "validation": { "bruteMustTle": true }
+}

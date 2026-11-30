@@ -1,0 +1,27 @@
+{
+  "id": 70,
+  "slug": "split-median",
+  "title": "Split Median",
+  "difficulty": "hard",
+  "tags": ["array", "binary-search", "divide-and-conquer"],
+  "function": {
+    "name": "medianOfTwo",
+    "params": [
+      { "name": "a", "type": "int[]" },
+      { "name": "b", "type": "int[]" }
+    ],
+    "returns": "double"
+  },
+  "complexity": { "time": "O(log min(m, n))", "space": "O(1)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    { "input": { "a": [1, 3], "b": [2] }, "explanation": "Together: 1, 2, 3 – the median is 2." },
+    { "input": { "a": [1, 2], "b": [3, 4] }, "explanation": "Together: 1, 2, 3, 4 – the median is (2 + 3) / 2 = 2.5." },
+    { "input": { "a": [], "b": [7] } }
+  ],
+  "hints": [
+    "Merging both arrays takes O(m + n). The goal is logarithmic time.",
+    "Cut a after i elements and b after j elements with i + j = half of all elements. The cut is right when every value left of it is <= every value right of it.",
+    "Binary-search i in the shorter array; j follows. If a[i − 1] > b[j], i is too large; if b[j − 1] > a[i], i is too small."
+  ]
+}
