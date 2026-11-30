@@ -2,11 +2,12 @@
 
 import { useEffect, useState } from 'react';
 import { LANG_LABEL } from '../../../core/lang';
-import type { Difficulty, Stats } from '../../../shared/api';
+import type { Badge, DailyInfo, Difficulty, Stats } from '../../../shared/api';
 import { api, errorMessage } from '../api';
 import { ActivityHeatmap, LANG_COLOR } from '../components/charts';
 import { DifficultyText, IconSpinner, cx, timeAgo } from '../components/ui';
 import { href } from '../router';
+import { useApp } from '../store';
 
 const card = 'rounded-xl border border-line bg-panel p-5';
 
@@ -32,14 +33,102 @@ function Bar({ ratio, className }: { ratio: number; className: string }) {
   );
 }
 
+function Badges({ badges }: { badges: Badge[] }) {
+  const earned = badges.filter((b) => b.earned).length;
+  return (
+    <div className={cx(card, 'mt-4')} data-testid="badges">
+      <div className="mb-3 flex items-baseline justify-between">
+        <h2 className="text-sm font-semibold">Badges</h2>
+        <span className="text-xs text-faint">
+          {earned} of {badges.length} earned
+        </span>
+      </div>
+      <div className="grid grid-cols-4 gap-3">
+        {badges.map((b) => (
+          <div
+            key={b.id}
+            className={cx('rounded-lg border px-3 py-2.5', b.earned ? 'border-accent/50 bg-accent-soft' : 'border-line bg-panel-2 opacity-70')}
+            title={b.earnedAt ? `Earned ${new Date(b.earnedAt).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}` : undefined}
+            data-testid={`badge-${b.id}`}
+            data-earned={b.earned}
+          >
+            <div className={cx('text-sm font-semibold', b.earned ? 'text-fg' : 'text-muted')}>
+              {b.earned ? '✓ ' : ''}
+              {b.title}
+            </div>
+            <div className="mt-0.5 text-xs text-muted">{b.description}</div>
+            {!b.earned && b.progress && (
+              <div className="mt-2 flex items-center gap-2">
+                <Bar ratio={b.progress.current / b.progress.target} className="bg-accent" />
+                <span className="text-[10px] text-faint tabular-nums">
+                  {b.progress.current}/{b.progress.target}
+                </span>
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** The daily challenges of the last weeks as a calendar (Monday first). */
+function DailyCalendar({ daily }: { daily: DailyInfo }) {
+  const problems = useApp((s) => s.problems);
+  const byDate = new Map(daily.days.map((d) => [d.date, d]));
+  const today = new Date(`${daily.today.date}T12:00:00`);
+  const start = new Date(today);
+  start.setDate(start.getDate() - ((today.getDay() + 6) % 7) - 7 * 5);
+  const cells: Date[] = [];
+  for (let d = new Date(start); d <= today; d.setDate(d.getDate() + 1)) cells.push(new Date(d));
+  const key = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  return (
+    <div className={card} data-testid="daily-calendar">
+      <div className="mb-3 flex items-baseline justify-between">
+        <h2 className="text-sm font-semibold">Daily challenges</h2>
+        <span className="text-xs text-faint">
+          {daily.streak.current}-day streak · longest {daily.streak.longest} · {daily.completed} done
+        </span>
+      </div>
+      <div className="grid grid-cols-7 gap-1.5 text-center text-[10px] text-faint">
+        {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => (
+          <div key={d}>{d}</div>
+        ))}
+        {cells.map((d) => {
+          const k = key(d);
+          const entry = byDate.get(k);
+          const title = entry ? `${problems.find((p) => p.slug === entry.slug)?.title ?? entry.slug} – ${entry.done ? 'done' : 'not solved'}` : 'no challenge';
+          return (
+            <div
+              key={k}
+              title={`${d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}: ${title}`}
+              className={cx(
+                'flex h-7 items-center justify-center rounded-md text-[11px]',
+                entry?.done ? 'bg-ok/20 font-semibold text-ok' : entry ? 'bg-panel-3 text-muted' : 'text-faint',
+                k === daily.today.date && 'ring-1 ring-accent',
+              )}
+            >
+              {d.getDate()}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 export function StatsPage() {
   const [stats, setStats] = useState<Stats | null>(null);
+  const [badges, setBadges] = useState<Badge[]>([]);
+  const [daily, setDaily] = useState<DailyInfo | null>(null);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
     api
       .stats()
       .then(setStats)
       .catch((e: unknown) => setError(errorMessage(e)));
+    void api.badges().then(setBadges);
+    void api.daily().then(setDaily);
   }, []);
 
   if (error) return <div className="p-8 text-bad">{error}</div>;
@@ -124,6 +213,7 @@ export function StatsPage() {
           </div>
 
           <div className="space-y-4">
+            {daily && <DailyCalendar daily={daily} />}
             <div className={card}>
               <h2 className="mb-3 text-sm font-semibold">Languages</h2>
               {activeLangs.length === 0 ? (
@@ -164,6 +254,7 @@ export function StatsPage() {
             </div>
           </div>
         </div>
+        {badges.length > 0 && <Badges badges={badges} />}
       </div>
     </div>
   );

@@ -5,11 +5,14 @@ import type { DesignInput, FunctionInput, TestInput } from '../../../core/signat
 import type { Lang, ProblemDetail, SubmissionDetail } from '../../../shared/api';
 import { inputFieldNames } from '../../../shared/format';
 import { api, errorMessage, isMac } from '../api';
-import { BattleBar, formatClock, useHostClock } from '../collab/BattleBar';
+import { BattleBar, formatClock, useHostClock, useNow } from '../collab/BattleBar';
+import { activeMockFor, useMock } from '../mock';
+import { ListMenu } from './problem/ListMenu';
+import { NotesTab } from './problem/NotesTab';
 import { peerNameOf, roleOf, useCollab } from '../collab/store';
 import { CodeEditor } from '../components/CodeEditor';
 import { SplitPane } from '../components/SplitPane';
-import { Button, IconChevronLeft, IconChevronRight, IconList, IconPlay, IconReset, IconSpinner, IconUpload, Select, Tabs } from '../components/ui';
+import { Button, IconChevronLeft, IconChevronRight, IconList, IconPlay, IconReset, IconSpinner, IconUpload, Select, Tabs, cx } from '../components/ui';
 import { getModel } from '../monaco';
 import { href, navigate } from '../router';
 import { useApp } from '../store';
@@ -20,7 +23,7 @@ import { EditorialTab } from './problem/EditorialTab';
 import { SubmissionView } from './problem/SubmissionView';
 import { SubmissionsTab } from './problem/SubmissionsTab';
 
-type LeftTab = 'description' | 'editorial' | 'submissions' | 'result';
+type LeftTab = 'description' | 'editorial' | 'submissions' | 'notes' | 'result';
 
 const mod = isMac ? '⌘' : 'Ctrl';
 
@@ -109,13 +112,22 @@ export function ProblemPage({ slug }: { slug: string }) {
   const candidate = interview && interviewer !== role;
   const hostClock = useHostClock(battleHere);
   const timeUp = battleHere && hostClock >= battle.startsAt + battle.durationMs;
-  const battleLock: string | false = !battleHere
-    ? false
-    : battle.me.solvedAtMs !== undefined
-      ? 'Solved – waiting for the other player.'
-      : timeUp || battle.phase !== 'playing'
-        ? "Time's up."
-        : false;
+  // mock interview: this problem is part of the running one
+  const mock = useMock((s) => s.current);
+  const mockMine = mock !== null && mock.finishedAt === null && mock.slugs.includes(slug) ? mock : null;
+  const localNow = useNow(mockMine !== null);
+  const mockHere = mockMine !== null && localNow < mockMine.endsAt;
+  /** Battle or mock interview: solutions, hints and old submissions are hidden. */
+  const timed = battleHere || mockMine !== null;
+  const battleLock: string | false = mockMine !== null && !mockHere
+    ? "Time's up."
+    : !battleHere
+      ? false
+      : battle.me.solvedAtMs !== undefined
+        ? 'Solved – waiting for the other player.'
+        : timeUp || battle.phase !== 'playing'
+          ? "Time's up."
+          : false;
   /** Battle rounds start from the starter code and never touch the drafts; a pair guest edits the host's code. */
   const loadedForBattle = useRef(false);
   const skipDrafts = useRef(false);
@@ -134,7 +146,7 @@ export function ProblemPage({ slug }: { slug: string }) {
     setRunState({ status: 'idle' });
     setSubmission(null);
     const b = useCollab.getState().battle;
-    loadedForBattle.current = b !== null && b.slug === slug && (b.phase === 'playing' || b.phase === 'countdown');
+    loadedForBattle.current = (b !== null && b.slug === slug && (b.phase === 'playing' || b.phase === 'countdown')) || activeMockFor(slug) !== null;
     (async () => {
       const p = await api.getProblem(slug);
       const drafts = loadedForBattle.current ? LANGS.map(() => null) : await Promise.all(LANGS.map((l) => api.loadDraft(slug, l)));
@@ -309,11 +321,12 @@ export function ProblemPage({ slug }: { slug: string }) {
 
   // battles hide everything that gives the solution away; so does interview mode for the candidate
   const leftTabs: { id: LeftTab; label: string; testId: string }[] = [{ id: 'description', label: 'Description', testId: 'tab-description' }];
-  if (!battleHere && !candidate) leftTabs.push({ id: 'editorial', label: 'Editorial', testId: 'tab-editorial' });
-  if (!battleHere) leftTabs.push({ id: 'submissions', label: 'Submissions', testId: 'tab-submissions' });
+  if (!timed && !candidate) leftTabs.push({ id: 'editorial', label: 'Editorial', testId: 'tab-editorial' });
+  if (!timed) leftTabs.push({ id: 'submissions', label: 'Submissions', testId: 'tab-submissions' });
+  if (!timed) leftTabs.push({ id: 'notes', label: 'Notes', testId: 'tab-notes' });
   if (submission) leftTabs.push({ id: 'result', label: 'Result', testId: 'tab-submission-result' });
   const activeTab = leftTabs.some((t) => t.id === leftTab) ? leftTab : 'description';
-  const hintAccess: HintAccess = battleHere
+  const hintAccess: HintAccess = timed
     ? { kind: 'hidden' }
     : !interview
       ? { kind: 'all' }
@@ -327,6 +340,16 @@ export function ProblemPage({ slug }: { slug: string }) {
       <div className="flex h-11 flex-none items-center gap-1 px-2">
         {battleHere ? (
           <BattleBar />
+        ) : mockMine ? (
+          <div className="flex items-center gap-4 px-2 text-sm" data-testid="mock-bar">
+            <span className="rounded-md bg-accent-soft px-2 py-0.5 text-xs font-medium text-accent">Mock interview</span>
+            <span className={cx('font-mono text-lg tabular-nums', mockMine.endsAt - localNow < 5 * 60_000 ? 'text-bad' : 'text-fg')}>
+              {mockHere ? formatClock(mockMine.endsAt - localNow) : "Time's up"}
+            </span>
+            <a href={href({ name: 'mock' })} className="text-muted hover:text-fg">
+              All problems of this interview →
+            </a>
+          </div>
         ) : (
           <>
         <a href={href({ name: 'list' })} className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-sm text-muted hover:bg-panel-3 hover:text-fg">
@@ -352,6 +375,7 @@ export function ProblemPage({ slug }: { slug: string }) {
         >
           <IconChevronRight />
         </button>
+        <ListMenu slug={slug} />
         {pair && (
           <span className="ml-2 inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-2.5 py-0.5 text-xs text-accent" data-testid="pair-badge">
             <span className="h-1.5 w-1.5 rounded-full bg-accent" />
@@ -385,10 +409,11 @@ export function ProblemPage({ slug }: { slug: string }) {
                 {activeTab === 'description' && <DescriptionTab problem={problem} hints={hintAccess} />}
                 {activeTab === 'editorial' && <EditorialTab problem={problem} lang={lang} />}
                 {activeTab === 'submissions' && <SubmissionsTab slug={slug} refreshKey={submissionsKey} onLoadCode={loadCode} />}
+                {activeTab === 'notes' && <NotesTab slug={slug} />}
                 {activeTab === 'result' && submission && (
                   <div className="px-5 py-4">
                     {/* no measurements during a battle: they would slow down the judge */}
-                    <SubmissionView s={submission} analysis={!battleHere} />
+                    <SubmissionView s={submission} analysis={!timed} />
                   </div>
                 )}
               </div>

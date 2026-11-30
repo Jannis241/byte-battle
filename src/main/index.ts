@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { BrowserWindow, app, dialog, ipcMain, shell } from 'electron';
 import type { Lang } from '../core/lang';
 import { detectToolchains, setExtraToolDirs } from '../core/toolchains';
@@ -11,6 +11,9 @@ import { createApi, parseLang, registerIpc } from './ipc';
 import { LspManager } from './lsp/manager';
 import { SessionManager } from './net/manager';
 import { Insights } from './insights';
+import { runProgram } from '../core/runner';
+import { missingToolchainMessage } from './judge';
+import type { ProgramRequest, ProgramResponse } from '../shared/api';
 import { Judge } from './judge';
 import { appPaths } from './paths';
 import { ProblemStore } from './problems';
@@ -50,12 +53,15 @@ function createWindow(): void {
     return { action: 'deny' };
   });
   const devUrl = process.env.ELECTRON_RENDERER_URL;
+  const indexFile = path.join(here, '../renderer/index.html');
+  const ownUrl = devUrl ?? pathToFileURL(indexFile).href;
   win.webContents.on('will-navigate', (event, url) => {
-    if (!devUrl || !url.startsWith(devUrl)) event.preventDefault();
+    // reloading the app's own page is fine (after a settings change or an import)
+    if (url.split('#')[0] !== ownUrl.split('#')[0] && !(devUrl && url.startsWith(devUrl))) event.preventDefault();
   });
 
   if (devUrl) void win.loadURL(devUrl);
-  else void win.loadFile(path.join(here, '../renderer/index.html'));
+  else void win.loadFile(indexFile);
 }
 
 async function start(): Promise<void> {
@@ -96,7 +102,32 @@ async function start(): Promise<void> {
     },
   );
   const insights = new Insights({ problems, store, toolchains, cacheDir: paths.cacheDir, bbRun: paths.bbRun });
-  registerIpc(createApi({ problems, store, judge, toolchains, setup, session, insights }));
+  const runProgramFor = async (req: ProgramRequest): Promise<ProgramResponse> => {
+    const tools = await toolchains();
+    if (!tools[req.lang]) throw new Error(missingToolchainMessage(req.lang));
+    const { cpuMs: _cpu, ...r } = await runProgram({ ...req, toolchains: tools, cacheDir: paths.cacheDir, bbRun: paths.bbRun });
+    return r;
+  };
+  const backup = {
+    appVersion: app.getVersion(),
+    async pickSave(defaultName: string) {
+      const r = await dialog.showSaveDialog(mainWindow!, {
+        title: 'Export progress',
+        defaultPath: path.join(app.getPath('documents'), defaultName),
+        filters: [{ name: 'Byte Battle backup', extensions: ['json'] }],
+      });
+      return r.canceled || !r.filePath ? null : r.filePath;
+    },
+    async pickOpen() {
+      const r = await dialog.showOpenDialog(mainWindow!, {
+        title: 'Import progress',
+        properties: ['openFile'],
+        filters: [{ name: 'Byte Battle backup', extensions: ['json'] }],
+      });
+      return r.canceled || r.filePaths.length === 0 ? null : r.filePaths[0]!;
+    },
+  };
+  registerIpc(createApi({ problems, store, judge, toolchains, setup, session, insights, runProgram: runProgramFor, backup }));
 
   const lsp = new LspManager({
     root: paths.lspRoot,

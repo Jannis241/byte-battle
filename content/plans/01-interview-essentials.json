@@ -1,0 +1,17 @@
+{
+  "id": "interview-essentials",
+  "title": "Interview Essentials",
+  "description": "The patterns that come up again and again in coding interviews, one problem at a time – from hash maps to graphs.",
+  "sections": [
+    { "title": "Arrays and hashing", "slugs": ["pair-sum", "anagram-groups", "product-of-others", "target-sum-ranges", "frequent-values"] },
+    { "title": "Two pointers and windows", "slugs": ["mirror-phrase", "widest-reservoir", "best-window-sum", "unique-run", "trapped-rainwater"] },
+    { "title": "Stacks", "slugs": ["balanced-brackets", "min-stack", "postfix-eval", "days-until-warmer"] },
+    { "title": "Binary search", "slugs": ["sorted-search", "rotation-point", "longest-rising-subsequence"] },
+    { "title": "Linked lists", "slugs": ["reverse-list", "list-middle", "drop-from-end", "merge-sorted-lists", "lru-cache"] },
+    { "title": "Trees", "slugs": ["tree-height", "tree-levels", "valid-search-tree", "common-ancestor", "prefix-tree"] },
+    { "title": "Heaps and intervals", "slugs": ["kth-largest", "merge-intervals", "room-bookings", "running-median"] },
+    { "title": "Graphs", "slugs": ["count-islands", "network-groups", "course-order", "signal-spread", "word-chain"] },
+    { "title": "Backtracking", "slugs": ["all-subsets", "all-orderings", "queen-placements"] },
+    { "title": "Dynamic programming", "slugs": ["broken-stairs", "quiet-heist", "best-stretch", "fewest-coins", "grid-paths", "common-thread", "edit-cost"] }
+  ]
+}

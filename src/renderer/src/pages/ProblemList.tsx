@@ -1,4 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import type { DailyInfo } from '../../../shared/api';
+import { api } from '../api';
+import { IconStar } from './problem/ListMenu';
 import { TAGS, type TagId } from '../../../core/tags';
 import type { Difficulty, ProblemStatus, ProblemSummary } from '../../../shared/api';
 import { DifficultyText, IconSearch, IconShuffle, Select, StatusIcon, TagChip, cx } from '../components/ui';
@@ -66,6 +69,46 @@ function Progress({ problems }: { problems: ProblemSummary[] }) {
   );
 }
 
+function DailyCard() {
+  const problems = useApp((s) => s.problems);
+  const [daily, setDaily] = useState<DailyInfo | null>(null);
+  useEffect(() => {
+    void api.daily().then(setDaily);
+  }, [problems]);
+  const p = daily && problems.find((x) => x.slug === daily.today.slug);
+  if (!daily || !p) return null;
+  const date = new Date(`${daily.today.date}T12:00:00`).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+  return (
+    <div className="mb-4 flex items-center gap-5 rounded-xl border border-accent/40 bg-accent-soft px-5 py-4" data-testid="daily-card">
+      <div className="min-w-0 flex-1">
+        <div className="text-xs font-medium tracking-wide text-accent uppercase">Daily challenge · {date}</div>
+        <a href={href({ name: 'problem', slug: p.slug })} className="mt-1 block truncate text-lg font-semibold hover:underline" data-testid="daily-title">
+          {p.id}. {p.title}
+        </a>
+        <div className="mt-0.5 flex items-center gap-3 text-sm">
+          <DifficultyText difficulty={p.difficulty} />
+          <span className="text-muted">
+            {daily.streak.current > 0 ? `${daily.streak.current}-day daily streak` : 'Solve it today to start a streak'} · {daily.completed} completed
+          </span>
+        </div>
+      </div>
+      {daily.today.done ? (
+        <span className="inline-flex items-center gap-1.5 rounded-md bg-ok/15 px-3 py-1.5 text-sm font-medium text-ok" data-testid="daily-done">
+          ✓ Done for today
+        </span>
+      ) : (
+        <a
+          href={href({ name: 'problem', slug: p.slug })}
+          className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-white hover:brightness-110"
+          data-testid="daily-solve"
+        >
+          Solve
+        </a>
+      )}
+    </div>
+  );
+}
+
 function SetupHint() {
   // select the stable array from the store; a selector that builds a new array would re-render forever
   const toolchains = useApp((s) => s.toolchains);
@@ -85,6 +128,8 @@ function SetupHint() {
 
 export function ProblemList() {
   const problems = useApp((s) => s.problems);
+  const lists = useApp((s) => s.lists);
+  const [list, setList] = useState<string>('all');
   const [query, setQuery] = useState('');
   const [difficulty, setDifficulty] = useState<DifficultyFilter>('all');
   const [status, setStatus] = useState<StatusFilter>('all');
@@ -92,16 +137,19 @@ export function ProblemList() {
 
   const allTags = useMemo(() => [...new Set(problems.flatMap((p) => p.tags))].sort((a, b) => tagName(a).localeCompare(tagName(b))), [problems]);
 
+  const favorites = useMemo(() => new Set(lists.find((l) => l.kind === 'favorites')?.slugs ?? []), [lists]);
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
+    const members = list === 'all' ? null : new Set(lists.find((l) => String(l.id) === list)?.slugs ?? []);
     return problems.filter(
       (p) =>
+        (members === null || members.has(p.slug)) &&
         (difficulty === 'all' || p.difficulty === difficulty) &&
         (status === 'all' || p.status === status) &&
         (tag === 'all' || p.tags.includes(tag)) &&
         (q === '' || p.title.toLowerCase().includes(q) || String(p.id) === q || p.tags.some((t) => tagName(t).toLowerCase().includes(q))),
     );
-  }, [problems, query, difficulty, status, tag]);
+  }, [problems, query, difficulty, status, tag, list, lists]);
 
   const pickRandom = () => {
     const pool = shown.filter((p) => p.status !== 'solved');
@@ -114,6 +162,7 @@ export function ProblemList() {
       <div className="mx-auto max-w-5xl px-6 py-8">
         <h1 className="mb-5 text-2xl font-semibold tracking-tight">Problems</h1>
         <SetupHint />
+        <DailyCard />
         <Progress problems={problems} />
 
         <div className="mb-3 flex flex-wrap items-center gap-2">
@@ -155,6 +204,15 @@ export function ProblemList() {
             testId="filter-tag"
             options={[{ value: 'all', label: 'All topics' }, ...allTags.map((t) => ({ value: t, label: tagName(t) }))]}
           />
+          <Select<string>
+            value={list}
+            onChange={setList}
+            testId="filter-list"
+            options={[
+              { value: 'all', label: 'All lists' },
+              ...lists.map((l) => ({ value: String(l.id), label: `${l.kind === 'favorites' ? '★ ' : ''}${l.name} (${l.slugs.length})` })),
+            ]}
+          />
           <button
             type="button"
             onClick={pickRandom}
@@ -188,7 +246,10 @@ export function ProblemList() {
                     <StatusIcon status={p.status} />
                   </td>
                   <td className="px-2 py-2.5 font-medium">
-                    {p.id}. {p.title}
+                    <span className="inline-flex items-center gap-1.5">
+                      {p.id}. {p.title}
+                      {favorites.has(p.slug) && <IconStar filled className="h-3.5 w-3.5 text-warn" />}
+                    </span>
                   </td>
                   <td className="px-2 py-2.5">
                     <DifficultyText difficulty={p.difficulty} />

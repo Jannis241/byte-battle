@@ -1,0 +1,11 @@
+{
+  "id": "dynamic-programming",
+  "title": "Dynamic Programming",
+  "description": "From one-dimensional recurrences to grids and two strings: learn to define the state, find the transition and fill the table.",
+  "sections": [
+    { "title": "One dimension", "slugs": ["broken-stairs", "quiet-heist", "best-stretch", "bit-tally"] },
+    { "title": "Choices and reachability", "slugs": ["hop-to-end", "fewest-coins", "longest-rising-subsequence"] },
+    { "title": "Grids", "slugs": ["grid-paths", "trapped-rainwater"] },
+    { "title": "Two sequences", "slugs": ["common-thread", "edit-cost"] }
+  ]
+}

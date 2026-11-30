@@ -2,7 +2,7 @@
 //! what happened as exactly one JSON line on stdout.
 //!
 //! Usage:
-//!   bb-run --time-ms N --mem-mb N --output-kb N --stdout PATH --stderr PATH -- PROGRAM [ARGS...]
+//!   bb-run --time-ms N --mem-mb N --output-kb N --stdout PATH --stderr PATH [--stdin PATH] -- PROGRAM [ARGS...]
 //!
 //! Report fields:
 //!   status      "exited" | "signaled" | "tle" | "mle" | "ole" | "error"
@@ -28,6 +28,8 @@ struct Config {
     output_bytes: u64,
     stdout: PathBuf,
     stderr: PathBuf,
+    /// File given to the program as stdin (default: empty).
+    stdin: Option<PathBuf>,
     program: String,
     args: Vec<String>,
 }
@@ -80,6 +82,7 @@ fn parse_args() -> Result<Config, String> {
     let mut output_kb: Option<u64> = None;
     let mut stdout: Option<PathBuf> = None;
     let mut stderr: Option<PathBuf> = None;
+    let mut stdin: Option<PathBuf> = None;
     let mut program: Option<String> = None;
     let mut args: Vec<String> = Vec::new();
 
@@ -96,6 +99,7 @@ fn parse_args() -> Result<Config, String> {
             "--output-kb" => output_kb = Some(num(it.next(), "--output-kb")?),
             "--stdout" => stdout = Some(PathBuf::from(it.next().ok_or("missing value for --stdout")?)),
             "--stderr" => stderr = Some(PathBuf::from(it.next().ok_or("missing value for --stderr")?)),
+            "--stdin" => stdin = Some(PathBuf::from(it.next().ok_or("missing value for --stdin")?)),
             "--" => {
                 program = it.next();
                 args = it.collect();
@@ -111,6 +115,7 @@ fn parse_args() -> Result<Config, String> {
         output_bytes: output_kb.ok_or("--output-kb is required")? * 1024,
         stdout: stdout.ok_or("--stdout is required")?,
         stderr: stderr.ok_or("--stderr is required")?,
+        stdin,
         program: program.ok_or("missing program after --")?,
         args,
     })
@@ -445,9 +450,16 @@ fn main() {
         Err(e) => fail(&e),
     };
 
+    let stdin = match &cfg.stdin {
+        Some(p) => match File::open(p) {
+            Ok(f) => Stdio::from(f),
+            Err(e) => fail(&format!("cannot open {}: {e}", p.display())),
+        },
+        None => Stdio::null(),
+    };
     let mut cmd = Command::new(&cfg.program);
     cmd.args(&cfg.args)
-        .stdin(Stdio::null())
+        .stdin(stdin)
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
     platform::prepare(&mut cmd);

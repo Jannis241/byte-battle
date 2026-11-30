@@ -1,13 +1,25 @@
 import { useSyncExternalStore } from 'react';
 
-export type Route = { name: 'list' } | { name: 'setup' } | { name: 'session' } | { name: 'stats' } | { name: 'problem'; slug: string };
+export type Route =
+  | { name: 'list' }
+  | { name: 'setup' }
+  | { name: 'session' }
+  | { name: 'stats' }
+  | { name: 'learn' }
+  | { name: 'guide'; id: string }
+  | { name: 'plan'; id: string }
+  | { name: 'mock' }
+  | { name: 'playground' }
+  | { name: 'problem'; slug: string };
+
+const SIMPLE = ['setup', 'session', 'stats', 'learn', 'mock', 'playground'] as const;
 
 function parse(hash: string): Route {
   const m = /^#\/problems\/([a-z0-9-]+)$/.exec(hash);
   if (m) return { name: 'problem', slug: m[1]! };
-  if (hash === '#/setup') return { name: 'setup' };
-  if (hash === '#/session') return { name: 'session' };
-  if (hash === '#/stats') return { name: 'stats' };
+  const g = /^#\/learn\/(guide|plan)\/([a-z0-9-]+)$/.exec(hash);
+  if (g) return g[1] === 'guide' ? { name: 'guide', id: g[2]! } : { name: 'plan', id: g[2]! };
+  for (const name of SIMPLE) if (hash === `#/${name}`) return { name };
   return { name: 'list' };
 }
 
@@ -26,10 +38,18 @@ export function currentRoute(): Route {
 }
 
 export function href(route: Route): string {
-  if (route.name === 'problem') return `#/problems/${route.slug}`;
-  if (route.name === 'session') return '#/session';
-  if (route.name === 'stats') return '#/stats';
-  return route.name === 'setup' ? '#/setup' : '#/';
+  switch (route.name) {
+    case 'problem':
+      return `#/problems/${route.slug}`;
+    case 'guide':
+      return `#/learn/guide/${route.id}`;
+    case 'plan':
+      return `#/learn/plan/${route.id}`;
+    case 'list':
+      return '#/';
+    default:
+      return `#/${route.name}`;
+  }
 }
 
 export function navigate(route: Route): void {

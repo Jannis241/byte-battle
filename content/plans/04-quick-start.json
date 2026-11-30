@@ -1,0 +1,9 @@
+{
+  "id": "quick-start",
+  "title": "Quick Start",
+  "description": "Ten easy problems to get used to the editor, the three languages and the judge.",
+  "sections": [
+    { "title": "First steps", "slugs": ["pair-sum", "sorted-search", "mirror-phrase", "balanced-brackets", "lonely-number"] },
+    { "title": "A little more", "slugs": ["best-window-sum", "broken-stairs", "reverse-list", "list-middle", "tree-height", "bit-tally"] }
+  ]
+}

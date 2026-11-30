@@ -189,6 +189,107 @@ export interface Stats {
   recent: { slug: string; title: string; difficulty: Difficulty; lang: Lang; createdAt: number }[];
 }
 
+export interface ProblemListInfo {
+  id: number;
+  name: string;
+  /** The built-in favorites list cannot be renamed or deleted. */
+  kind: 'favorites' | 'custom';
+  slugs: string[];
+}
+
+export interface MockConfig {
+  count: 1 | 2 | 3;
+  difficulty: 'easy' | 'medium' | 'hard' | 'mixed';
+  minutes: number;
+}
+
+export interface MockProblemResult {
+  slug: string;
+  solved: boolean;
+  attempts: number;
+  /** ms from the start until the accepted submission was made */
+  solvedAfterMs?: number;
+  lang?: Lang;
+}
+
+export interface MockSession {
+  id: number;
+  config: MockConfig;
+  slugs: string[];
+  startedAt: number;
+  endsAt: number;
+  finishedAt: number | null;
+  results: MockProblemResult[] | null;
+}
+
+export interface DailyDay {
+  /** local date YYYY-MM-DD */
+  date: string;
+  slug: string;
+  done: boolean;
+}
+
+export interface DailyInfo {
+  today: DailyDay;
+  /** Days with a challenge, oldest first (the challenge is chosen when the app is opened that day). */
+  days: DailyDay[];
+  streak: { current: number; longest: number };
+  completed: number;
+}
+
+export interface Badge {
+  id: string;
+  title: string;
+  description: string;
+  earned: boolean;
+  earnedAt?: number;
+  progress?: { current: number; target: number };
+}
+
+export interface StudyPlan {
+  id: string;
+  title: string;
+  description: string;
+  sections: { title: string; slugs: string[] }[];
+}
+
+export interface LearnGuide {
+  id: string;
+  title: string;
+  /** A tag id */
+  topic: string;
+  summary: string;
+  /** Markdown */
+  body: string;
+  slugs: string[];
+}
+
+export interface ProgramRequest {
+  lang: Lang;
+  code: string;
+  stdin: string;
+}
+
+export interface ProgramResponse {
+  status: 'ok' | 'compile_error' | 'runtime_error' | 'time_limit_exceeded' | 'memory_limit_exceeded' | 'output_limit_exceeded' | 'internal_error';
+  stdout: string;
+  stderr: string;
+  exitCode: number | null;
+  compileOutput?: string;
+  message?: string;
+  wallMs?: number;
+  memoryKb?: number;
+}
+
+export interface BackupSummary {
+  submissions: number;
+  drafts: number;
+  battles: number;
+  lists: number;
+  notes: number;
+  mocks: number;
+}
+
 export interface BattleRecord {
   id: number;
   opponent: string;
@@ -256,6 +357,26 @@ export interface BBApi {
   /** Measures the submission at growing input sizes (takes several seconds). */
   analyzeSubmission(id: number): Promise<ComplexityAnalysis>;
   stats(): Promise<Stats>;
+  lists(): Promise<ProblemListInfo[]>;
+  createList(name: string): Promise<ProblemListInfo>;
+  renameList(id: number, name: string): Promise<void>;
+  deleteList(id: number): Promise<void>;
+  setInList(id: number, slug: string, member: boolean): Promise<void>;
+  getNote(slug: string): Promise<string>;
+  saveNote(slug: string, text: string): Promise<void>;
+  daily(): Promise<DailyInfo>;
+  badges(): Promise<Badge[]>;
+  studyPlans(): Promise<StudyPlan[]>;
+  learnGuides(): Promise<LearnGuide[]>;
+  startMock(config: MockConfig): Promise<MockSession>;
+  /** Finishes a mock interview (also when its time ran out) and evaluates it. */
+  finishMock(id: number): Promise<MockSession>;
+  mocks(): Promise<MockSession[]>;
+  runProgram(req: ProgramRequest): Promise<ProgramResponse>;
+  /** Asks for a file and writes all progress into it; null when cancelled. */
+  exportBackup(): Promise<{ path: string; summary: BackupSummary } | null>;
+  /** Asks for a backup file and replaces all progress with it; null when cancelled. */
+  importBackup(): Promise<BackupSummary | null>;
 }
 
 /** Events pushed from the main process (not part of the request/response API). */
@@ -332,6 +453,23 @@ export const IPC = {
   cachedAnalysis: 'insights:cached-analysis',
   analyzeSubmission: 'insights:analyze',
   stats: 'insights:stats',
+  lists: 'lists:all',
+  createList: 'lists:create',
+  renameList: 'lists:rename',
+  deleteList: 'lists:delete',
+  setInList: 'lists:set',
+  getNote: 'notes:get',
+  saveNote: 'notes:save',
+  daily: 'daily:get',
+  badges: 'badges:get',
+  studyPlans: 'content:plans',
+  learnGuides: 'content:learn',
+  startMock: 'mock:start',
+  finishMock: 'mock:finish',
+  mocks: 'mock:all',
+  runProgram: 'playground:run',
+  exportBackup: 'backup:export',
+  importBackup: 'backup:import',
 } as const satisfies Record<keyof BBApi, string>;
 
 export const EVENTS = {

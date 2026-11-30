@@ -4,7 +4,7 @@ import { LANGS, type Lang } from '../core/lang';
 import { timeLimitFor } from '../core/problem';
 import type { TestInput } from '../core/signature';
 import type { Toolchains } from '../core/toolchains';
-import { type BBApi, IPC, type ProblemDetail, type SetupActionId, type Settings } from '../shared/api';
+import { type BBApi, IPC, type MockConfig, type ProblemDetail, type ProgramRequest, type ProgramResponse, type SetupActionId, type Settings } from '../shared/api';
 import { formatInput, formatValue } from '../shared/format';
 import type { Store } from './db';
 import type { Judge } from './judge';
@@ -12,6 +12,8 @@ import type { ProblemStore } from './problems';
 import { type SetupDeps, runSelfTest, runSetupAction, setupStatus } from './setup';
 import type { SessionManager } from './net/manager';
 import type { Insights } from './insights';
+import { readBackup, writeBackup } from './backup';
+import { learnGuides, studyPlans } from './content';
 
 export interface Services {
   problems: ProblemStore;
@@ -21,6 +23,14 @@ export interface Services {
   setup: SetupDeps;
   session: SessionManager;
   insights: Insights;
+  /** Runs a whole program (playground). */
+  runProgram: (req: ProgramRequest) => Promise<ProgramResponse>;
+  backup: {
+    appVersion: string;
+    /** Native file dialogs; null when the person cancels. */
+    pickSave: (defaultName: string) => Promise<string | null>;
+    pickOpen: () => Promise<string | null>;
+  };
 }
 
 const SETUP_ACTIONS: readonly SetupActionId[] = ['install-rust-src', 'install-xcode-tools', 'download-llvm-mingw', 'download-clangd'];
@@ -218,7 +228,99 @@ export function createApi(s: Services): InvokeApi {
     async stats() {
       return s.insights.stats();
     },
+
+    async lists() {
+      return s.store.lists();
+    },
+
+    async createList(name) {
+      return s.store.createList(listName(name));
+    },
+
+    async renameList(id, name) {
+      s.store.renameList(int(id, 'id'), listName(name));
+    },
+
+    async deleteList(id) {
+      s.store.deleteList(int(id, 'id'));
+    },
+
+    async setInList(id, slug, member) {
+      s.store.setInList(int(id, 'id'), s.problems.get(str(slug, 'slug')).slug, member === true);
+    },
+
+    async getNote(slug) {
+      return s.store.getNote(str(slug, 'slug'));
+    },
+
+    async saveNote(slug, text) {
+      const t = str(text, 'text');
+      if (t.length > 100_000) throw new Error('The note is too long.');
+      s.store.saveNote(s.problems.get(str(slug, 'slug')).slug, t);
+    },
+
+    async daily() {
+      return s.insights.daily();
+    },
+
+    async badges() {
+      return s.insights.badges();
+    },
+
+    async studyPlans() {
+      const known = new Set(s.problems.all().map((p) => p.slug));
+      return studyPlans().map((p) => ({ ...p, sections: p.sections.map((sec) => ({ ...sec, slugs: sec.slugs.filter((x) => known.has(x)) })) }));
+    },
+
+    async learnGuides() {
+      const known = new Set(s.problems.all().map((p) => p.slug));
+      return learnGuides().map((g) => ({ ...g, slugs: g.slugs.filter((x) => known.has(x)) }));
+    },
+
+    async startMock(config) {
+      const c = config as Partial<MockConfig> | undefined;
+      const count = c?.count === 1 || c?.count === 2 || c?.count === 3 ? c.count : null;
+      const difficulty = ['easy', 'medium', 'hard', 'mixed'].includes(String(c?.difficulty)) ? (c!.difficulty as MockConfig['difficulty']) : null;
+      const minutes = typeof c?.minutes === 'number' && Number.isInteger(c.minutes) && c.minutes >= 1 && c.minutes <= 240 ? c.minutes : null;
+      if (!count || !difficulty || !minutes) throw new Error('invalid mock interview settings');
+      return s.insights.startMock({ count, difficulty, minutes });
+    },
+
+    async finishMock(id) {
+      return s.insights.finishMock(int(id, 'id'));
+    },
+
+    async mocks() {
+      return s.insights.mocks();
+    },
+
+    async runProgram(req) {
+      const code = str(req?.code, 'code');
+      const stdin = str(req?.stdin ?? '', 'stdin');
+      if (code.length > 200_000) throw new Error('The program is too long.');
+      if (stdin.length > 1_000_000) throw new Error('The input is too long (at most 1 MB).');
+      return s.runProgram({ lang: lang(req?.lang), code, stdin });
+    },
+
+    async exportBackup() {
+      const day = new Date().toISOString().slice(0, 10);
+      const file = await s.backup.pickSave(`byte-battle-backup-${day}.json`);
+      if (!file) return null;
+      return { path: file, summary: writeBackup(s.store, file, s.backup.appVersion) };
+    },
+
+    async importBackup() {
+      const file = await s.backup.pickOpen();
+      if (!file) return null;
+      return readBackup(s.store, file);
+    },
   };
+}
+
+function listName(x: unknown): string {
+  const name = str(x, 'name').trim();
+  if (!name || name.length > 60) throw new Error('A list name has 1 to 60 characters.');
+  return name;
 }
 
 export function registerIpc(api: InvokeApi): void {

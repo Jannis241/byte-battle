@@ -1,0 +1,11 @@
+{
+  "id": "graphs-and-trees",
+  "title": "Graphs and Trees",
+  "description": "Depth-first and breadth-first search on trees, grids and general graphs, plus topological order, shortest paths and union-find.",
+  "sections": [
+    { "title": "Tree traversal", "slugs": ["tree-height", "tree-levels", "valid-search-tree", "common-ancestor"] },
+    { "title": "Grids as graphs", "slugs": ["count-islands", "spiral-walk"] },
+    { "title": "Connectivity", "slugs": ["network-groups", "course-order"] },
+    { "title": "Shortest paths", "slugs": ["word-chain", "signal-spread"] }
+  ]
+}

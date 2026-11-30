@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { LANG_LABEL } from '../../../core/lang';
 import type { Lang } from '../../../shared/api';
+import { api, errorMessage } from '../api';
 import { useCollab } from '../collab/store';
 import { href, useRoute } from '../router';
 import { useApp } from '../store';
@@ -26,6 +27,52 @@ function ToolchainPills() {
         </span>
       ))}
     </a>
+  );
+}
+
+/** Export and import all progress as one file. */
+function BackupSection() {
+  const [message, setMessage] = useState<{ text: string; bad?: boolean } | null>(null);
+  const exportIt = async () => {
+    try {
+      const r = await api.exportBackup();
+      if (r) setMessage({ text: `Saved ${r.summary.submissions} submissions to ${r.path}` });
+    } catch (e) {
+      setMessage({ text: errorMessage(e), bad: true });
+    }
+  };
+  const importIt = async () => {
+    try {
+      const r = await api.importBackup();
+      if (r) {
+        setMessage({ text: `Imported ${r.submissions} submissions. Reloading…` });
+        setTimeout(() => window.location.reload(), 800);
+      }
+    } catch (e) {
+      setMessage({ text: errorMessage(e), bad: true });
+    }
+  };
+  return (
+    <div className="border-t border-line pt-3">
+      <div className="mb-2 text-sm text-muted">
+        Progress
+        <span className="block text-xs text-faint">Submissions, drafts, notes, lists, battles – as one file</span>
+      </div>
+      <div className="flex gap-2">
+        <button type="button" onClick={() => void exportIt()} className="flex-1 rounded-md bg-panel-3 px-2 py-1.5 text-xs hover:brightness-110" data-testid="backup-export">
+          Export…
+        </button>
+        <button type="button" onClick={() => void importIt()} className="flex-1 rounded-md bg-panel-3 px-2 py-1.5 text-xs hover:brightness-110" data-testid="backup-import">
+          Import…
+        </button>
+      </div>
+      {message && (
+        <div className={cx('mt-2 text-xs break-all', message.bad ? 'text-bad' : 'text-muted')} data-testid="backup-message">
+          {message.text}
+        </div>
+      )}
+      <div className="mt-1 text-[11px] text-faint">Importing replaces everything you have now.</div>
+    </div>
   );
 }
 
@@ -113,7 +160,7 @@ function SettingsMenu() {
               data-testid="lsp-toggle"
             />
           </label>
-          <div className="flex items-center justify-between">
+          <div className="mb-3 flex items-center justify-between">
             <span className="text-sm text-muted">Default language</span>
             <Select<Lang>
               value={settings.defaultLang}
@@ -121,6 +168,7 @@ function SettingsMenu() {
               options={(['python', 'rust', 'c'] as const).map((l) => ({ value: l, label: LANG_LABEL[l] }))}
             />
           </div>
+          <BackupSection />
         </div>
       )}
     </div>
@@ -172,6 +220,25 @@ export function TopBar() {
           <IconList />
           Problems
         </a>
+        {(
+          [
+            ['learn', 'Learn'],
+            ['mock', 'Mock'],
+            ['playground', 'Playground'],
+          ] as const
+        ).map(([name, label]) => (
+          <a
+            key={name}
+            href={href({ name })}
+            className={cx(
+              'rounded-md px-2.5 py-1.5 text-sm',
+              route.name === name || (name === 'learn' && (route.name === 'guide' || route.name === 'plan')) ? 'text-fg' : 'text-muted hover:text-fg',
+            )}
+            data-testid={`nav-${name}`}
+          >
+            {label}
+          </a>
+        ))}
         <a
           href={href({ name: 'stats' })}
           className={cx('rounded-md px-2.5 py-1.5 text-sm', route.name === 'stats' ? 'text-fg' : 'text-muted hover:text-fg')}
@@ -189,7 +256,9 @@ export function TopBar() {
         </a>
       </nav>
       <div className="ml-auto flex items-center gap-3">
-        <ToolchainPills />
+        <div className="hidden xl:block">
+          <ToolchainPills />
+        </div>
         <SettingsMenu />
       </div>
     </header>

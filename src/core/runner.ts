@@ -506,3 +506,114 @@ export async function runSolution(opts: RunOptions): Promise<RunResult> {
   const exec = await executeSolution({ ...opts, inputs: opts.cases.map((c) => c.input) });
   return judge(opts.sig, opts.cases, exec, opts.compare, opts.checker);
 }
+
+// ---------------------------------------------------------------------------
+// Playground: a whole program with stdin, no test harness
+// ---------------------------------------------------------------------------
+
+export interface ProgramOptions {
+  lang: Lang;
+  code: string;
+  stdin: string;
+  toolchains: Toolchains;
+  cacheDir: string;
+  bbRun: string;
+  timeLimitMs?: number;
+  memoryLimitMb?: number;
+}
+
+export interface ProgramResult {
+  status: 'ok' | 'compile_error' | 'runtime_error' | 'time_limit_exceeded' | 'memory_limit_exceeded' | 'output_limit_exceeded' | 'internal_error';
+  stdout: string;
+  stderr: string;
+  exitCode: number | null;
+  compileOutput?: string;
+  message?: string;
+  wallMs?: number;
+  cpuMs?: number;
+  memoryKb?: number;
+}
+
+const PROGRAM_FILE: Record<Lang, string> = { python: 'main.py', rust: 'main.rs', c: 'main.c' };
+
+export async function runProgram(opts: ProgramOptions): Promise<ProgramResult> {
+  const tool = opts.toolchains[opts.lang];
+  const empty = { stdout: '', stderr: '', exitCode: null };
+  if (!tool) return { status: 'internal_error', ...empty, message: `No ${opts.lang} toolchain installed.` };
+  const timeLimitMs = opts.timeLimitMs ?? 10_000;
+  const memoryLimitMb = opts.memoryLimitMb ?? 1024;
+
+  // build (cached by code)
+  const args = compileArgs(opts.lang, tool)?.map((a) => (a === 'main.rs' || a === 'main.c' ? PROGRAM_FILE[opts.lang] : a)) ?? null;
+  const key = hash([opts.lang, tool.path, tool.version, 'program', opts.code, JSON.stringify(args)]);
+  const dir = path.join(opts.cacheDir, 'build', `program-${opts.lang}-${key}`);
+  if (!fs.existsSync(path.join(dir, '.ready'))) {
+    const tmp = `${dir}.tmp-${crypto.randomBytes(6).toString('hex')}`;
+    fs.mkdirSync(tmp, { recursive: true });
+    try {
+      fs.writeFileSync(path.join(tmp, PROGRAM_FILE[opts.lang]), opts.code);
+      if (args) {
+        const r = await exec(tool.path, args, tmp, COMPILE_TIMEOUT_MS);
+        if (!r.ok) {
+          const msg = r.timedOut ? `Compilation took longer than ${COMPILE_TIMEOUT_MS / 1000} s.` : cleanCompilerOutput(r.output, tmp);
+          return { status: 'compile_error', ...empty, compileOutput: msg };
+        }
+      }
+      fs.writeFileSync(path.join(tmp, '.ready'), '');
+      try {
+        fs.renameSync(tmp, dir);
+      } catch {
+        if (!fs.existsSync(path.join(dir, '.ready'))) return { status: 'internal_error', ...empty, message: `could not create ${dir}` };
+      }
+    } finally {
+      removeDir(tmp);
+    }
+  }
+
+  const runDir = path.join(opts.cacheDir, 'runs', crypto.randomBytes(8).toString('hex'));
+  fs.mkdirSync(runDir, { recursive: true });
+  try {
+    const stdinPath = path.join(runDir, 'stdin.txt');
+    const stdoutPath = path.join(runDir, 'stdout.txt');
+    const stderrPath = path.join(runDir, 'stderr.txt');
+    fs.writeFileSync(stdinPath, opts.stdin);
+    const argv =
+      opts.lang === 'python' ? [tool.path, ...tool.prefixArgs, '-B', '-X', 'utf8', PROGRAM_FILE.python] : [path.join(dir, EXE)];
+    const r = await exec(
+      opts.bbRun,
+      ['--time-ms', String(timeLimitMs), '--mem-mb', String(memoryLimitMb), '--output-kb', '1024', '--stdout', stdoutPath, '--stderr', stderrPath, '--stdin', stdinPath, '--', ...argv],
+      dir,
+      timeLimitMs + 30_000,
+    );
+    let report: ProcessReport;
+    try {
+      report = JSON.parse(r.output.trim().split('\n').pop() ?? '') as ProcessReport;
+    } catch {
+      return { status: 'internal_error', ...empty, message: `bb-run failed: ${r.output.slice(0, 2000)}` };
+    }
+    const base = {
+      stdout: readFileSafe(stdoutPath).replace(/\r\n/g, '\n'),
+      stderr: cleanStderr(readFileSafe(stderrPath)),
+      exitCode: report.exitCode,
+      wallMs: report.wallMs,
+      cpuMs: report.cpuMs,
+      memoryKb: report.peakMemKb,
+    };
+    switch (report.status) {
+      case 'exited':
+        return report.exitCode === 0 ? { status: 'ok', ...base } : { status: 'runtime_error', ...base, message: crashDescription(report) };
+      case 'signaled':
+        return { status: 'runtime_error', ...base, message: crashDescription(report) };
+      case 'tle':
+        return { status: 'time_limit_exceeded', ...base, message: `Stopped after ${timeLimitMs / 1000} s.` };
+      case 'mle':
+        return { status: 'memory_limit_exceeded', ...base, message: `Used more than ${memoryLimitMb} MB of memory.` };
+      case 'ole':
+        return { status: 'output_limit_exceeded', ...base, message: 'The program printed more than 1 MB.' };
+      default:
+        return { status: 'internal_error', ...base, message: report.message ?? 'bb-run error' };
+    }
+  } finally {
+    if (!process.env.BB_KEEP_RUNS) removeDir(runDir);
+  }
+}

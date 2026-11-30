@@ -8,6 +8,10 @@ import { ProblemList } from './pages/ProblemList';
 import { ProblemPage } from './pages/ProblemPage';
 import { SessionPage } from './pages/SessionPage';
 import { StatsPage } from './pages/StatsPage';
+import { GuidePage, LearnPage, PlanPage } from './pages/LearnPage';
+import { MockPage } from './pages/MockPage';
+import { PlaygroundPage } from './pages/PlaygroundPage';
+import { useMock } from './mock';
 import { SetupPage } from './pages/SetupPage';
 import { useRoute } from './router';
 import { useApp } from './store';
@@ -20,7 +24,10 @@ export function App() {
 
   useEffect(() => {
     init()
-      .then(() => useCollab.getState().init())
+      .then(() => {
+        useCollab.getState().init();
+        void useMock.getState().load();
+      })
       .catch((e: unknown) => setError(errorMessage(e)));
   }, [init]);
 
@@ -42,6 +49,16 @@ export function App() {
           <SessionPage />
         ) : route.name === 'stats' ? (
           <StatsPage />
+        ) : route.name === 'learn' ? (
+          <LearnPage />
+        ) : route.name === 'plan' ? (
+          <PlanPage id={route.id} />
+        ) : route.name === 'guide' ? (
+          <GuidePage id={route.id} />
+        ) : route.name === 'mock' ? (
+          <MockPage />
+        ) : route.name === 'playground' ? (
+          <PlaygroundPage />
         ) : (
           <ProblemList />
         )}

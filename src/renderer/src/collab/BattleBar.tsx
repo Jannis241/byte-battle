@@ -15,6 +15,17 @@ export function useHostClock(enabled = true): number {
   return now;
 }
 
+/** The local clock, updated a few times per second while `enabled`. */
+export function useNow(enabled = true): number {
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    if (!enabled) return;
+    const t = setInterval(() => setNow(Date.now()), 250);
+    return () => clearInterval(t);
+  }, [enabled]);
+  return now;
+}
+
 export function formatClock(ms: number): string {
   const s = Math.max(0, Math.ceil(ms / 1000));
   const m = Math.floor(s / 60);

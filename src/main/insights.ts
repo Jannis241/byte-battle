@@ -10,7 +10,21 @@ import { timeLimitFor } from '../core/problem';
 import { runSolution } from '../core/runner';
 import { TAGS } from '../core/tags';
 import type { Toolchains } from '../core/toolchains';
-import type { ComplexityAnalysis, ComplexityView, Difficulty, ReferenceRun, Stats, SubmissionInsights } from '../shared/api';
+import { seedFromString } from '../core/gen';
+import type {
+  Badge,
+  ComplexityAnalysis,
+  ComplexityView,
+  DailyDay,
+  DailyInfo,
+  Difficulty,
+  MockConfig,
+  MockProblemResult,
+  MockSession,
+  ReferenceRun,
+  Stats,
+  SubmissionInsights,
+} from '../shared/api';
 import type { Store } from './db';
 import { missingToolchainMessage } from './judge';
 import type { ProblemStore } from './problems';
@@ -167,6 +181,231 @@ export class Insights {
     };
     this.d.store.cacheSet(`analysis:${id}`, result);
     return result;
+  }
+
+  // daily challenge -------------------------------------------------------------
+
+  /** Today's problem: chosen once per day, preferring unsolved problems that were not recent dailies. */
+  daily(now = Date.now()): DailyInfo {
+    const problems = this.d.problems.all();
+    const known = new Set(problems.map((p) => p.slug));
+    const today = localDay(now);
+    const assigned = new Map(
+      this.d.store
+        .cacheEntries<string>('daily:')
+        .map((e) => [e.key.slice('daily:'.length), e.value] as const)
+        .filter(([, slug]) => known.has(slug)),
+    );
+    const facts = this.d.store.allSubmissionFacts();
+    if (!assigned.has(today) && problems.length > 0) {
+      const solved = new Set(facts.filter((f) => f.verdict === 'accepted').map((f) => f.slug));
+      const recent = new Set([...assigned.entries()].filter(([day]) => day >= addDays(today, -60)).map(([, slug]) => slug));
+      const byId = [...problems].sort((a, b) => a.id - b.id);
+      const pools = [
+        byId.filter((p) => !solved.has(p.slug) && !recent.has(p.slug)),
+        byId.filter((p) => !recent.has(p.slug)),
+        byId,
+      ];
+      const pool = pools.find((p) => p.length > 0)!;
+      const slug = pool[seedFromString(`daily#${today}`) % pool.length]!.slug;
+      this.d.store.cacheSet(`daily:${today}`, slug);
+      assigned.set(today, slug);
+    }
+    const acceptedOn = new Set(facts.filter((f) => f.verdict === 'accepted').map((f) => `${localDay(f.createdAt)}|${f.slug}`));
+    const days: DailyDay[] = [...assigned.entries()]
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([date, slug]) => ({ date, slug, done: acceptedOn.has(`${date}|${slug}`) }));
+    const doneDays = new Set(days.filter((d) => d.done).map((d) => d.date));
+    return {
+      today: days.find((d) => d.date === today) ?? { date: today, slug: '', done: false },
+      days: days.slice(-120),
+      streak: streaks(doneDays, today),
+      completed: doneDays.size,
+    };
+  }
+
+  // badges ------------------------------------------------------------------------
+
+  badges(now = Date.now()): Badge[] {
+    const problems = this.d.problems.all();
+    const bySlug = new Map(problems.map((p) => [p.slug, p]));
+    const facts = this.d.store.allSubmissionFacts().filter((f) => bySlug.has(f.slug));
+    const accepted = facts.filter((f) => f.verdict === 'accepted');
+
+    // first accepted time per problem, in order
+    const firstSolve = new Map<string, number>();
+    for (const f of accepted) if (!firstSolve.has(f.slug)) firstSolve.set(f.slug, f.createdAt);
+    const solveTimes = [...firstSolve.values()].sort((a, b) => a - b);
+    const count = (target: number, id: string, title: string, description: string): Badge => ({
+      id,
+      title,
+      description,
+      earned: solveTimes.length >= target,
+      ...(solveTimes.length >= target ? { earnedAt: solveTimes[target - 1] } : {}),
+      progress: { current: Math.min(solveTimes.length, target), target },
+    });
+    const once = (id: string, title: string, description: string, at: number | undefined): Badge => ({
+      id,
+      title,
+      description,
+      earned: at !== undefined,
+      ...(at !== undefined ? { earnedAt: at } : {}),
+    });
+
+    const easy = problems.filter((p) => p.difficulty === 'easy');
+    const easyTimes = easy.map((p) => firstSolve.get(p.slug));
+    const allEasyAt = easy.length > 0 && easyTimes.every((t) => t !== undefined) ? Math.max(...(easyTimes as number[])) : undefined;
+    const firstHard = accepted.find((f) => bySlug.get(f.slug)!.difficulty === 'hard')?.createdAt;
+    const langFirst = LANGS.map((l) => accepted.find((f) => f.lang === l)?.createdAt);
+    const polyglotAt = langFirst.every((t) => t !== undefined) ? Math.max(...(langFirst as number[])) : undefined;
+
+    let trilingualAt: number | undefined;
+    const langsBySlug = new Map<string, Set<string>>();
+    for (const f of accepted) {
+      const set = langsBySlug.get(f.slug) ?? new Set();
+      set.add(f.lang);
+      langsBySlug.set(f.slug, set);
+      if (set.size === LANGS.length && trilingualAt === undefined) trilingualAt = f.createdAt;
+    }
+
+    let firstTryAt: number | undefined;
+    let persistentAt: number | undefined;
+    const failures = new Map<string, number>();
+    const seen = new Set<string>();
+    for (const f of facts) {
+      const first = !seen.has(f.slug);
+      seen.add(f.slug);
+      if (f.verdict === 'accepted') {
+        if (first && firstTryAt === undefined) firstTryAt = f.createdAt;
+        if ((failures.get(f.slug) ?? 0) >= 5 && persistentAt === undefined && !firstSolveBefore(f)) persistentAt = f.createdAt;
+      } else if (!firstSolveBefore(f)) {
+        failures.set(f.slug, (failures.get(f.slug) ?? 0) + 1);
+      }
+    }
+    function firstSolveBefore(f: { slug: string; createdAt: number }): boolean {
+      const t = firstSolve.get(f.slug);
+      return t !== undefined && t < f.createdAt;
+    }
+
+    // streaks: when a run of active days first reached k days (end of that day)
+    const days = [...new Set(facts.map((f) => localDay(f.createdAt)))].sort();
+    const streakAt = (k: number): number | undefined => {
+      let run = 0;
+      for (let i = 0; i < days.length; i++) {
+        run = i > 0 && addDays(days[i - 1]!, 1) === days[i] ? run + 1 : 1;
+        if (run >= k) {
+          const [y, m, d] = days[i]!.split('-').map(Number) as [number, number, number];
+          return new Date(y, m - 1, d, 23, 59, 59).getTime();
+        }
+      }
+      return undefined;
+    };
+    const longest = streaks(new Set(days), localDay(now)).longest;
+    const streakBadge = (k: number): Badge => ({
+      ...once(`streak-${k}`, `${k}-day streak`, `Submit something on ${k} days in a row.`, streakAt(k)),
+      progress: { current: Math.min(longest, k), target: k },
+    });
+
+    const daily = this.daily(now);
+    const dailyDone = daily.days.filter((d) => d.done);
+    const battleWin = this.d.store
+      .listBattles()
+      .filter((b) => b.result === 'win')
+      .map((b) => b.createdAt)
+      .sort((a, b) => a - b)[0];
+    const perfectMock = this.d.store
+      .mocks()
+      .filter((m) => m.results && m.results.length > 0 && m.results.every((r) => r.solved))
+      .map((m) => m.finishedAt!)
+      .sort((a, b) => a - b)[0];
+
+    return [
+      count(1, 'first-solve', 'First solve', 'Get your first accepted submission.'),
+      count(10, 'solved-10', 'Ten down', 'Solve 10 problems.'),
+      count(25, 'solved-25', 'Quarter century', 'Solve 25 problems.'),
+      count(50, 'solved-50', 'Half a hundred', 'Solve 50 problems.'),
+      count(100, 'solved-100', 'Centurion', 'Solve 100 problems.'),
+      once('first-hard', 'Hard nut', 'Solve a hard problem.', firstHard),
+      once('all-easy', 'Warmed up', 'Solve every easy problem.', allEasyAt),
+      once('first-try', 'First try', 'Solve a problem with your first submission.', firstTryAt),
+      once('persistent', 'Never give up', 'Solve a problem after at least five rejected submissions.', persistentAt),
+      once('polyglot', 'Polyglot', 'Solve problems in Python, Rust and C.', polyglotAt),
+      once('trilingual', 'Three ways', 'Solve the same problem in all three languages.', trilingualAt),
+      streakBadge(3),
+      streakBadge(7),
+      streakBadge(30),
+      {
+        ...once('daily-7', 'Daily habit', 'Complete seven daily challenges.', dailyDone.length >= 7 ? this.dayEnd(dailyDone[6]!.date) : undefined),
+        progress: { current: Math.min(dailyDone.length, 7), target: 7 },
+      },
+      once('battle-win', 'Champion', 'Win a battle against someone.', battleWin),
+      once('mock-perfect', 'Hired', 'Solve every problem of a mock interview in time.', perfectMock),
+    ];
+  }
+
+  private dayEnd(day: string): number {
+    const [y, m, d] = day.split('-').map(Number) as [number, number, number];
+    return new Date(y, m - 1, d, 23, 59, 59).getTime();
+  }
+
+  // mock interviews ---------------------------------------------------------------
+
+  startMock(config: MockConfig, now = Date.now()): MockSession {
+    const active = this.mocks(now).find((m) => m.finishedAt === null);
+    if (active) throw new Error('A mock interview is already running.');
+    const problems = this.d.problems.all();
+    const solved = new Set(
+      this.d.store
+        .allSubmissionFacts()
+        .filter((f) => f.verdict === 'accepted')
+        .map((f) => f.slug),
+    );
+    const wanted: Difficulty[] =
+      config.difficulty !== 'mixed'
+        ? Array.from({ length: config.count }, () => config.difficulty as Difficulty)
+        : (['easy', 'medium', 'hard'] as Difficulty[]).slice(config.count === 1 ? 1 : 0, config.count === 1 ? 2 : config.count);
+    const slugs: string[] = [];
+    for (const d of wanted) {
+      const pool = problems.filter((p) => p.difficulty === d && !slugs.includes(p.slug));
+      const fresh = pool.filter((p) => !solved.has(p.slug));
+      const from = fresh.length > 0 ? fresh : pool.length > 0 ? pool : problems.filter((p) => !slugs.includes(p.slug));
+      if (from.length === 0) break;
+      slugs.push(from[Math.floor(Math.random() * from.length)]!.slug);
+    }
+    if (slugs.length === 0) throw new Error('There are no problems for this mock interview.');
+    return this.d.store.addMock(config, slugs, now, now + config.minutes * 60_000);
+  }
+
+  /** Grace period: submissions started just before the end still count. */
+  private static readonly MOCK_GRACE_MS = 15_000;
+
+  finishMock(id: number, now = Date.now()): MockSession {
+    const mock = this.d.store.mocks().find((m) => m.id === id);
+    if (!mock) throw new Error('This mock interview does not exist.');
+    if (mock.finishedAt !== null) return mock;
+    const end = Math.min(now, mock.endsAt + Insights.MOCK_GRACE_MS);
+    const facts = this.d.store.allSubmissionFacts().filter((f) => f.createdAt >= mock.startedAt && f.createdAt <= end);
+    const results: MockProblemResult[] = mock.slugs.map((slug) => {
+      const mine = facts.filter((f) => f.slug === slug);
+      const ok = mine.find((f) => f.verdict === 'accepted');
+      return {
+        slug,
+        solved: ok !== undefined,
+        attempts: mine.length,
+        ...(ok ? { solvedAfterMs: ok.createdAt - mock.startedAt, lang: ok.lang } : {}),
+      };
+    });
+    const finishedAt = Math.min(now, mock.endsAt);
+    this.d.store.finishMock(id, finishedAt, results);
+    return { ...mock, finishedAt, results };
+  }
+
+  /** All mock interviews; ones whose time ran out are evaluated first. */
+  mocks(now = Date.now()): MockSession[] {
+    for (const m of this.d.store.mocks()) {
+      if (m.finishedAt === null && now > m.endsAt + Insights.MOCK_GRACE_MS) this.finishMock(m.id, now);
+    }
+    return this.d.store.mocks();
   }
 
   stats(now = Date.now()): Stats {
