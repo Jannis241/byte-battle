@@ -1,0 +1,24 @@
+{
+  "id": 148,
+  "slug": "plus-one",
+  "title": "Plus One",
+  "difficulty": "easy",
+  "tags": ["array", "math"],
+  "function": {
+    "name": "plusOne",
+    "params": [{ "name": "digits", "type": "int[]" }],
+    "returns": "int[]"
+  },
+  "complexity": { "time": "O(n)", "space": "O(1)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    { "input": { "digits": [1, 2, 3] }, "explanation": "123 + 1 = 124." },
+    { "input": { "digits": [1, 9, 9] }, "explanation": "The carry runs through both 9s: 200." },
+    { "input": { "digits": [9, 9] }, "explanation": "99 + 1 = 100 needs one more digit." }
+  ],
+  "hints": [
+    "The number can have far more digits than any integer type holds, so work on the digits directly – like adding on paper.",
+    "Walk from the last digit to the first. A digit below 9 just increases and you are done. A 9 becomes 0 and the carry moves on.",
+    "If every digit was 9, the result is a 1 followed by zeros – one digit longer than the input."
+  ]
+}

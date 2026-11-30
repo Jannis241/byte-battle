@@ -1,0 +1,27 @@
+{
+  "id": 150,
+  "slug": "multiply-strings",
+  "title": "Multiply Long Numbers",
+  "difficulty": "medium",
+  "tags": ["string", "math", "simulation"],
+  "function": {
+    "name": "multiplyDigits",
+    "params": [
+      { "name": "a", "type": "string" },
+      { "name": "b", "type": "string" }
+    ],
+    "returns": "string"
+  },
+  "complexity": { "time": "O(n · m)", "space": "O(n + m)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    { "input": { "a": "12", "b": "34" }, "explanation": "12 · 34 = 408." },
+    { "input": { "a": "999", "b": "999" }, "explanation": "998001 – the product of an n-digit and an m-digit number has at most n + m digits." },
+    { "input": { "a": "0", "b": "52" } }
+  ],
+  "hints": [
+    "The numbers have up to 1000 digits – no built-in integer type holds them (and big-integer libraries are off limits). Multiply like on paper.",
+    "Digit a[i] times digit b[j] contributes to one fixed position of the result: counting from the right, position (n − 1 − i) + (m − 1 − j).",
+    "Collect all digit products in an array of n + m slots without carrying, then do one carry pass from the right. Strip leading zeros, but keep a single 0."
+  ]
+}

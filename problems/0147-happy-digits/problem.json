@@ -1,0 +1,24 @@
+{
+  "id": 147,
+  "slug": "happy-digits",
+  "title": "Happy Digits",
+  "difficulty": "easy",
+  "tags": ["math", "hash-table", "two-pointers"],
+  "function": {
+    "name": "isHappy",
+    "params": [{ "name": "n", "type": "int" }],
+    "returns": "bool"
+  },
+  "complexity": { "time": "O(log n)", "space": "O(1)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    { "input": { "n": 19 }, "explanation": "1² + 9² = 82, 8² + 2² = 68, 6² + 8² = 100, 1² + 0² + 0² = 1." },
+    { "input": { "n": 2 }, "explanation": "2 → 4 → 16 → 37 → 58 → 89 → 145 → 42 → 20 → 4: a loop without 1." },
+    { "input": { "n": 1 } }
+  ],
+  "hints": [
+    "The sequence either reaches 1 or runs forever. Can it grow without bound? Compare a number with 10 digits to the sum of its squared digits.",
+    "Since the values stay small, the sequence must eventually repeat a value – it ends in a loop. Detect the loop with a set of values seen so far.",
+    "Without extra memory: run a slow pointer (one step) and a fast pointer (two steps) like on a linked list with a cycle. They meet in the loop; the number is happy if they meet at 1."
+  ]
+}

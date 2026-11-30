@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "examples": [
+    {"input":{"base":2,"exponent":10},"expected":1024},
+    {"input":{"base":3,"exponent":0},"expected":1},
+    {"input":{"base":2,"exponent":100},"expected":976371285}
+  ],
+  "tests": [
+    {"input":{"base":0,"exponent":0},"expected":1},
+    {"input":{"base":0,"exponent":5},"expected":0},
+    {"input":{"base":1,"exponent":1000000000000000},"expected":1},
+    {"input":{"base":5,"exponent":1},"expected":5},
+    {"input":{"base":2,"exponent":30},"expected":73741817},
+    {"input":{"base":2,"exponent":31},"expected":147483634},
+    {"input":{"base":2,"exponent":62},"expected":145586002},
+    {"input":{"base":7,"exponent":13},"expected":889009735},
+    {"input":{"base":1000000000,"exponent":2},"expected":49},
+    {"input":{"base":999999999,"exponent":3},"expected":999999495},
+    {"input":{"base":1000000000,"exponent":1000000000000000},"expected":231760574},
+    {"input":{"base":3,"exponent":1000000006},"expected":1},
+    {"input":{"base":2,"exponent":562949953421312},"expected":404160288},
+    {"input":{"base":123456789,"exponent":562949953421311},"expected":346296442},
+    {"input":{"base":81,"exponent":2},"expected":6561},
+    {"input":{"base":80,"exponent":31},"expected":925905418},
+    {"input":{"base":63,"exponent":50},"expected":581710507},
+    {"input":{"base":70,"exponent":12},"expected":990271230},
+    {"input":{"base":41,"exponent":32},"expected":401073325},
+    {"input":{"base":10,"exponent":59},"expected":764899923},
+    {"input":{"base":10,"exponent":36},"expected":2401},
+    {"input":{"base":58,"exponent":35},"expected":522431729},
+    {"input":{"base":888725486,"exponent":40515579445326},"expected":668747170},
+    {"input":{"base":425716866,"exponent":101479137921878},"expected":832217648},
+    {"input":{"base":247482293,"exponent":256733559141636},"expected":516724028},
+    {"input":{"base":536259547,"exponent":129687302680441},"expected":415433962},
+    {"input":{"base":519395943,"exponent":261026473022983},"expected":603690982},
+    {"input":{"base":805529046,"exponent":466409397266352},"expected":434180903},
+    {"input":{"base":271768547,"exponent":365878155848755},"expected":621567008},
+    {"input":{"base":436936780,"exponent":515045665244296},"expected":297890095}
+  ]
+}

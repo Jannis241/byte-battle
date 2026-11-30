@@ -1,11 +1,74 @@
 {
   "id": "dynamic-programming",
   "title": "Dynamic Programming",
-  "description": "From one-dimensional recurrences to grids and two strings: learn to define the state, find the transition and fill the table.",
+  "description": "From one-dimensional recurrences to grids, two strings and intervals: learn to define the state, find the transition and fill the table.",
   "sections": [
-    { "title": "One dimension", "slugs": ["broken-stairs", "quiet-heist", "best-stretch", "bit-tally"] },
-    { "title": "Choices and reachability", "slugs": ["hop-to-end", "fewest-coins", "longest-rising-subsequence"] },
-    { "title": "Grids", "slugs": ["grid-paths", "trapped-rainwater"] },
-    { "title": "Two sequences", "slugs": ["common-thread", "edit-cost"] }
+    {
+      "title": "First recurrences",
+      "slugs": [
+        "broken-stairs",
+        "stair-costs",
+        "quiet-heist",
+        "circular-heist",
+        "bit-tally"
+      ]
+    },
+    {
+      "title": "Decisions on strings",
+      "slugs": [
+        "decode-ways",
+        "word-break",
+        "longest-palindrome",
+        "palindrome-count"
+      ]
+    },
+    {
+      "title": "Best ending here",
+      "slugs": [
+        "best-stretch",
+        "max-product-run",
+        "longest-rising-subsequence"
+      ]
+    },
+    {
+      "title": "Knapsack and counting",
+      "slugs": [
+        "fewest-coins",
+        "coin-ways",
+        "equal-halves",
+        "target-signs"
+      ]
+    },
+    {
+      "title": "States as situations",
+      "slugs": [
+        "cooldown-trading",
+        "hop-to-end"
+      ]
+    },
+    {
+      "title": "Grids and hidden DAGs",
+      "slugs": [
+        "grid-paths",
+        "trapped-rainwater",
+        "climb-matrix"
+      ]
+    },
+    {
+      "title": "Two sequences",
+      "slugs": [
+        "common-thread",
+        "edit-cost",
+        "interleave-check",
+        "distinct-subseq",
+        "pattern-match"
+      ]
+    },
+    {
+      "title": "Intervals",
+      "slugs": [
+        "pop-balloons"
+      ]
+    }
   ]
 }

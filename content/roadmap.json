@@ -339,8 +339,16 @@
         "graphs",
         "bits"
       ],
+      "guide": "math-and-geometry",
       "slugs": [
-        "spiral-walk"
+        "plus-one",
+        "happy-digits",
+        "spiral-walk",
+        "rotate-grid",
+        "zero-lines",
+        "fast-power",
+        "multiply-strings",
+        "square-counter"
       ]
     }
   ]

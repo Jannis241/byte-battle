@@ -1,17 +1,142 @@
 {
   "id": "interview-essentials",
   "title": "Interview Essentials",
-  "description": "The patterns that come up again and again in coding interviews, one problem at a time – from hash maps to graphs.",
+  "description": "The classic interview set: about 70 problems that cover every pattern once or twice – a good list for the last weeks before an interview.",
   "sections": [
-    { "title": "Arrays and hashing", "slugs": ["pair-sum", "anagram-groups", "product-of-others", "target-sum-ranges", "frequent-values"] },
-    { "title": "Two pointers and windows", "slugs": ["mirror-phrase", "widest-reservoir", "best-window-sum", "unique-run", "trapped-rainwater"] },
-    { "title": "Stacks", "slugs": ["balanced-brackets", "min-stack", "postfix-eval", "days-until-warmer"] },
-    { "title": "Binary search", "slugs": ["sorted-search", "rotation-point", "longest-rising-subsequence"] },
-    { "title": "Linked lists", "slugs": ["reverse-list", "list-middle", "drop-from-end", "merge-sorted-lists", "lru-cache"] },
-    { "title": "Trees", "slugs": ["tree-height", "tree-levels", "valid-search-tree", "common-ancestor", "prefix-tree"] },
-    { "title": "Heaps and intervals", "slugs": ["kth-largest", "merge-intervals", "room-bookings", "running-median"] },
-    { "title": "Graphs", "slugs": ["count-islands", "network-groups", "course-order", "signal-spread", "word-chain"] },
-    { "title": "Backtracking", "slugs": ["all-subsets", "all-orderings", "queen-placements"] },
-    { "title": "Dynamic programming", "slugs": ["broken-stairs", "quiet-heist", "best-stretch", "fewest-coins", "grid-paths", "common-thread", "edit-cost"] }
+    {
+      "title": "Arrays and hashing",
+      "slugs": [
+        "pair-sum",
+        "repeat-check",
+        "letter-shuffle",
+        "anagram-groups",
+        "frequent-values",
+        "product-of-others",
+        "consecutive-streak"
+      ]
+    },
+    {
+      "title": "Two pointers",
+      "slugs": [
+        "mirror-phrase",
+        "triple-zero",
+        "widest-reservoir"
+      ]
+    },
+    {
+      "title": "Sliding window",
+      "slugs": [
+        "stock-profit",
+        "unique-run",
+        "letter-swaps",
+        "smallest-cover"
+      ]
+    },
+    {
+      "title": "Stack and binary search",
+      "slugs": [
+        "balanced-brackets",
+        "sorted-search",
+        "rotation-point"
+      ]
+    },
+    {
+      "title": "Linked lists",
+      "slugs": [
+        "reverse-list",
+        "merge-two-lists",
+        "reorder-list",
+        "drop-from-end",
+        "merge-sorted-lists"
+      ]
+    },
+    {
+      "title": "Trees",
+      "slugs": [
+        "mirror-tree",
+        "tree-height",
+        "same-tree",
+        "subtree-check",
+        "common-ancestor",
+        "tree-levels",
+        "valid-search-tree",
+        "kth-smallest-bst",
+        "build-from-orders",
+        "max-path-sum"
+      ]
+    },
+    {
+      "title": "Tries and heaps",
+      "slugs": [
+        "prefix-tree",
+        "wildcard-dictionary",
+        "word-hunt",
+        "running-median"
+      ]
+    },
+    {
+      "title": "Backtracking",
+      "slugs": [
+        "combination-target",
+        "word-in-grid"
+      ]
+    },
+    {
+      "title": "Graphs",
+      "slugs": [
+        "count-islands",
+        "two-seas",
+        "can-finish",
+        "valid-tree",
+        "network-groups",
+        "alien-order"
+      ]
+    },
+    {
+      "title": "1-D dynamic programming",
+      "slugs": [
+        "broken-stairs",
+        "quiet-heist",
+        "circular-heist",
+        "longest-palindrome",
+        "palindrome-count",
+        "decode-ways",
+        "fewest-coins",
+        "max-product-run",
+        "word-break",
+        "longest-rising-subsequence"
+      ]
+    },
+    {
+      "title": "2-D dynamic programming",
+      "slugs": [
+        "grid-paths",
+        "common-thread"
+      ]
+    },
+    {
+      "title": "Greedy and intervals",
+      "slugs": [
+        "best-stretch",
+        "hop-to-end",
+        "insert-interval",
+        "merge-intervals",
+        "fewest-cancellations",
+        "meeting-check",
+        "room-bookings"
+      ]
+    },
+    {
+      "title": "Matrices and bits",
+      "slugs": [
+        "rotate-grid",
+        "spiral-walk",
+        "zero-lines",
+        "bit-tally",
+        "mirror-bits",
+        "missing-number",
+        "add-without-plus"
+      ]
+    }
   ]
 }

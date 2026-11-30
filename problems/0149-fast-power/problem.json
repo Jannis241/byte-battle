@@ -1,0 +1,28 @@
+{
+  "id": 149,
+  "slug": "fast-power",
+  "title": "Fast Power",
+  "difficulty": "medium",
+  "tags": ["math", "recursion", "divide-and-conquer", "bit-manipulation"],
+  "function": {
+    "name": "powerMod",
+    "params": [
+      { "name": "base", "type": "long" },
+      { "name": "exponent", "type": "long" }
+    ],
+    "returns": "long"
+  },
+  "complexity": { "time": "O(log exponent)", "space": "O(1)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    { "input": { "base": 2, "exponent": 10 }, "explanation": "2¹⁰ = 1024." },
+    { "input": { "base": 3, "exponent": 0 }, "explanation": "Anything to the power 0 is 1." },
+    { "input": { "base": 2, "exponent": 100 }, "explanation": "2¹⁰⁰ mod 1 000 000 007 = 976371285." }
+  ],
+  "hints": [
+    "Multiplying exponent times is far too slow for exponents around 10¹⁵. How can you reach a large power with few multiplications?",
+    "x²ᵏ = (xᵏ)². Squaring doubles the exponent in one step – so x¹⁰²⁴ needs only 10 squarings.",
+    "Look at the exponent in binary: x¹³ = x⁸ · x⁴ · x¹. Square the base in every step and multiply it into the result whenever the current bit of the exponent is 1. Take everything mod 1 000 000 007 after each multiplication."
+  ],
+  "validation": { "bruteMustTle": true }
+}

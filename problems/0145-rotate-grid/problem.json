@@ -1,0 +1,25 @@
+{
+  "id": 145,
+  "slug": "rotate-grid",
+  "title": "Rotate the Picture",
+  "difficulty": "medium",
+  "tags": ["array", "matrix", "math"],
+  "function": {
+    "name": "rotateGrid",
+    "params": [{ "name": "grid", "type": "int[][]" }],
+    "returns": "void",
+    "outputParam": "grid"
+  },
+  "complexity": { "time": "O(n²)", "space": "O(1)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    { "input": { "grid": [[1, 2, 3], [4, 5, 6], [7, 8, 9]] }, "explanation": "The first row becomes the last column." },
+    { "input": { "grid": [[1, 2], [3, 4]] } },
+    { "input": { "grid": [[5]] } }
+  ],
+  "hints": [
+    "Where does the value at (r, c) go when the picture turns clockwise? Work out a few cells of a 3 × 3 grid.",
+    "(r, c) moves to (c, n − 1 − r). Doing this with a second grid is easy – but the rotation must happen in place.",
+    "Split the rotation into two simple in-place steps: transpose (swap (r, c) with (c, r)), then reverse every row."
+  ]
+}

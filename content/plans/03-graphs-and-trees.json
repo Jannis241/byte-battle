@@ -1,11 +1,62 @@
 {
   "id": "graphs-and-trees",
   "title": "Graphs and Trees",
-  "description": "Depth-first and breadth-first search on trees, grids and general graphs, plus topological order, shortest paths and union-find.",
+  "description": "Depth-first and breadth-first search on trees, grids and general graphs, plus topological order, shortest paths, union-find, spanning trees and Euler paths.",
   "sections": [
-    { "title": "Tree traversal", "slugs": ["tree-height", "tree-levels", "valid-search-tree", "common-ancestor"] },
-    { "title": "Grids as graphs", "slugs": ["count-islands", "spiral-walk"] },
-    { "title": "Connectivity", "slugs": ["network-groups", "course-order"] },
-    { "title": "Shortest paths", "slugs": ["word-chain", "signal-spread"] }
+    {
+      "title": "Tree traversal",
+      "slugs": [
+        "mirror-tree",
+        "tree-height",
+        "same-tree",
+        "tree-diameter",
+        "tree-levels",
+        "right-side-view",
+        "valid-search-tree",
+        "common-ancestor"
+      ]
+    },
+    {
+      "title": "Grids as graphs",
+      "slugs": [
+        "count-islands",
+        "island-area",
+        "rotting-fruit",
+        "two-seas",
+        "captured-regions"
+      ]
+    },
+    {
+      "title": "Connectivity",
+      "slugs": [
+        "network-groups",
+        "valid-tree",
+        "redundant-link"
+      ]
+    },
+    {
+      "title": "Order",
+      "slugs": [
+        "can-finish",
+        "course-order",
+        "alien-order"
+      ]
+    },
+    {
+      "title": "Shortest paths",
+      "slugs": [
+        "word-chain",
+        "signal-spread",
+        "cheapest-fare",
+        "rising-water"
+      ]
+    },
+    {
+      "title": "Spanning trees and Euler paths",
+      "slugs": [
+        "connect-points",
+        "trip-route"
+      ]
+    }
   ]
 }

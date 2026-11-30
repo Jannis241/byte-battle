@@ -1,0 +1,39 @@
+{
+  "id": 151,
+  "slug": "square-counter",
+  "title": "Square Counter",
+  "difficulty": "medium",
+  "tags": ["design", "hash-table", "geometry", "counting", "math"],
+  "design": {
+    "className": "SquareCounter",
+    "init": { "params": [] },
+    "methods": [
+      { "name": "add", "params": [{ "name": "point", "type": "int[]" }], "returns": "void" },
+      { "name": "count", "params": [{ "name": "point", "type": "int[]" }], "returns": "int" }
+    ]
+  },
+  "complexity": { "time": "O(1) add, O(p) count", "space": "O(p)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    {
+      "input": {
+        "ops": ["SquareCounter", "add", "add", "add", "count", "count", "add", "count"],
+        "args": [[], [[3, 10]], [[11, 2]], [[3, 2]], [[11, 10]], [[14, 8]], [[11, 2]], [[11, 10]]]
+      },
+      "explanation": "(11,10) completes the square with (3,10), (3,2) and (11,2). After (11,2) is added a second time there are two ways to pick the points."
+    },
+    {
+      "input": {
+        "ops": ["SquareCounter", "add", "add", "add", "add", "count"],
+        "args": [[], [[0, 0]], [[1, 0]], [[0, 1]], [[1, 1]], [[0, 0]]]
+      },
+      "explanation": "The query point (0,0) is not taken from the stored points – it is added to three stored points (1,0), (0,1) and (1,1)."
+    }
+  ],
+  "hints": [
+    "Trying all triples of stored points is far too slow. The query point already fixes a lot: one corner of the square is known.",
+    "Pick the stored point diagonally opposite the query point. It must differ in both x and y by the same non-zero amount – and then the other two corners are determined.",
+    "Count how often each point was added (a hash map from point to count). For every stored point p that is diagonal to the query q, add count[p] · count[(q.x, p.y)] · count[(p.x, q.y)]."
+  ],
+  "validation": { "bruteMustTle": true }
+}
