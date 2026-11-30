@@ -1,0 +1,32 @@
+{
+  "id": 38,
+  "slug": "valid-search-tree",
+  "title": "Valid Search Tree",
+  "difficulty": "medium",
+  "tags": ["tree", "binary-tree", "binary-search-tree", "dfs"],
+  "function": {
+    "name": "isSearchTree",
+    "params": [{ "name": "root", "type": "TreeNode" }],
+    "returns": "bool"
+  },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    {
+      "input": { "root": [8, 3, 10, 1, 6, null, 14] },
+      "explanation": "Every value in the left subtree of 8 is smaller than 8, every value in its right subtree larger – and the same holds at 3 and 10."
+    },
+    {
+      "input": { "root": [8, 3, 10, null, null, 5, 14] },
+      "explanation": "5 is in the right subtree of 8 but smaller than 8. Checking only parent and child (5 < 10) misses this."
+    },
+    {
+      "input": { "root": [4, 4] },
+      "explanation": "Values must be strictly smaller on the left; equal values are not allowed."
+    }
+  ],
+  "hints": [
+    "Comparing each node only with its children is not enough – see example 2.",
+    "Pass down the range of values a node may have: the left child of x must be below x, and also above everything its ancestors require.",
+    "Alternatively: an in-order traversal of a search tree visits the values in strictly increasing order."
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "id": 36,
+  "slug": "grid-paths",
+  "title": "Grid Paths",
+  "difficulty": "medium",
+  "tags": ["array", "matrix", "dynamic-programming", "combinatorics"],
+  "function": {
+    "name": "countPaths",
+    "params": [{ "name": "grid", "type": "int[][]" }],
+    "returns": "int"
+  },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    {
+      "input": { "grid": [[0, 0, 0], [0, 1, 0], [0, 0, 0]] },
+      "explanation": "Around the blocked centre either along the top and right edge or along the left and bottom edge."
+    },
+    {
+      "input": { "grid": [[0, 0, 0, 0], [0, 0, 0, 0]] },
+      "explanation": "3 moves right and 1 move down in any order: 4 paths."
+    },
+    {
+      "input": { "grid": [[0, 1], [1, 0]] },
+      "explanation": "Both ways out of the start are blocked."
+    }
+  ],
+  "hints": [
+    "Every path into a cell comes either from the cell above or from the cell to the left.",
+    "paths[r][c] = paths[r-1][c] + paths[r][c-1] for free cells, 0 for blocked cells.",
+    "The numbers grow huge – take every sum modulo 1 000 000 007. One row of the table is enough."
+  ],
+  "validation": { "bruteMustTle": true }
+}

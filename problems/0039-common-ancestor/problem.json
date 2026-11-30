@@ -1,0 +1,33 @@
+{
+  "id": 39,
+  "slug": "common-ancestor",
+  "title": "Common Ancestor",
+  "difficulty": "medium",
+  "tags": ["tree", "binary-tree", "dfs"],
+  "function": {
+    "name": "commonAncestor",
+    "params": [
+      { "name": "root", "type": "TreeNode" },
+      { "name": "p", "type": "int" },
+      { "name": "q", "type": "int" }
+    ],
+    "returns": "int"
+  },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    {
+      "input": { "root": [3, 5, 1, 6, 2, 0, 8, null, null, 7, 4], "p": 7, "q": 6 },
+      "explanation": "7 sits below 2, which sits below 5; 6 is the other child of 5. The deepest node above both is 5."
+    },
+    {
+      "input": { "root": [3, 5, 1, 6, 2, 0, 8, null, null, 7, 4], "p": 5, "q": 4 },
+      "explanation": "A node counts as its own ancestor: 4 is below 5, so 5 is the answer."
+    },
+    { "input": { "root": [1, 2], "p": 2, "q": 1 } }
+  ],
+  "hints": [
+    "Find the paths from the root to both nodes; the answer is the last node they share.",
+    "One traversal is enough: let every subtree report whether it contains p or q.",
+    "The first node (from the bottom) where both targets are found – in different subtrees, or one of them is the node itself – is the answer."
+  ]
+}

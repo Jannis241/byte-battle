@@ -1,0 +1,29 @@
+{
+  "id": 40,
+  "slug": "tree-levels",
+  "title": "Tree Levels",
+  "difficulty": "medium",
+  "tags": ["tree", "binary-tree", "bfs"],
+  "function": {
+    "name": "treeLevels",
+    "params": [{ "name": "root", "type": "TreeNode" }],
+    "returns": "int[][]"
+  },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    {
+      "input": { "root": [3, 9, 20, null, null, 15, 7] },
+      "explanation": "Level 0 holds 3, level 1 holds 9 and 20, level 2 holds 15 and 7."
+    },
+    { "input": { "root": [1] } },
+    {
+      "input": { "root": [] },
+      "explanation": "An empty tree has no levels."
+    }
+  ],
+  "hints": [
+    "A queue visits nodes in the order of their depth.",
+    "Process the tree one level at a time: everything currently in the queue belongs to the same level.",
+    "With DFS you can also pass the depth down and append each value to the list of its depth."
+  ]
+}

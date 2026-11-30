@@ -1,0 +1,37 @@
+{
+  "id": 37,
+  "slug": "word-chain",
+  "title": "Word Chain",
+  "difficulty": "hard",
+  "tags": ["string", "hash-table", "graph", "bfs"],
+  "function": {
+    "name": "shortestChain",
+    "params": [
+      { "name": "start", "type": "string" },
+      { "name": "goal", "type": "string" },
+      { "name": "words", "type": "string[]" }
+    ],
+    "returns": "int"
+  },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    {
+      "input": { "start": "cold", "goal": "warm", "words": ["cord", "card", "ward", "warm", "word", "worm", "corm"] },
+      "explanation": "cold → cord → word → worm → warm: five words."
+    },
+    {
+      "input": { "start": "lead", "goal": "gold", "words": ["load", "goad", "lold"] },
+      "explanation": "\"gold\" is not in the list, so it can never be reached."
+    },
+    {
+      "input": { "start": "cat", "goal": "cot", "words": ["cot"] },
+      "explanation": "One change: cat → cot."
+    }
+  ],
+  "hints": [
+    "Think of the words as nodes of a graph; two words are connected when they differ in exactly one position.",
+    "The shortest chain is a shortest path in that graph – breadth-first search finds it.",
+    "Comparing every pair of words is too slow. Group words by patterns such as \"c*ld\": all words with the same pattern are neighbours."
+  ],
+  "validation": { "bruteMustTle": true }
+}
