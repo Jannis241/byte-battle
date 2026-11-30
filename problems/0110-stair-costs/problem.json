@@ -1,0 +1,25 @@
+{
+  "id": 110,
+  "slug": "stair-costs",
+  "title": "Stair Costs",
+  "difficulty": "easy",
+  "tags": ["array", "dynamic-programming"],
+  "function": {
+    "name": "minCostClimb",
+    "params": [{ "name": "cost", "type": "int[]" }],
+    "returns": "int"
+  },
+  "complexity": { "time": "O(n)", "space": "O(1)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    { "input": { "cost": [10, 15, 20] }, "explanation": "Start on step 1, pay 15 and climb two steps to the top." },
+    { "input": { "cost": [1, 100, 1, 1, 1, 100, 1, 1, 100, 1] }, "explanation": "Step on 0, 2, 4, 6, 7 and 9: 1 + 1 + 1 + 1 + 1 + 1 = 6." },
+    { "input": { "cost": [0, 0] } }
+  ],
+  "hints": [
+    "To stand on the top, you came from the last step or the one before it.",
+    "Let best[i] be the cheapest way to arrive at step i (before paying for it). Then best[i] = min(best[i − 1] + cost[i − 1], best[i − 2] + cost[i − 2]).",
+    "best[0] = best[1] = 0, the answer is best[n]. Only the last two values are needed."
+  ],
+  "validation": { "bruteMustTle": true }
+}

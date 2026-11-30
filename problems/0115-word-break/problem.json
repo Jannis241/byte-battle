@@ -1,0 +1,28 @@
+{
+  "id": 115,
+  "slug": "word-break",
+  "title": "Word Break",
+  "difficulty": "medium",
+  "tags": ["string", "hash-table", "dynamic-programming", "trie"],
+  "function": {
+    "name": "wordBreak",
+    "params": [
+      { "name": "s", "type": "string" },
+      { "name": "words", "type": "string[]" }
+    ],
+    "returns": "bool"
+  },
+  "complexity": { "time": "O(n · L²)", "space": "O(n + total letters)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    { "input": { "s": "applepenapple", "words": ["apple", "pen"] }, "explanation": "apple + pen + apple – a word may be used more than once." },
+    { "input": { "s": "catsandog", "words": ["cats", "dog", "sand", "and", "cat"] }, "explanation": "cats + and leaves \"og\"; cat + sand leaves \"og\" too." },
+    { "input": { "s": "aaaa", "words": ["aa", "aaa"] } }
+  ],
+  "hints": [
+    "Try every word that s starts with and continue with the rest – but the same rest can be reached in many different ways.",
+    "Let ok[i] be true if the first i characters can be split. ok[0] is true (the empty prefix).",
+    "ok[i] is true if for some j < i, ok[j] is true and s[j:i] is a word. Only j with i − j <= the longest word length need to be checked."
+  ],
+  "validation": { "bruteMustTle": true }
+}

@@ -1,0 +1,25 @@
+{
+  "id": 116,
+  "slug": "max-product-run",
+  "title": "Max Product Run",
+  "difficulty": "medium",
+  "tags": ["array", "dynamic-programming"],
+  "function": {
+    "name": "maxProduct",
+    "params": [{ "name": "nums", "type": "int[]" }],
+    "returns": "int"
+  },
+  "complexity": { "time": "O(n)", "space": "O(1)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    { "input": { "nums": [2, 3, -2, 4] }, "explanation": "[2,3] has product 6; including −2 makes it negative." },
+    { "input": { "nums": [-2, 0, -1] }, "explanation": "0 is the best: every run with a negative number alone is negative." },
+    { "input": { "nums": [-2, 3, -4] }, "explanation": "Two negatives: the whole array gives 24." }
+  ],
+  "hints": [
+    "For sums (Best Stretch) you keep the best sum ending at each position. Why is that not enough for products?",
+    "A very negative product can become the largest after multiplying with another negative number.",
+    "Keep both the largest and the smallest product of a run ending at the current position. The new extremes come from x, x · oldMax and x · oldMin."
+  ],
+  "validation": { "bruteMustTle": true }
+}

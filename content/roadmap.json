@@ -248,10 +248,18 @@
       "guide": "dynamic-programming",
       "slugs": [
         "broken-stairs",
+        "stair-costs",
         "quiet-heist",
-        "best-stretch",
+        "circular-heist",
+        "longest-palindrome",
+        "palindrome-count",
+        "decode-ways",
         "fewest-coins",
-        "longest-rising-subsequence"
+        "best-stretch",
+        "max-product-run",
+        "word-break",
+        "longest-rising-subsequence",
+        "equal-halves"
       ]
     },
     {

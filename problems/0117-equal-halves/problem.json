@@ -1,0 +1,25 @@
+{
+  "id": 117,
+  "slug": "equal-halves",
+  "title": "Equal Halves",
+  "difficulty": "medium",
+  "tags": ["array", "dynamic-programming"],
+  "function": {
+    "name": "canPartition",
+    "params": [{ "name": "nums", "type": "int[]" }],
+    "returns": "bool"
+  },
+  "complexity": { "time": "O(n · S)", "space": "O(S)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    { "input": { "nums": [1, 5, 11, 5] }, "explanation": "[1, 5, 5] and [11] both sum to 11." },
+    { "input": { "nums": [1, 2, 3, 5] }, "explanation": "The total 11 is odd, so two equal halves are impossible." },
+    { "input": { "nums": [2, 2] } }
+  ],
+  "hints": [
+    "If the total is odd, the answer is false. Otherwise: is there a subset with sum total / 2?",
+    "Trying all 2ⁿ subsets is too slow, but the sums are small: at most 200 · 100 / 2 = 10 000.",
+    "Keep a table reachable[t] = \"some subset of the numbers seen so far sums to t\". For each number x, update t from high to low: reachable[t] |= reachable[t − x]. Going downwards makes sure x is used at most once."
+  ],
+  "validation": { "bruteMustTle": true }
+}

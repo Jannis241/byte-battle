@@ -1,0 +1,25 @@
+{
+  "id": 114,
+  "slug": "decode-ways",
+  "title": "Decode Ways",
+  "difficulty": "medium",
+  "tags": ["string", "dynamic-programming"],
+  "function": {
+    "name": "numDecodings",
+    "params": [{ "name": "s", "type": "string" }],
+    "returns": "int"
+  },
+  "complexity": { "time": "O(n)", "space": "O(1)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    { "input": { "s": "12" }, "explanation": "\"AB\" (1 2) or \"L\" (12)." },
+    { "input": { "s": "226" }, "explanation": "\"BZ\" (2 26), \"VF\" (22 6) and \"BBF\" (2 2 6)." },
+    { "input": { "s": "06" }, "explanation": "\"06\" is not a valid code and a message cannot start with 0." }
+  ],
+  "hints": [
+    "The last letter of a decoding uses either the last digit or the last two digits.",
+    "Let ways[i] be the number of decodings of the first i digits. ways[i] gets ways[i − 1] if s[i − 1] is not '0', and ways[i − 2] if s[i − 2..i − 1] is a number from 10 to 26.",
+    "ways[0] = 1 (the empty prefix). As in Stair Costs, two variables are enough."
+  ],
+  "validation": { "bruteMustTle": true }
+}

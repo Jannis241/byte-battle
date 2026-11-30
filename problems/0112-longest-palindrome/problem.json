@@ -1,0 +1,25 @@
+{
+  "id": 112,
+  "slug": "longest-palindrome",
+  "title": "Longest Palindrome Inside",
+  "difficulty": "medium",
+  "tags": ["string", "two-pointers", "dynamic-programming"],
+  "function": {
+    "name": "longestPalindrome",
+    "params": [{ "name": "s", "type": "string" }],
+    "returns": "string"
+  },
+  "complexity": { "time": "O(n²)", "space": "O(1)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    { "input": { "s": "babad" }, "explanation": "\"bab\" and \"aba\" both have length 3; \"bab\" starts further left." },
+    { "input": { "s": "cbbd" }, "explanation": "An even-length palindrome: \"bb\"." },
+    { "input": { "s": "x" } }
+  ],
+  "hints": [
+    "Checking every substring is O(n³). Every palindrome has a centre – what if you grow palindromes from their centres instead?",
+    "From each centre, expand left and right while the characters match. There are 2n − 1 centres: each character (odd lengths) and each gap between two characters (even lengths).",
+    "Only replace the best answer when you find a strictly longer palindrome, and visit centres from left to right – then ties keep the leftmost one."
+  ],
+  "validation": { "bruteMustTle": true }
+}

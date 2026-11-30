@@ -1,0 +1,25 @@
+{
+  "id": 113,
+  "slug": "palindrome-count",
+  "title": "Palindrome Count",
+  "difficulty": "medium",
+  "tags": ["string", "two-pointers", "dynamic-programming"],
+  "function": {
+    "name": "countPalindromes",
+    "params": [{ "name": "s", "type": "string" }],
+    "returns": "int"
+  },
+  "complexity": { "time": "O(n²)", "space": "O(1)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    { "input": { "s": "abc" }, "explanation": "\"a\", \"b\" and \"c\"." },
+    { "input": { "s": "aaa" }, "explanation": "Three times \"a\", twice \"aa\" (at different positions) and once \"aaa\": 6." },
+    { "input": { "s": "abba" } }
+  ],
+  "hints": [
+    "Substrings at different positions count separately, even if they are equal.",
+    "Every palindrome has a centre. Expanding from a centre visits exactly the palindromes around it – one per successful step.",
+    "Count while expanding: from each of the 2n − 1 centres, add 1 for every step in which s[left] == s[right]."
+  ],
+  "validation": { "bruteMustTle": true }
+}
