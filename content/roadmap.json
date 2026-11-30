@@ -227,7 +227,14 @@
       "guide": "graphs",
       "slugs": [
         "count-islands",
+        "island-area",
+        "captured-regions",
+        "rotting-fruit",
+        "two-seas",
         "network-groups",
+        "valid-tree",
+        "redundant-link",
+        "can-finish",
         "course-order"
       ]
     },

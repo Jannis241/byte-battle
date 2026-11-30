@@ -1,0 +1,28 @@
+{
+  "id": 108,
+  "slug": "can-finish",
+  "title": "Can Finish",
+  "difficulty": "medium",
+  "tags": ["graph", "topological-sort", "dfs", "bfs"],
+  "function": {
+    "name": "canFinish",
+    "params": [
+      { "name": "n", "type": "int" },
+      { "name": "prerequisites", "type": "int[][]" }
+    ],
+    "returns": "bool"
+  },
+  "complexity": { "time": "O(n + p)", "space": "O(n + p)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    { "input": { "n": 2, "prerequisites": [[1, 0]] }, "explanation": "Take course 0, then course 1." },
+    { "input": { "n": 2, "prerequisites": [[1, 0], [0, 1]] }, "explanation": "Each course needs the other one first – impossible." },
+    { "input": { "n": 3, "prerequisites": [] } }
+  ],
+  "hints": [
+    "Draw the courses as nodes and an arrow from each prerequisite to the course that needs it. When is it impossible to finish?",
+    "Exactly when the arrows form a cycle. A course with no remaining prerequisites can always be taken right away.",
+    "Kahn's algorithm: repeatedly take a course whose prerequisites are all done and \"complete\" it, reducing the counters of the courses that need it. If you can take all n courses, there is no cycle."
+  ],
+  "validation": { "bruteMustTle": true }
+}

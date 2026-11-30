@@ -1,0 +1,25 @@
+{
+  "id": 104,
+  "slug": "rotting-fruit",
+  "title": "Rotting Fruit",
+  "difficulty": "medium",
+  "tags": ["array", "matrix", "bfs", "graph"],
+  "function": {
+    "name": "minutesToRot",
+    "params": [{ "name": "grid", "type": "int[][]" }],
+    "returns": "int"
+  },
+  "complexity": { "time": "O(m · n)", "space": "O(m · n)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    { "input": { "grid": [[2, 1, 1], [1, 1, 0], [0, 1, 1]] }, "explanation": "The rot spreads one step per minute; the cell in the bottom right is reached after 4 minutes." },
+    { "input": { "grid": [[2, 1, 1], [0, 1, 1], [1, 0, 1]] }, "explanation": "The fresh fruit in the bottom left has no neighbour that can reach it." },
+    { "input": { "grid": [[0, 2]] }, "explanation": "There is no fresh fruit, so 0 minutes are needed." }
+  ],
+  "hints": [
+    "Simulating minute by minute and scanning the whole grid each time works, but a long chain of fruit takes many minutes – and many scans.",
+    "All rotten fruit spreads at the same time. Breadth-first search with *all* rotten cells in the starting queue processes the grid in order of distance from the nearest rotten fruit.",
+    "Process the queue level by level (one level = one minute). At the end, if any fresh fruit is left, return −1."
+  ],
+  "validation": { "bruteMustTle": true }
+}

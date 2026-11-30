@@ -1,0 +1,27 @@
+{
+  "id": 103,
+  "slug": "island-area",
+  "title": "Largest Island",
+  "difficulty": "medium",
+  "tags": ["array", "matrix", "graph", "dfs", "bfs", "union-find"],
+  "function": {
+    "name": "maxAreaOfIsland",
+    "params": [{ "name": "grid", "type": "int[][]" }],
+    "returns": "int"
+  },
+  "complexity": { "time": "O(m · n)", "space": "O(m · n)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    {
+      "input": { "grid": [[1, 1, 0, 0], [1, 0, 0, 1], [0, 0, 1, 1], [0, 0, 1, 0]] },
+      "explanation": "The island in the top left has 3 cells; the one at the bottom right has 4."
+    },
+    { "input": { "grid": [[0, 0], [0, 0]] }, "explanation": "No land at all." },
+    { "input": { "grid": [[1, 0, 1]] } }
+  ],
+  "hints": [
+    "This is Count Islands, but instead of counting islands you measure each one.",
+    "Start a flood fill (DFS or BFS) at every unvisited land cell and count the cells it reaches.",
+    "Mark cells as visited when you add them to the stack or queue, not when you take them out – otherwise a cell can be counted twice."
+  ]
+}

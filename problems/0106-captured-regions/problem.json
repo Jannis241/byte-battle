@@ -1,0 +1,29 @@
+{
+  "id": 106,
+  "slug": "captured-regions",
+  "title": "Captured Regions",
+  "difficulty": "medium",
+  "tags": ["array", "matrix", "graph", "bfs", "dfs", "union-find"],
+  "function": {
+    "name": "capture",
+    "params": [{ "name": "board", "type": "char[][]" }],
+    "returns": "void",
+    "outputParam": "board"
+  },
+  "complexity": { "time": "O(m · n)", "space": "O(m · n)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    {
+      "input": { "board": [["X", "X", "X", "X"], ["X", "O", "O", "X"], ["X", "X", "O", "X"], ["X", "O", "X", "X"]] },
+      "explanation": "The three O in the middle are enclosed and become X. The O in the bottom row touches the edge and stays."
+    },
+    { "input": { "board": [["O"]] } },
+    { "input": { "board": [["X", "O", "X"], ["O", "O", "O"], ["X", "O", "X"]] }, "explanation": "The whole region is connected to the edge – nothing changes." }
+  ],
+  "hints": [
+    "A region of O survives exactly when one of its cells lies on the edge of the board.",
+    "Instead of testing each region, start from the edge: flood-fill from every O on the border and mark everything reached as safe.",
+    "Afterwards every O that is not marked is enclosed: turn it into X, and turn the safe marks back into O."
+  ],
+  "validation": { "bruteMustTle": true }
+}

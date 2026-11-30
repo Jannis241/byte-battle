@@ -2,7 +2,7 @@
 title: Union-Find
 topic: union-find
 summary: Keep track of groups that merge over time – "are these two connected?" in almost constant time.
-problems: network-groups, count-islands
+problems: network-groups, count-islands, island-area, redundant-link, valid-tree
 ---
 Union-Find (also called a *disjoint set union*) maintains a partition of elements into groups. It supports two operations:
 
