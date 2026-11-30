@@ -1,0 +1,25 @@
+{
+  "id": 126,
+  "slug": "star-brackets",
+  "title": "Brackets with Jokers",
+  "difficulty": "medium",
+  "tags": ["string", "greedy", "dynamic-programming", "stack"],
+  "function": {
+    "name": "canBalance",
+    "params": [{ "name": "s", "type": "string" }],
+    "returns": "bool"
+  },
+  "complexity": { "time": "O(n)", "space": "O(1)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    { "input": { "s": "(*))" }, "explanation": "Let the joker be '(' to get \"(())\"." },
+    { "input": { "s": "(*" }, "explanation": "The joker closes the bracket: \"()\"." },
+    { "input": { "s": "*)(" }, "explanation": "The last '(' can never be closed." }
+  ],
+  "hints": [
+    "Without jokers you would count open brackets: never below zero, and zero at the end. With jokers the count is not one number any more – what is it?",
+    "After each character, write down **every** possible number of open brackets. What shape does this set always have?",
+    "The possible counts always form a range lo..hi. '(' shifts both up, ')' shifts both down, '*' widens the range by one on each side. Fail if hi drops below 0, never let lo go below 0, and succeed if lo is 0 at the end."
+  ],
+  "validation": { "bruteMustTle": true }
+}

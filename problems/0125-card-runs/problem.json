@@ -1,0 +1,28 @@
+{
+  "id": 125,
+  "slug": "card-runs",
+  "title": "Card Runs",
+  "difficulty": "medium",
+  "tags": ["array", "hash-table", "greedy", "sorting"],
+  "function": {
+    "name": "canFormRuns",
+    "params": [
+      { "name": "hand", "type": "int[]" },
+      { "name": "runLength", "type": "int" }
+    ],
+    "returns": "bool"
+  },
+  "complexity": { "time": "O(n log n)", "space": "O(n)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    { "input": { "hand": [1, 2, 3, 6, 2, 3, 4, 7, 8], "runLength": 3 }, "explanation": "[1,2,3], [2,3,4] and [6,7,8]." },
+    { "input": { "hand": [1, 2, 3, 4, 5], "runLength": 4 }, "explanation": "5 cards cannot be split into groups of 4." },
+    { "input": { "hand": [1, 1, 2, 2, 3, 4], "runLength": 3 }, "explanation": "Two runs need two 3s, but there is only one." }
+  ],
+  "hints": [
+    "If the number of cards is not a multiple of runLength, the answer is false right away.",
+    "Look at the **smallest** card. It cannot be in the middle or at the end of a run – so which run must it start?",
+    "Count every value. Go through the values in increasing order; if value x still has c cards left, they must start c runs, so x+1, ..., x+runLength-1 each need at least c cards. Subtract c from all of them."
+  ],
+  "validation": { "bruteMustTle": true }
+}

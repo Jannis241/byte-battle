@@ -1,0 +1,28 @@
+{
+  "id": 127,
+  "slug": "merge-triplets",
+  "title": "Merge Triplets",
+  "difficulty": "medium",
+  "tags": ["array", "greedy"],
+  "function": {
+    "name": "canMakeTarget",
+    "params": [
+      { "name": "triplets", "type": "int[][]" },
+      { "name": "target", "type": "int[]" }
+    ],
+    "returns": "bool"
+  },
+  "complexity": { "time": "O(n)", "space": "O(1)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    { "input": { "triplets": [[2, 5, 3], [1, 8, 4], [1, 7, 5]], "target": [2, 7, 5] }, "explanation": "Merge [2,5,3] and [1,7,5]: [max(2,1), max(5,7), max(3,5)] = [2,7,5]." },
+    { "input": { "triplets": [[3, 4, 5], [4, 5, 6]], "target": [3, 2, 5] }, "explanation": "Every triplet has a second value larger than 2." },
+    { "input": { "triplets": [[2, 5, 3], [2, 3, 4], [1, 2, 5], [5, 2, 3]], "target": [5, 5, 5] }, "explanation": "Merge [2,5,3], [1,2,5] and [5,2,3]." }
+  ],
+  "hints": [
+    "Merging takes maximums, so a value can only grow. What does that mean for a triplet with a value **larger** than the target's value in the same position?",
+    "Such a triplet can never be used. Every other triplet can be merged in without harm – it never pushes any position above the target.",
+    "Merge all triplets that stay within the target in every position, and check whether the result equals the target."
+  ],
+  "validation": { "bruteMustTle": true }
+}

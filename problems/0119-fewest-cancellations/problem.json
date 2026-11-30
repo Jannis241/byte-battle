@@ -1,0 +1,25 @@
+{
+  "id": 119,
+  "slug": "fewest-cancellations",
+  "title": "Fewest Cancellations",
+  "difficulty": "medium",
+  "tags": ["array", "intervals", "greedy", "sorting", "dynamic-programming"],
+  "function": {
+    "name": "fewestCancellations",
+    "params": [{ "name": "meetings", "type": "int[][]" }],
+    "returns": "int"
+  },
+  "complexity": { "time": "O(n log n)", "space": "O(n)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    { "input": { "meetings": [[1, 2], [2, 3], [3, 4], [1, 3]] }, "explanation": "Cancel [1,3]; the others only touch at their ends." },
+    { "input": { "meetings": [[1, 2], [1, 2], [1, 2]] }, "explanation": "Only one of the identical meetings can stay." },
+    { "input": { "meetings": [[1, 2], [2, 3]] } }
+  ],
+  "hints": [
+    "Cancelling as few meetings as possible means keeping as many as possible.",
+    "Which meeting should be kept first? The one that frees the room earliest leaves the most room for the rest.",
+    "Sort by end time; keep a meeting if it starts at or after the end of the last kept one. The answer is n minus the number kept."
+  ],
+  "validation": { "bruteMustTle": true }
+}

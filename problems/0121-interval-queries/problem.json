@@ -1,0 +1,31 @@
+{
+  "id": 121,
+  "slug": "interval-queries",
+  "title": "Smallest Covering Interval",
+  "difficulty": "hard",
+  "tags": ["array", "intervals", "heap", "sorting", "binary-search"],
+  "function": {
+    "name": "smallestCovering",
+    "params": [
+      { "name": "intervals", "type": "int[][]" },
+      { "name": "queries", "type": "int[]" }
+    ],
+    "returns": "int[]"
+  },
+  "complexity": { "time": "O((n + q) log n)", "space": "O(n + q)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    {
+      "input": { "intervals": [[1, 4], [2, 4], [3, 6], [4, 4]], "queries": [2, 3, 4, 5] },
+      "explanation": "2 → [2,4] (size 3). 3 → [2,4] (3). 4 → [4,4] (1). 5 → [3,6] (4)."
+    },
+    { "input": { "intervals": [[2, 3], [2, 5], [1, 8], [20, 25]], "queries": [2, 19, 5, 22] }, "explanation": "19 is in no interval: −1." },
+    { "input": { "intervals": [[5, 5]], "queries": [4, 5, 6] } }
+  ],
+  "hints": [
+    "Answering each query by scanning all intervals is O(n · q). Can queries share work?",
+    "Process the queries in increasing order (remember their original positions). Then intervals become relevant in order of their left end, and stop being relevant in order of their right end.",
+    "Sort intervals by left end. For each query, push all intervals with left <= query into a min-heap keyed by size; pop from the top while its right end < query. The top is the answer."
+  ],
+  "validation": { "bruteMustTle": true }
+}

@@ -1,0 +1,28 @@
+{
+  "id": 124,
+  "slug": "label-parts",
+  "title": "Label Parts",
+  "difficulty": "medium",
+  "tags": ["string", "hash-table", "greedy", "two-pointers"],
+  "function": {
+    "name": "splitLabels",
+    "params": [{ "name": "s", "type": "string" }],
+    "returns": "int[]"
+  },
+  "complexity": { "time": "O(n)", "space": "O(1)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    {
+      "input": { "s": "abacdcbefegf" },
+      "explanation": "\"abacdcb\" contains every a, b, c and d; \"efegf\" every e, f and g. Cutting anywhere else would separate two copies of a letter."
+    },
+    { "input": { "s": "xyz" }, "explanation": "Every letter appears once, so every letter can be its own part." },
+    { "input": { "s": "abba" } }
+  ],
+  "hints": [
+    "A part that contains a letter must also contain the letter's **last** occurrence.",
+    "Record the last position of each letter first. Where is the earliest place the first part can end?",
+    "Scan from the left and keep `end` = the largest last position of any letter seen in the current part. When the scan reaches `end`, nothing inside the part appears later – cut there."
+  ],
+  "validation": { "bruteMustTle": true }
+}

@@ -1,0 +1,25 @@
+{
+  "id": 120,
+  "slug": "meeting-check",
+  "title": "Meeting Check",
+  "difficulty": "easy",
+  "tags": ["array", "intervals", "sorting"],
+  "function": {
+    "name": "canAttendAll",
+    "params": [{ "name": "meetings", "type": "int[][]" }],
+    "returns": "bool"
+  },
+  "complexity": { "time": "O(n log n)", "space": "O(n)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    { "input": { "meetings": [[0, 30], [5, 10], [15, 20]] }, "explanation": "[5,10] lies inside [0,30]." },
+    { "input": { "meetings": [[7, 10], [2, 4]] } },
+    { "input": { "meetings": [[1, 5], [5, 8]] }, "explanation": "The second meeting starts exactly when the first ends – that is fine." }
+  ],
+  "hints": [
+    "Comparing every pair of meetings is O(n²).",
+    "After sorting by start time, which meetings can overlap?",
+    "Only neighbours: if no meeting starts before the previous one ends, there is no overlap at all."
+  ],
+  "validation": { "bruteMustTle": true }
+}

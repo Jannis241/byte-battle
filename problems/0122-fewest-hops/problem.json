@@ -1,0 +1,25 @@
+{
+  "id": 122,
+  "slug": "fewest-hops",
+  "title": "Fewest Hops",
+  "difficulty": "medium",
+  "tags": ["array", "greedy", "bfs", "dynamic-programming"],
+  "function": {
+    "name": "fewestHops",
+    "params": [{ "name": "hops", "type": "int[]" }],
+    "returns": "int"
+  },
+  "complexity": { "time": "O(n)", "space": "O(1)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    { "input": { "hops": [2, 3, 1, 1, 4] }, "explanation": "Hop 1 step to index 1, then 3 steps to the last index." },
+    { "input": { "hops": [2, 3, 0, 1, 4] }, "explanation": "Again two hops: 0 → 1 → 4." },
+    { "input": { "hops": [0] }, "explanation": "You already stand on the last index." }
+  ],
+  "hints": [
+    "A table `best[i]` = fewest hops to reach index i works, but each index may update up to hops[i] others – quadratic for long hops.",
+    "Think of BFS: all indices reachable with k hops form one contiguous block. Which block is reachable with k + 1 hops?",
+    "Walk once from left to right and track the end of the current block and the farthest index the block can reach. When you pass the end of the block, you must spend one more hop and the new block ends at that farthest index."
+  ],
+  "validation": { "bruteMustTle": true }
+}

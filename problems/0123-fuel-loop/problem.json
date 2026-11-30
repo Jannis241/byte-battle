@@ -1,0 +1,31 @@
+{
+  "id": 123,
+  "slug": "fuel-loop",
+  "title": "Fuel Loop",
+  "difficulty": "medium",
+  "tags": ["array", "greedy", "prefix-sum"],
+  "function": {
+    "name": "loopStart",
+    "params": [
+      { "name": "fuel", "type": "int[]" },
+      { "name": "cost", "type": "int[]" }
+    ],
+    "returns": "int"
+  },
+  "complexity": { "time": "O(n)", "space": "O(1)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    {
+      "input": { "fuel": [1, 2, 3, 4, 5], "cost": [3, 4, 5, 1, 2] },
+      "explanation": "Start at station 3 with 4 units: 4-1+5 = 8, 8-2+1 = 7, 7-3+2 = 6, 6-4+3 = 5, and 5-5 = 0 is just enough for the last stretch."
+    },
+    { "input": { "fuel": [2, 3, 4], "cost": [3, 4, 3] }, "explanation": "There are 9 units of fuel in total, but the loop costs 10." },
+    { "input": { "fuel": [2, 2], "cost": [2, 2] }, "explanation": "Both stations work; 0 is the smaller index." }
+  ],
+  "hints": [
+    "Trying every start and simulating the loop is O(n²). First: when is the answer certainly -1?",
+    "Suppose you start at a and run out of fuel on the way from b to b + 1. Could any station between a and b be a better start? You reached each of them with zero or more fuel in the tank.",
+    "Walk once around: keep the tank since the current start; whenever it drops below zero, the next station becomes the new start and the tank is reset. If the total fuel covers the total cost, the last start works."
+  ],
+  "validation": { "bruteMustTle": true }
+}

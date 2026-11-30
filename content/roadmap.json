@@ -201,8 +201,12 @@
       ],
       "guide": "greedy-and-intervals",
       "slugs": [
+        "meeting-check",
         "merge-intervals",
-        "room-bookings"
+        "insert-interval",
+        "fewest-cancellations",
+        "room-bookings",
+        "interval-queries"
       ]
     },
     {
@@ -214,7 +218,13 @@
       ],
       "guide": "greedy-and-intervals",
       "slugs": [
-        "hop-to-end"
+        "hop-to-end",
+        "fewest-hops",
+        "fuel-loop",
+        "card-runs",
+        "merge-triplets",
+        "label-parts",
+        "star-brackets"
       ]
     },
     {
