@@ -96,6 +96,7 @@ for (const lang of ['python', 'rust', 'c'] as const) {
   test(`debugging ${lang}: breakpoint, variables, step, continue to the result`, async () => {
     await page.getByTestId('lang-select').selectOption(lang);
     const debugButton = page.getByTestId('debug-button');
+    if (lang !== 'python' && process.platform === 'win32' && !process.env.BB_TEST_LLDB) test.skip(true, 'Rust/C debugging on Windows needs BB_TEST_LLDB=1');
     if (lang !== 'python' && (await debugButton.isDisabled())) {
       test.skip(true, `no lldb-dap on this machine: ${await debugButton.getAttribute('title')}`);
     }

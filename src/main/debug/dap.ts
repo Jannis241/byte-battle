@@ -39,8 +39,8 @@ export class DapClient {
     this.proc.stderr!.on('data', (d: Buffer) => log('stderr', d.toString('utf8')));
     log('spawn', [command, ...args]);
     this.proc.on('error', () => this.fail('The debugger could not be started.'));
-    this.proc.on('exit', (code) => {
-      this.fail('The debugger stopped.');
+    this.proc.on('exit', (code, signal) => {
+      this.fail(`The debugger stopped (${signal ?? `exit code ${code}`}).`);
       onExit(code);
     });
   }

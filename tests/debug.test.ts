@@ -54,7 +54,9 @@ const SOLUTION_FILE: Record<Lang, string> = { python: 'optimal.py', rust: 'optim
 /** A line inside the loop of the reference solution of pair-sum. */
 const LOOP_LINE: Record<Lang, RegExp> = { python: /i = seen\.get\(target - x\)/, rust: /if let Some\(&i\) = seen\.get/, c: /while \(lo < hi\)/ };
 
-const hasLldb = findLldbDap() !== null;
+// The LLVM preinstalled on Windows CI machines ships an lldb-dap that cannot start a session
+// (missing Python runtime); Windows needs an explicit opt-in.
+const hasLldb = findLldbDap() !== null && (process.platform !== 'win32' || !!process.env.BB_TEST_LLDB);
 
 describe.each(['python', 'rust', 'c'] as const)('%s', (lang) => {
   it.skipIf(lang !== 'python' && !hasLldb)(

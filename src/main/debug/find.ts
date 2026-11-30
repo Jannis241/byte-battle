@@ -20,6 +20,20 @@ function onPath(name: string): string | null {
 }
 
 let cached: string | null | undefined;
+/** An lldb-dap that exists but does not start (e.g. Windows LLVM without its Python DLL). */
+let broken: string | null = null;
+
+/** Does the adapter start at all? lldb-dap answers --help and exits. */
+function starts(file: string): boolean {
+  try {
+    execFileSync(file, ['--help'], { timeout: 15_000, stdio: 'ignore', windowsHide: true });
+    return true;
+  } catch (e) {
+    // some versions exit with 1 after printing the help; a missing DLL or binary gives no status or a crash code
+    const status = (e as { status?: number | null }).status;
+    return status === 1;
+  }
+}
 
 /** lldb-dap (formerly lldb-vscode): BB_LLDB_DAP, Xcode, Homebrew LLVM, extra tool folders, PATH. */
 export function findLldbDap(extraDirs: string[] = []): string | null {
@@ -45,11 +59,24 @@ export function findLldbDap(extraDirs: string[] = []): string | null {
     const p = onPath(`lldb-dap-${v}`) ?? onPath(`lldb-vscode-${v}`);
     if (p) candidates.push(p);
   }
-  cached = candidates.find((c) => c && fs.existsSync(c)) ?? null;
+  cached = null;
+  for (const c of candidates) {
+    if (!c || !fs.existsSync(c)) continue;
+    if (starts(c)) {
+      cached = c;
+      break;
+    }
+    broken ??= c;
+  }
   return cached;
 }
 
 function installHint(): string {
+  if (broken) {
+    return isWin
+      ? `lldb-dap was found (${broken}) but does not start – LLDB on Windows needs the Python version it was built with. Installing LLVM with "winget install LLVM.LLVM" and the matching Python usually fixes it.`
+      : `lldb-dap was found (${broken}) but does not start. Reinstall LLDB with your package manager.`;
+  }
   if (process.platform === 'darwin') return 'Install the Xcode Command Line Tools ("xcode-select --install"); they include lldb-dap.';
   if (isWin) return 'Install LLVM ("winget install LLVM.LLVM"), which includes lldb-dap, and restart Byte Battle.';
   return 'Install LLDB with your package manager, e.g. "sudo pacman -S lldb" (Arch) or "sudo apt install lldb" (Debian/Ubuntu), then restart Byte Battle.';
