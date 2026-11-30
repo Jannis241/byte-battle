@@ -1,6 +1,6 @@
 import { Constraints, type Gen, defineGenerator } from '../../src/core/gen';
 
-type Input = { ops: string[]; args: unknown[][] };
+type Input = { ops: string[]; args: (number | number[])[][] };
 
 const MAX = 50_000;
 const V = 10_000;
@@ -9,7 +9,7 @@ function make(g: Gen, k: number, start: number, adds: number, lo = -V, hi = V): 
   const nums = g.ints(start, lo, hi);
   // add must always see at least k values: the first add needs start + 1 >= k
   const ops = ['KthLargest'];
-  const args: unknown[][] = [[k, nums]];
+  const args: (number | number[])[][] = [[k, nums]];
   for (let i = 0; i < adds; i++) {
     ops.push('add');
     args.push([g.int(lo, hi)]);
@@ -54,7 +54,7 @@ export default defineGenerator<Input>({
     const c = new Constraints().intRange(k, 1, MAX, 'k').length(nums, 0, MAX, 'nums');
     for (const v of nums) c.intRange(v, -V, V, 'nums[i]');
     c.check(ops.length - 1 <= MAX, `at most ${MAX} calls to add`);
-    for (let i = 1; i < args.length; i++) c.intRange(args[i]![0], -V, V, 'val');
+    for (let i = 1; i < args.length; i++) c.intRange(args[i]![0] as number, -V, V, 'val');
     c.check(ops.length === 1 || nums.length + 1 >= k, 'the stream must hold at least k values when add returns');
     return c.result();
   },
