@@ -55,6 +55,7 @@ Pyright und rust-analyzer werden mit der App ausgeliefert. clangd ist pro System
 - **Debugger:** Breakpoints, Schritt-für-Schritt, Variablen, Call Stack (Python über debugpy, Rust und C über lldb-dap)
 - **Eigene Listen und Favoriten,** Notizen pro Aufgabe
 - **Backup:** Fortschritt als Datei exportieren und importieren
+- **Umsetzung (Phase 5):** 4 Study Plans (`content/plans`) und 16 Themen-Guides (`content/learn`), die mit den Aufgaben verlinkt sind; ein Test prüft, dass jeder Link existiert. Die Daily Challenge wird beim ersten Öffnen des Tages gewählt (bevorzugt ungelöste Aufgaben, die in den letzten 60 Tagen nicht dran waren) und gespeichert, damit die Historie stabil bleibt. 17 Badges werden aus den Einsendungen berechnet, mit Datum und Fortschritt. Mock-Interviews werden im Main-Prozess gespeichert (sie überstehen ein Neuladen) und nach Ablauf automatisch ausgewertet. Einsendungen bis 15 s nach dem Ende zählen noch. Im Playground laufen ganze Programme mit stdin (bb-run `--stdin`). Das Backup ist eine JSON-Datei aller Fortschrittstabellen; beim Import wird jede Spalte geprüft, und alles wird in einer Transaktion ersetzt. Der Ausbau auf 50 Aufgaben ist erreicht.
 
 ### 2.5 Zusammen programmieren (LAN)
 - Der Host startet eine Session. Die andere App findet sie automatisch im Netzwerk (mDNS/Bonjour) oder verbindet sich per IP-Adresse. Beitritt mit einem 6-stelligen Code.

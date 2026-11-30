@@ -1,0 +1,30 @@
+{
+  "id": 50,
+  "slug": "best-stretch",
+  "title": "Best Stretch",
+  "difficulty": "medium",
+  "tags": ["array", "dynamic-programming", "divide-and-conquer", "prefix-sum"],
+  "function": {
+    "name": "bestStretch",
+    "params": [{ "name": "gains", "type": "int[]" }],
+    "returns": "int"
+  },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    {
+      "input": { "gains": [-2, 1, -3, 4, -1, 2, 1, -5, 4] },
+      "explanation": "The stretch [4, -1, 2, 1] adds up to 6; no other stretch does better."
+    },
+    {
+      "input": { "gains": [-4, -2, -7] },
+      "explanation": "The stretch must not be empty, so the best is the single least negative day: −2."
+    },
+    { "input": { "gains": [5, -1, 5] } }
+  ],
+  "hints": [
+    "Trying every start and end is O(n²).",
+    "Walk from left to right and keep the best sum of a stretch that ends at the current position.",
+    "A stretch ending at i either extends the best one ending at i − 1 or starts fresh at i: cur = max(gains[i], cur + gains[i])."
+  ],
+  "validation": { "bruteMustTle": true }
+}

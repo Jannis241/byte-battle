@@ -1,0 +1,28 @@
+{
+  "id": 46,
+  "slug": "all-orderings",
+  "title": "All Orderings",
+  "difficulty": "medium",
+  "tags": ["array", "backtracking", "recursion"],
+  "function": {
+    "name": "allOrderings",
+    "params": [{ "name": "nums", "type": "int[]" }],
+    "returns": "int[][]"
+  },
+  "compare": { "mode": "unordered" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    {
+      "input": { "nums": [1, 2, 3] },
+      "explanation": "Three values can be arranged in 3 · 2 · 1 = 6 ways."
+    },
+    { "input": { "nums": [0, -1] } },
+    { "input": { "nums": [9] } }
+  ],
+  "hints": [
+    "Build an ordering position by position: any value not used yet may come next.",
+    "Backtracking: append a value, recurse, then remove it again and try the next one.",
+    "Keep a boolean array of used values (or swap values into place) so that choosing the next value is cheap."
+  ],
+  "validation": { "bruteMustTle": true }
+}

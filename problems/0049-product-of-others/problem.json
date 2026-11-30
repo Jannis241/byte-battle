@@ -1,0 +1,30 @@
+{
+  "id": 49,
+  "slug": "product-of-others",
+  "title": "Product of the Others",
+  "difficulty": "medium",
+  "tags": ["array", "prefix-sum"],
+  "function": {
+    "name": "productOfOthers",
+    "params": [{ "name": "nums", "type": "int[]" }],
+    "returns": "int[]"
+  },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    {
+      "input": { "nums": [2, 3, 4, 5] },
+      "explanation": "answer[0] = 3 · 4 · 5 = 60, answer[1] = 2 · 4 · 5 = 40, answer[2] = 2 · 3 · 5 = 30, answer[3] = 2 · 3 · 4 = 24."
+    },
+    {
+      "input": { "nums": [-1, 0, 7] },
+      "explanation": "Every product that includes the 0 is 0; only answer[1] = −1 · 7 = −7 is not."
+    },
+    { "input": { "nums": [3, 3] } }
+  ],
+  "hints": [
+    "Dividing the total product by nums[i] fails as soon as there is a zero – and division is not allowed here anyway.",
+    "answer[i] = (product of everything left of i) · (product of everything right of i).",
+    "Compute the left products in one pass into the answer array, then multiply in the right products in a second pass from the end with a single running variable."
+  ],
+  "validation": { "bruteMustTle": true }
+}

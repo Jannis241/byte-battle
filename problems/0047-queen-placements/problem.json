@@ -1,0 +1,33 @@
+{
+  "id": 47,
+  "slug": "queen-placements",
+  "title": "Queen Placements",
+  "difficulty": "hard",
+  "tags": ["backtracking", "recursion", "bit-manipulation"],
+  "function": {
+    "name": "countPlacements",
+    "params": [{ "name": "n", "type": "int" }],
+    "returns": "int"
+  },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    {
+      "input": { "n": 4 },
+      "explanation": "Two placements: queens in columns 1, 3, 0, 2 (row by row) and its mirror image 2, 0, 3, 1."
+    },
+    {
+      "input": { "n": 1 },
+      "explanation": "One queen on a 1 × 1 board."
+    },
+    {
+      "input": { "n": 3 },
+      "explanation": "On a 3 × 3 board every placement has two queens attacking each other."
+    }
+  ],
+  "hints": [
+    "Every row and every column holds exactly one queen. Place them row by row.",
+    "For each row, try only columns that no earlier queen attacks – vertically or diagonally.",
+    "Cells on one diagonal share row − col; cells on one anti-diagonal share row + col. Three sets (or bit masks) make the check O(1)."
+  ],
+  "validation": { "bruteMustTle": true }
+}

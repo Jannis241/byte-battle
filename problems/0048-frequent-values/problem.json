@@ -1,0 +1,34 @@
+{
+  "id": 48,
+  "slug": "frequent-values",
+  "title": "Most Frequent Values",
+  "difficulty": "medium",
+  "tags": ["array", "hash-table", "heap", "sorting", "counting"],
+  "function": {
+    "name": "topFrequent",
+    "params": [
+      { "name": "nums", "type": "int[]" },
+      { "name": "k", "type": "int" }
+    ],
+    "returns": "int[]"
+  },
+  "compare": { "mode": "unordered" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    {
+      "input": { "nums": [4, 1, 4, 2, 2, 4, 3], "k": 2 },
+      "explanation": "4 occurs three times, 2 twice, 1 and 3 once each. The two most frequent values are 4 and 2."
+    },
+    { "input": { "nums": [-5], "k": 1 } },
+    {
+      "input": { "nums": [7, 7, 8, 8, 8, 9], "k": 1 },
+      "explanation": "8 occurs most often."
+    }
+  ],
+  "hints": [
+    "First count how often each value occurs – one pass with a hash map.",
+    "Sorting the distinct values by count works in O(d log d). Can you avoid the full sort?",
+    "A count is at most n, so put each value into the bucket of its count and read the buckets from the top – O(n)."
+  ],
+  "validation": { "bruteMustTle": true }
+}

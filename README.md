@@ -4,7 +4,7 @@ Coding practice and battle app for macOS, Windows and Linux – Python, Rust and
 
 ## Status
 
-Phase 4: desktop app with problem list, problem page, Monaco editor (Vim mode, IntelliSense via Pyright / rust-analyzer / clangd), run and submit, submissions, drafts, settings and a setup assistant; 20 original problems. **Together** (LAN): host/join with a 6-digit code (sessions are found automatically via Bonjour/mDNS or joined by address), encrypted connection, chat, a shared editor with the partner's cursor, shared run results, interview mode, and battles (countdown, time limit, rounds, penalties, live progress, both solutions afterwards, history). **Analysis:** runtime and memory of each accepted submission next to the reference solutions (measured on this computer), estimated time and memory complexity from runs at growing input sizes, and a statistics page (solved by difficulty, acceptance, streak, activity heatmap, topics, languages). Next: phase 5 (study plans, learn section, mock interviews and more).
+Phase 5: desktop app with problem list, problem page, Monaco editor (Vim mode, IntelliSense via Pyright / rust-analyzer / clangd), run and submit, submissions, drafts, settings and a setup assistant; **50 original problems**. **Together** (LAN): host/join with a 6-digit code (sessions are found automatically via Bonjour/mDNS or joined by address), encrypted connection, chat, a shared editor with the partner's cursor, shared run results, interview mode, and battles (countdown, time limit, rounds, penalties, live progress, both solutions afterwards, history). **Analysis:** runtime and memory of each accepted submission next to the reference solutions (measured on this computer), estimated time and memory complexity from runs at growing input sizes, and a statistics page (solved by difficulty, acceptance, streak, activity heatmap, topics, languages). **Premium:** study plans and 16 topic guides, mock interviews, a daily challenge with streak calendar, badges, favorites and own lists, notes per problem, a playground for whole programs with stdin, and backup export/import. Next: phase 6 (debugger).
 
 ### Trying "Together" on one computer
 
@@ -55,6 +55,7 @@ src/renderer/       React UI (problem list, problem page, Monaco editor)
   src/collab/       session state, shared editor (Yjs), chat, battle bar
 src/shared/         types and helpers shared by main process and UI
 tools/              gen-tests, validate, stage-native, make-icon
+content/            study plans (plans/*.json) and topic guides (learn/*.md)
 tests/              vitest suites
 e2e/                Playwright end-to-end tests
 problems/           one folder per problem (see PLAN.md, section 4)
