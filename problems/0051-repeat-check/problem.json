@@ -1,0 +1,25 @@
+{
+  "id": 51,
+  "slug": "repeat-check",
+  "title": "Repeat Check",
+  "difficulty": "easy",
+  "tags": ["array", "hash-table", "sorting"],
+  "function": {
+    "name": "hasRepeat",
+    "params": [{ "name": "nums", "type": "int[]" }],
+    "returns": "bool"
+  },
+  "complexity": { "time": "O(n)", "space": "O(n)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    { "input": { "nums": [3, 8, 1, 8] }, "explanation": "8 occurs twice." },
+    { "input": { "nums": [5, -2, 7] }, "explanation": "All values are different." },
+    { "input": { "nums": [0] } }
+  ],
+  "hints": [
+    "Comparing every pair works but takes O(n²) – 5 · 10⁹ comparisons for 10⁵ numbers.",
+    "If the array were sorted, where would two equal values be?",
+    "One pass is enough if you remember the values you have already seen – which data structure answers \"seen before?\" in O(1)?"
+  ],
+  "validation": { "bruteMustTle": true }
+}

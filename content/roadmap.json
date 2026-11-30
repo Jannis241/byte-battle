@@ -6,142 +6,253 @@
       "summary": "Count, group and look things up in O(1) – the base of almost every other pattern.",
       "prerequisites": [],
       "guide": "hash-maps",
-      "slugs": ["pair-sum", "anagram-groups", "frequent-values", "product-of-others", "target-sum-ranges"]
+      "slugs": [
+        "pair-sum",
+        "repeat-check",
+        "letter-shuffle",
+        "majority-vote",
+        "anagram-groups",
+        "frequent-values",
+        "product-of-others",
+        "consecutive-streak",
+        "sudoku-check",
+        "target-sum-ranges"
+      ]
     },
     {
       "id": "two-pointers",
       "title": "Two Pointers",
       "summary": "Two indices that move with a rule replace a nested loop.",
-      "prerequisites": ["arrays-hashing"],
+      "prerequisites": [
+        "arrays-hashing"
+      ],
       "guide": "two-pointers",
-      "slugs": ["mirror-phrase", "widest-reservoir", "trapped-rainwater"]
+      "slugs": [
+        "mirror-phrase",
+        "widest-reservoir",
+        "trapped-rainwater"
+      ]
     },
     {
       "id": "stack",
       "title": "Stack",
       "summary": "Last in, first out: matching, evaluating and the next greater element.",
-      "prerequisites": ["arrays-hashing"],
+      "prerequisites": [
+        "arrays-hashing"
+      ],
       "guide": "stacks",
-      "slugs": ["balanced-brackets", "min-stack", "postfix-eval", "days-until-warmer"]
+      "slugs": [
+        "balanced-brackets",
+        "min-stack",
+        "postfix-eval",
+        "days-until-warmer"
+      ]
     },
     {
       "id": "binary-search",
       "title": "Binary Search",
       "summary": "Halve the search space – on sorted data and on any yes/no question that flips once.",
-      "prerequisites": ["two-pointers"],
+      "prerequisites": [
+        "two-pointers"
+      ],
       "guide": "binary-search",
-      "slugs": ["sorted-search", "rotation-point"]
+      "slugs": [
+        "sorted-search",
+        "rotation-point"
+      ]
     },
     {
       "id": "sliding-window",
       "title": "Sliding Window",
       "summary": "Keep a contiguous range and update it as it moves instead of recomputing it.",
-      "prerequisites": ["two-pointers"],
+      "prerequisites": [
+        "two-pointers"
+      ],
       "guide": "sliding-window",
-      "slugs": ["best-window-sum", "unique-run"]
+      "slugs": [
+        "best-window-sum",
+        "unique-run"
+      ]
     },
     {
       "id": "linked-list",
       "title": "Linked List",
       "summary": "Rewire pointers in place, use a dummy head and let fast and slow pointers find positions.",
-      "prerequisites": ["two-pointers"],
+      "prerequisites": [
+        "two-pointers"
+      ],
       "guide": "linked-lists",
-      "slugs": ["reverse-list", "list-middle", "drop-from-end", "lru-cache", "merge-sorted-lists"]
+      "slugs": [
+        "reverse-list",
+        "list-middle",
+        "drop-from-end",
+        "lru-cache",
+        "merge-sorted-lists"
+      ]
     },
     {
       "id": "trees",
       "title": "Trees",
       "summary": "Depth-first and breadth-first traversal, passing information down and returning it up.",
-      "prerequisites": ["binary-search", "linked-list"],
+      "prerequisites": [
+        "binary-search",
+        "linked-list"
+      ],
       "guide": "trees",
-      "slugs": ["tree-height", "tree-levels", "valid-search-tree", "common-ancestor"]
+      "slugs": [
+        "tree-height",
+        "tree-levels",
+        "valid-search-tree",
+        "common-ancestor"
+      ]
     },
     {
       "id": "tries",
       "title": "Tries",
       "summary": "Prefix trees for many queries about the beginnings of words.",
-      "prerequisites": ["trees"],
+      "prerequisites": [
+        "trees"
+      ],
       "guide": "tries",
-      "slugs": ["prefix-tree"]
+      "slugs": [
+        "prefix-tree"
+      ]
     },
     {
       "id": "heaps",
       "title": "Heap / Priority Queue",
       "summary": "Always know the smallest or largest element: top k, events in order, running medians.",
-      "prerequisites": ["trees"],
+      "prerequisites": [
+        "trees"
+      ],
       "guide": "heaps",
-      "slugs": ["kth-largest", "running-median"]
+      "slugs": [
+        "kth-largest",
+        "running-median"
+      ]
     },
     {
       "id": "backtracking",
       "title": "Backtracking",
       "summary": "Build candidates step by step, undo, try the next one – and prune early.",
-      "prerequisites": ["trees"],
+      "prerequisites": [
+        "trees"
+      ],
       "guide": "backtracking",
-      "slugs": ["all-subsets", "all-orderings", "queen-placements"]
+      "slugs": [
+        "all-subsets",
+        "all-orderings",
+        "queen-placements"
+      ]
     },
     {
       "id": "intervals",
       "title": "Intervals",
       "summary": "Sort by start or end, then sweep: merging, overlaps and resources in use.",
-      "prerequisites": ["heaps"],
+      "prerequisites": [
+        "heaps"
+      ],
       "guide": "greedy-and-intervals",
-      "slugs": ["merge-intervals", "room-bookings"]
+      "slugs": [
+        "merge-intervals",
+        "room-bookings"
+      ]
     },
     {
       "id": "greedy",
       "title": "Greedy",
       "summary": "Take the locally best step when an exchange argument shows it never hurts.",
-      "prerequisites": ["heaps"],
+      "prerequisites": [
+        "heaps"
+      ],
       "guide": "greedy-and-intervals",
-      "slugs": ["hop-to-end"]
+      "slugs": [
+        "hop-to-end"
+      ]
     },
     {
       "id": "graphs",
       "title": "Graphs",
       "summary": "Grids, networks and dependencies: BFS, DFS, union-find and topological order.",
-      "prerequisites": ["backtracking"],
+      "prerequisites": [
+        "backtracking"
+      ],
       "guide": "graphs",
-      "slugs": ["count-islands", "network-groups", "course-order"]
+      "slugs": [
+        "count-islands",
+        "network-groups",
+        "course-order"
+      ]
     },
     {
       "id": "dp-1d",
       "title": "1-D DP",
       "summary": "Dynamic programming in one dimension: one state per position, a recurrence, filled from left to right.",
-      "prerequisites": ["backtracking"],
+      "prerequisites": [
+        "backtracking"
+      ],
       "guide": "dynamic-programming",
-      "slugs": ["broken-stairs", "quiet-heist", "best-stretch", "fewest-coins", "longest-rising-subsequence"]
+      "slugs": [
+        "broken-stairs",
+        "quiet-heist",
+        "best-stretch",
+        "fewest-coins",
+        "longest-rising-subsequence"
+      ]
     },
     {
       "id": "advanced-graphs",
       "title": "Advanced Graphs",
       "summary": "Shortest paths with weights, implicit graphs and spanning trees.",
-      "prerequisites": ["heaps", "graphs"],
+      "prerequisites": [
+        "heaps",
+        "graphs"
+      ],
       "guide": "graphs",
-      "slugs": ["signal-spread", "word-chain"]
+      "slugs": [
+        "signal-spread",
+        "word-chain"
+      ]
     },
     {
       "id": "dp-2d",
       "title": "2-D DP",
       "summary": "Dynamic programming on grids and pairs of sequences: a table indexed by two positions.",
-      "prerequisites": ["graphs", "dp-1d"],
+      "prerequisites": [
+        "graphs",
+        "dp-1d"
+      ],
       "guide": "dynamic-programming",
-      "slugs": ["grid-paths", "common-thread", "edit-cost"]
+      "slugs": [
+        "grid-paths",
+        "common-thread",
+        "edit-cost"
+      ]
     },
     {
       "id": "bits",
       "title": "Bit Manipulation",
       "summary": "XOR, masks and shifts on the binary representation.",
-      "prerequisites": ["dp-1d"],
+      "prerequisites": [
+        "dp-1d"
+      ],
       "guide": "bit-manipulation",
-      "slugs": ["lonely-number", "bit-tally"]
+      "slugs": [
+        "lonely-number",
+        "bit-tally"
+      ]
     },
     {
       "id": "math",
       "title": "Math & Geometry",
       "summary": "Matrices, number tricks and careful simulation.",
-      "prerequisites": ["graphs", "bits"],
-      "slugs": ["spiral-walk"]
+      "prerequisites": [
+        "graphs",
+        "bits"
+      ],
+      "slugs": [
+        "spiral-walk"
+      ]
     }
   ]
 }

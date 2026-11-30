@@ -1,0 +1,25 @@
+{
+  "id": 53,
+  "slug": "majority-vote",
+  "title": "Majority Vote",
+  "difficulty": "easy",
+  "tags": ["array", "hash-table", "counting"],
+  "function": {
+    "name": "majority",
+    "params": [{ "name": "votes", "type": "int[]" }],
+    "returns": "int"
+  },
+  "complexity": { "time": "O(n)", "space": "O(1)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    { "input": { "votes": [2, 7, 2, 2, 5] }, "explanation": "2 got three of five votes." },
+    { "input": { "votes": [4] } },
+    { "input": { "votes": [1, 9, 9] } }
+  ],
+  "hints": [
+    "Counting with a hash map works in O(n) time but needs O(n) memory.",
+    "The majority value occurs more often than all other values together. What if every vote for it cancelled one vote for something else?",
+    "Keep a candidate and a counter: a vote for the candidate adds one, any other vote removes one; when the counter is 0, the next vote becomes the new candidate."
+  ],
+  "validation": { "bruteMustTle": true }
+}

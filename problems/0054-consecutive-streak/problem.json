@@ -1,0 +1,25 @@
+{
+  "id": 54,
+  "slug": "consecutive-streak",
+  "title": "Consecutive Streak",
+  "difficulty": "medium",
+  "tags": ["array", "hash-table", "union-find"],
+  "function": {
+    "name": "longestStreak",
+    "params": [{ "name": "nums", "type": "int[]" }],
+    "returns": "int"
+  },
+  "complexity": { "time": "O(n)", "space": "O(n)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    { "input": { "nums": [10, 4, 20, 1, 3, 2] }, "explanation": "1, 2, 3 and 4 are all in the array: a streak of length 4." },
+    { "input": { "nums": [0, -1, 5, 0, 1] }, "explanation": "-1, 0, 1 – the repeated 0 counts once." },
+    { "input": { "nums": [] } }
+  ],
+  "hints": [
+    "Sorting and walking through the sorted values solves it in O(n log n).",
+    "Put all values into a hash set so that \"is x + 1 present?\" costs O(1).",
+    "Only start counting at values that begin a streak – x is a start if x − 1 is not in the set. Then every value is visited a constant number of times."
+  ],
+  "validation": { "bruteMustTle": true }
+}

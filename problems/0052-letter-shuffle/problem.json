@@ -1,0 +1,27 @@
+{
+  "id": 52,
+  "slug": "letter-shuffle",
+  "title": "Letter Shuffle",
+  "difficulty": "easy",
+  "tags": ["string", "hash-table", "counting", "sorting"],
+  "function": {
+    "name": "isShuffle",
+    "params": [
+      { "name": "a", "type": "string" },
+      { "name": "b", "type": "string" }
+    ],
+    "returns": "bool"
+  },
+  "complexity": { "time": "O(n)", "space": "O(1)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    { "input": { "a": "listen", "b": "silent" }, "explanation": "Both use one each of e, i, l, n, s and t." },
+    { "input": { "a": "apple", "b": "paper" }, "explanation": "apple has two p's and an l; paper has two p's and an r." },
+    { "input": { "a": "ab", "b": "abc" } }
+  ],
+  "hints": [
+    "Two strings are shuffles of each other exactly when they contain every letter equally often.",
+    "Sorting both strings and comparing works in O(n log n).",
+    "With only 26 possible letters, an array of 26 counters is enough: count up for a, down for b, and check that every counter ends at 0."
+  ]
+}

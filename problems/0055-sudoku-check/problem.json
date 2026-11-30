@@ -1,0 +1,53 @@
+{
+  "id": 55,
+  "slug": "sudoku-check",
+  "title": "Sudoku Check",
+  "difficulty": "medium",
+  "tags": ["array", "hash-table", "matrix"],
+  "function": {
+    "name": "isValidSudoku",
+    "params": [{ "name": "board", "type": "char[][]" }],
+    "returns": "bool"
+  },
+  "complexity": { "time": "O(81)", "space": "O(81)" },
+  "limits": { "timeMs": 1000 },
+  "examples": [
+    {
+      "input": {
+        "board": [
+          ["5", "3", ".", ".", "7", ".", ".", ".", "."],
+          ["6", ".", ".", "1", "9", "5", ".", ".", "."],
+          [".", "9", "8", ".", ".", ".", ".", "6", "."],
+          ["8", ".", ".", ".", "6", ".", ".", ".", "3"],
+          ["4", ".", ".", "8", ".", "3", ".", ".", "1"],
+          ["7", ".", ".", ".", "2", ".", ".", ".", "6"],
+          [".", "6", ".", ".", ".", ".", "2", "8", "."],
+          [".", ".", ".", "4", "1", "9", ".", ".", "5"],
+          [".", ".", ".", ".", "8", ".", ".", "7", "9"]
+        ]
+      },
+      "explanation": "No digit repeats in any row, column or 3 × 3 box."
+    },
+    {
+      "input": {
+        "board": [
+          ["8", "3", ".", ".", "7", ".", ".", ".", "."],
+          ["6", ".", ".", "1", "9", "5", ".", ".", "."],
+          [".", "9", "8", ".", ".", ".", ".", "6", "."],
+          ["8", ".", ".", ".", "6", ".", ".", ".", "3"],
+          ["4", ".", ".", "8", ".", "3", ".", ".", "1"],
+          ["7", ".", ".", ".", "2", ".", ".", ".", "6"],
+          [".", "6", ".", ".", ".", ".", "2", "8", "."],
+          [".", ".", ".", "4", "1", "9", ".", ".", "5"],
+          [".", ".", ".", ".", "8", ".", ".", "7", "9"]
+        ]
+      },
+      "explanation": "The first column contains 8 twice (and so does the top-left box)."
+    }
+  ],
+  "hints": [
+    "Check the three rules separately: every row, every column and every 3 × 3 box must not contain a digit twice.",
+    "Cell (r, c) belongs to box number (r / 3) · 3 + c / 3 (integer division).",
+    "One pass over the board is enough with 27 small sets (9 rows, 9 columns, 9 boxes) – or 27 bit masks of 9 bits."
+  ]
+}
