@@ -136,3 +136,29 @@ jobs:
           name: Byte-Battle-${{ matrix.name }}
           path: ${{ matrix.artifacts }}
           if-no-files-found: error
+
+  # A tag v* publishes the installers as a GitHub release (Releases page of the repository).
+  release:
+    name: GitHub release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: Byte-Battle-*
+          path: release
+          merge-multiple: true
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -la release
+          version="${GITHUB_REF_NAME#v}"
+          sed "s/{{VERSION}}/$version/g" docs/release-notes.md > notes.md
+          gh release create "$GITHUB_REF_NAME" release/* --title "Byte Battle $version" --notes-file notes.md
